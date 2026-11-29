@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "crossly": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@crossly/mcp"
+      ],
+      "env": {
+        "CROSSLY_PAT": "${CROSSLY_PAT}"
+      }
+    },
+    "crossly-buyer": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@crossly/buyer-mcp"
+      ],
+      "env": {
+        "CROSSLY_BUYER_TOKEN": "${CROSSLY_BUYER_TOKEN}"
+      }
+    }
+  }
+}
