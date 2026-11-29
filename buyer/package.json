@@ -1,0 +1,78 @@
+{
+  "name": "@crossly/buyer-mcp",
+  "version": "0.2.0",
+  "description": "Model Context Protocol server for the Crossly Buyer API: 114 tools so an AI agent can manage a shopper's cart, orders, wishlists, offers and cashback.",
+  "license": "MIT",
+  "homepage": "https://crossly.net",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crossly-dev/crossly-mcp.git",
+    "directory": "buyer"
+  },
+  "bugs": {
+    "url": "https://github.com/crossly-dev/crossly-mcp/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "crossly-buyer-mcp": "./dist/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./registry": {
+      "types": "./dist/registry.d.ts",
+      "import": "./dist/registry.js"
+    },
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "import": "./dist/api.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsgo --noEmit --tsBuildInfoFile ./node_modules/.cache/tsc-noemit.tsbuildinfo",
+    "typecheck:tsc": "tsc --noEmit --tsBuildInfoFile ./node_modules/.cache/tsc-noemit.tsbuildinfo",
+    "test": "vitest run",
+    "lint": "node ../../tools/lint/lint.mjs",
+    "lint:typed": "node ../../tools/lint/lint.mjs --type-aware",
+    "lint:prune": "node ../../tools/lint/lint.mjs --prune"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "crossly",
+    "buyer",
+    "shopping",
+    "cart",
+    "cashback",
+    "ai-agent",
+    "claude"
+  ],
+  "dependencies": {
+    "@crossly/buyer-sdk": "^0.2.0",
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^5.0.5"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "crossly": {
+    "sourceHash": "4da57fa4f874f0cdff79870fcf32a1159be964d6bfbcfb2246a322c11a1f40f1"
+  }
+}

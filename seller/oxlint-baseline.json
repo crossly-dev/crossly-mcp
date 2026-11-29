@@ -1,0 +1,12 @@
+{
+  "src/tools/inbox.ts": {
+    "no-useless-escape": {
+      "count": 1
+    }
+  },
+  "src/tools/worlds.ts": {
+    "no-useless-escape": {
+      "count": 5
+    }
+  }
+}

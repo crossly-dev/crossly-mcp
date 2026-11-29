@@ -1,0 +1,21 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": [
+    "//"
+  ],
+  // Imports @crossly/buyer-sdk through its package exports, which point at dist/: it must be BUILT first.
+  "tasks": {
+    "typecheck": {
+      "dependsOn": [
+        "^typecheck",
+        "^build"
+      ]
+    },
+    "test": {
+      "dependsOn": [
+        "transit",
+        "^build"
+      ]
+    }
+  }
+}
