@@ -19,6 +19,7 @@ const enc = (v: unknown) => encodeURIComponent(String(v));
 export const emailConnectionsTools: ToolDef[] = [
   {
     name: 'list_email_connections',
+    operation: 'listConnectionEmail',
     description:
       "List the seller's email connections (Gmail, Outlook, IMAP): health (ok / trouble / needs_reconnect / paused), " +
       'when each was last scanned, and which marketplaces it watches.',
@@ -27,6 +28,7 @@ export const emailConnectionsTools: ToolDef[] = [
   },
   {
     name: 'get_email_connection',
+    operation: 'getConnectionEmail',
     description: 'One email connection: health and its sentence, last scan, watched marketplaces, and its 7-day counts.',
     inputSchema: {
       type: 'object',
@@ -38,6 +40,7 @@ export const emailConnectionsTools: ToolDef[] = [
   },
   {
     name: 'list_email_connection_emails',
+    operation: 'listConnectionEmailEmails',
     description:
       "An email connection's inbox: the marketplace emails Crossly picked up and the outcome of each (recorded the " +
       'sale, matched one already recorded, waiting on the seller, ignored and why, not recognised). Filters: q ' +
@@ -75,6 +78,7 @@ export const emailConnectionsTools: ToolDef[] = [
   },
   {
     name: 'update_email_connection',
+    operation: 'updateConnectionEmail',
     description:
       'Change an email connection: label, watchedPlatforms, or isActive (false pauses scanning, true resumes it). ' +
       'Changing an IMAP server or username needs the password too; the sign-in is verified before it is saved.',
@@ -98,6 +102,7 @@ export const emailConnectionsTools: ToolDef[] = [
   },
   {
     name: 'check_email_connection',
+    operation: 'createConnectionEmailCheck',
     description:
       'Check an email connection now: sign in to it live (IMAP login, or a working Gmail / Outlook token) and, when ' +
       'that works and it is not paused, scan it straight away. data.ok false comes with a plain reason (e.g. reconnect it).',
@@ -111,6 +116,7 @@ export const emailConnectionsTools: ToolDef[] = [
   },
   {
     name: 'add_imap_email_connection',
+    operation: 'createConnectionEmailImap',
     description:
       'Add an IMAP mailbox (iCloud, Yahoo, AOL, Fastmail, Zoho, GMX, a custom server). Most providers need an app ' +
       'password, not the normal one. The sign-in is verified before it is saved; a refusal is a 400 with a plain ' +
@@ -134,6 +140,7 @@ export const emailConnectionsTools: ToolDef[] = [
   },
   {
     name: 'disconnect_email_connection',
+    operation: 'deleteConnectionEmail',
     description:
       'Disconnect an email connection: Crossly stops reading it. Emails already processed stay in Activity. ' +
       'Ask the seller first.',
@@ -166,6 +173,7 @@ export const emailConnectionsTools: ToolDef[] = [
   },
   {
     name: 'reprocess_email_event',
+    operation: 'createEmailEventReprocess',
     description:
       'Run one marketplace email again with the current templates: for one Crossly did not recognise, could not ' +
       'finish, or ignored. Refused for an email that already changed something (it could act twice).',

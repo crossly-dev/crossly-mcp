@@ -4,6 +4,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const compWatchlistsTools: ToolDef[] = [
   {
     name: 'list_comp_watchlists',
+    operation: 'listCompWatchlists',
     description:
       "List the seller's sold-comp watchlists. Each watchlist is a saved filter against the external_sold_comps table — " +
       'when scrapers pull new sold comps, the matching watchlists surface them in the dashboard. Useful for "what items ' +
@@ -13,6 +14,7 @@ export const compWatchlistsTools: ToolDef[] = [
   },
   {
     name: 'create_comp_watchlist',
+    operation: 'createCompWatchlist',
     description:
       'Create a sold-comp watchlist. At least one of brand/categoryMain/platform must be set; minPrice/maxPrice are ' +
       'optional and must satisfy min ≤ max when both present. Pass an idempotencyKey on retries.',
@@ -73,6 +75,7 @@ export const compWatchlistsTools: ToolDef[] = [
   },
   {
     name: 'delete_comp_watchlist',
+    operation: 'deleteCompWatchlist',
     description: 'Delete a sold-comp watchlist by id. Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
@@ -97,6 +100,7 @@ export const compWatchlistsTools: ToolDef[] = [
   },
   {
     name: 'comp_watchlist_recent',
+    operation: 'listCompWatchlistRecent',
     description:
       'List recent external sold comps matching a watchlist — up to 50 rows ordered by soldAtApprox (or scrapedAt fallback) ' +
       'DESC. Each row has platform, title, brand, soldPrice, imageUrl, listingUrl, scrapedAt, soldAtApprox.',
@@ -119,6 +123,7 @@ export const compWatchlistsTools: ToolDef[] = [
   },
   {
     name: 'comp_watchlist_scrape',
+    operation: 'createCompWatchlistScrape',
     description:
       "Manually trigger a fresh scrape for a watchlist. Returns a summary of how many new comps were ingested. Use this when " +
       "the seller wants 'pull the latest data right now' instead of waiting for the next scheduled scrape. Pass an " +

@@ -8,6 +8,7 @@ import { ToolDef } from './types.js';
 export const worldAuroraTools: ToolDef[] = [
   {
     name: 'get_world_aurora',
+    operation: 'getWorldAurora',
     description:
       'The Sales Aurora in Crossly World: every real sale on Crossly in the last 30 days as ribbons in the Commons night sky. ' +
       'Returns the total, a count per colour family (cards, coins, jewellery, electronics, media, fashion, toys, other) and the newest ' +

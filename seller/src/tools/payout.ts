@@ -33,6 +33,7 @@ const PAYOUT_PROPS = {
 export const payoutTools: ToolDef[] = [
   {
     name: 'estimate_payout',
+    operation: 'getPayoutEstimate',
     description:
       'What a sale NETS on one platform after fees and shipping — the number that actually ' +
       'matters, as opposed to the list price. Returns grossCents, feeCents, shippingCents, ' +
@@ -58,6 +59,7 @@ export const payoutTools: ToolDef[] = [
   },
   {
     name: 'compare_payout',
+    operation: 'listPayoutCompare',
     description:
       'Rank platforms by what the same price NETS on each, highest first. Answers "where should ' +
       'I sell this" — and the answer is often not the platform with the biggest audience, ' +
@@ -93,6 +95,7 @@ export const payoutTools: ToolDef[] = [
   },
   {
     name: 'gross_price_for_target_net',
+    operation: 'getPayoutGrossForNet',
     description:
       'The LIST price needed to clear a target net on one platform — the inverse of ' +
       'estimate_payout. Use this to turn a payout floor into a price: "never net less than $40" ' +
@@ -123,6 +126,7 @@ export const payoutTools: ToolDef[] = [
   },
   {
     name: 'get_payout_account',
+    operation: 'getPayoutConnect',
     description:
       "The seller's Stripe payout account on Crossly: status, country, service agreement and the " +
       'currency they are paid out in. status is not_started (with defaultCountry), pending, active, ' +
@@ -137,6 +141,7 @@ export const payoutTools: ToolDef[] = [
   },
   {
     name: 'start_payout_onboarding',
+    operation: 'createPayoutConnectOnboard',
     description:
       "Start or resume the seller's Stripe payout-account onboarding and get back a Stripe-hosted " +
       'URL. Nothing is set up until the SELLER opens that link and completes it — hand them the URL, ' +
@@ -162,6 +167,7 @@ export const payoutTools: ToolDef[] = [
   },
   {
     name: 'get_payout_identity',
+    operation: 'getPayoutIdentity',
     description:
       "Stripe's verification (KYC) of the seller's payout account and what Stripe still needs, in plain words. " +
       'status is not_started, pending (Stripe is checking), action_required (dueNow lists what to add), verified ' +
@@ -180,6 +186,7 @@ export const payoutTools: ToolDef[] = [
   },
   {
     name: 'create_payout_identity_link',
+    operation: 'createPayoutIdentityLink',
     description:
       'Continue with Stripe: a one-time Stripe-hosted link where the SELLER adds what Stripe needs to verify them ' +
       '(ID, SSN digits, address, bank, terms). Hand them the URL; never open or fill it yourself. It expires in ' +
@@ -202,6 +209,7 @@ export const payoutTools: ToolDef[] = [
   },
   {
     name: 'get_payout_wallet',
+    operation: 'getPayoutWallet',
     description:
       "The seller's Crossly payout wallet (what Hub → Payouts shows): available, pending and instant-available " +
       'balance in CENTS, the automatic payout schedule, the next payout date (source scheduled = Stripe already ' +
@@ -213,6 +221,7 @@ export const payoutTools: ToolDef[] = [
   },
   {
     name: 'create_payout',
+    operation: 'createPayoutPayout',
     description:
       "Move money from the seller's Crossly balance to their bank NOW. method instant = minutes, to an " +
       'instant-eligible card/bank, for a fee (read get_payout_wallet.instant first and tell the seller the fee); ' +
@@ -247,6 +256,7 @@ export const payoutTools: ToolDef[] = [
   },
   {
     name: 'set_payout_schedule',
+    operation: 'updatePayoutSchedule',
     description:
       'Change how often Crossly sales are paid out automatically: daily, weekly (with weeklyAnchor weekday), ' +
       'monthly (with monthlyAnchor day 1-31) or manual (only when the seller asks — use create_payout).',

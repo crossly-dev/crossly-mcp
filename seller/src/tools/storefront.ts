@@ -17,6 +17,7 @@ const CONFIG_DOC =
 export const storefrontTools: ToolDef[] = [
   {
     name: 'get_storefront',
+    operation: 'getStorefront',
     description:
       "Read the seller's Crossly storefront design: bannerImageUrl, logoImageUrl, tagline, bio, theme (primaryColor, " +
       'accentColor, backgroundColor, textColor as #rrggbb; font system|serif|mono|rounded|display; density compact|' +
@@ -27,6 +28,7 @@ export const storefrontTools: ToolDef[] = [
   },
   {
     name: 'update_storefront',
+    operation: 'updateStorefront',
     description:
       "Update the seller's storefront design. Send only what changes: omitted fields are unchanged and null clears. " +
       'seoTitle ≤ 70 chars, seoDescription ≤ 160, tagline ≤ 120, bio ≤ 1000. Image fields are https urls. ' +
@@ -60,12 +62,14 @@ export const storefrontTools: ToolDef[] = [
   },
   {
     name: 'list_storefront_sections',
+    operation: 'listStorefrontSections',
     description: "The seller's storefront sections in display order (kind, title, visible, config, listingIds for listings shelves).",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/storefront/sections'),
   },
   {
     name: 'create_storefront_section',
+    operation: 'createStorefrontSection',
     description: `Add a storefront section at the bottom (max 30). kind: ${SECTION_KINDS.join(' | ')} (default listings, which needs a title). ${CONFIG_DOC}`,
     inputSchema: {
       type: 'object',
@@ -86,6 +90,7 @@ export const storefrontTools: ToolDef[] = [
   },
   {
     name: 'update_storefront_section',
+    operation: 'updateStorefrontSection',
     description: `Rename, show/hide, refill (listings shelves) or reconfigure one section. config replaces the stored config and is validated for the section's kind. ${CONFIG_DOC}`,
     inputSchema: {
       type: 'object',
@@ -106,6 +111,7 @@ export const storefrontTools: ToolDef[] = [
   },
   {
     name: 'delete_storefront_section',
+    operation: 'deleteStorefrontSection',
     description: 'Remove a storefront section. Listings on a removed shelf stay live.',
     inputSchema: {
       type: 'object',
@@ -120,6 +126,7 @@ export const storefrontTools: ToolDef[] = [
   },
   {
     name: 'reorder_storefront_sections',
+    operation: 'updateStorefrontSectionReorder',
     description: 'Set the storefront section order in one atomic call: every section id, top to bottom.',
     inputSchema: {
       type: 'object',

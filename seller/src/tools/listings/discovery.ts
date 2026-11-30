@@ -4,6 +4,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from '../types.js';
 export const listingsDiscovery: ToolDef[] = [
   {
     name: 'list_listings_facets',
+    operation: 'getListingFacet',
     description:
       "Distinct brands + main categories across this user's listings AND inventory items. Drives filter chips in " +
       "the listings UI and is the canonical 'what brands does this seller stock?' lookup.",
@@ -12,6 +13,7 @@ export const listingsDiscovery: ToolDef[] = [
   },
   {
     name: 'list_listing_ids',
+    operation: 'listListingIds',
     description:
       "Filter listings → return the matching id list (no pagination). Use this BEFORE bulk actions to materialize " +
       "the target set. Filters: status / platform / search (title or brand ilike).",
@@ -55,6 +57,7 @@ export const listingsDiscovery: ToolDef[] = [
   },
   {
     name: 'listings_sku_exists',
+    operation: 'getListingSkuExist',
     description:
       "Check whether a SKU is already used by one of this user's items (scoped to the listings+inventory join). " +
       "Returns { exists: boolean }. Use during import flows to dedupe SKUs before creating duplicate items.",
@@ -77,6 +80,7 @@ export const listingsDiscovery: ToolDef[] = [
   },
   {
     name: 'check_listing_duplicates',
+    operation: 'createListingCheckDuplicate',
     description:
       "Check whether the seller ALREADY owns something matching this title/photo before you create a listing. " +
       "Call this first whenever you are creating listings in bulk - an automated caller is the one most likely " +
@@ -109,6 +113,7 @@ export const listingsDiscovery: ToolDef[] = [
   },
   {
     name: 'combine_duplicate_listings',
+    operation: 'createListingCombine',
     description:
       "Fold DUPLICATE listings of the same item into one, adding their stock together. Use this when a seller " +
       "has listed the same physical item more than once (a bad import, a re-scan) - two listings for one pile " +
@@ -144,6 +149,7 @@ export const listingsDiscovery: ToolDef[] = [
   },
   {
     name: 'merge_listings',
+    operation: 'createListingMerge',
     description:
       "Merge the SAME item listed on DIFFERENT marketplaces into one Crossly listing (e.g. a ring imported from " +
       "eBay and again from Vinted as two listings). Every marketplace stays LIVE - nothing is delisted; the kept " +

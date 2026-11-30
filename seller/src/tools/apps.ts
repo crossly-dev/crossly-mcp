@@ -16,6 +16,7 @@ import { ToolDef } from './types.js';
 export const appsTools: ToolDef[] = [
   {
     name: 'list_apps',
+    operation: 'listApps',
     description:
       'Browse the public Crossly app directory — third-party OAuth apps a developer built on the Crossly API and ' +
       'Crossly has listed. Each entry has clientId, name, tagline, category, logoUrl, screenshots, verified, ' +
@@ -57,6 +58,7 @@ export const appsTools: ToolDef[] = [
   },
   {
     name: 'get_app',
+    operation: 'getApp',
     description:
       'One listed app from the public directory by its OAuth clientId or profile slug (from list_apps). Returns the same PublicApp ' +
       'shape: name, tagline, category, logoUrl, screenshots, verified, developerName, scopes, monetization, ' +
@@ -73,6 +75,7 @@ export const appsTools: ToolDef[] = [
   },
   {
     name: 'app_earnings',
+    operation: 'getAppEarning',
     description:
       "Your app's revenue-share earnings ledger. Returns `summary` with availableCents (matured, payable now), " +
       'pendingCents (accrued, still in the hold window), paidCents (already paid out) and lifetimeCents (gross ' +
@@ -91,6 +94,7 @@ export const appsTools: ToolDef[] = [
   },
   {
     name: 'app_listing_allowance',
+    operation: 'getAppListingAllowance',
     description:
       "Your app's listing allowance, read-only (only Crossly staff change it): whether sellers may list above their plan " +
       'through your app, limitMode (separate = its own per-seller limit; shared = counts toward the seller plan), limitPeriod (total managed listings or monthly), the per-seller listing limit and the platforms it is scoped to (e.g. 10,000 on Crossly Shop). ' +

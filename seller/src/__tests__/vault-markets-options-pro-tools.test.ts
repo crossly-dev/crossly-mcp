@@ -34,7 +34,7 @@ describe('round 14 options tools', () => {
       { contractId: 'a', side: 'buy' },
       { contractId: 'b', side: 'sell' },
     ];
-    await tool('list_vault_option_strategies').handler({});
+    await tool('list_hub_vault_option_strategies').handler({});
     await tool('preview_vault_option_strategy').handler({ kind: 'straddle', underlying: 'ix', strikes: [100], expiries: ['2026-11-20'] });
     await tool('place_vault_option_strategy').handler({ legs, quantity: 1, limitNetCents: 300 });
     await tool('list_vault_option_strategy_orders').handler({ status: 'all' });
@@ -48,7 +48,7 @@ describe('round 14 options tools', () => {
     await tool('accept_vault_option_strategy_rfq').handler({ rfqId: 'r1', responseId: 'x' });
     await tool('cancel_vault_option_strategy_rfq').handler({ rfqId: 'r1' });
     await tool('withdraw_vault_option_strategy_rfq_response').handler({ responseId: 'x 1' });
-    await tool('get_vault_options_analytics').handler({ underlying: 'a:b', expiry: '2026-11-20' });
+    await tool('get_hub_vault_options_analytics').handler({ underlying: 'a:b', expiry: '2026-11-20' });
     await tool('get_vault_options_risk').handler({ priceShift: 0.1 });
     await tool('roll_vault_option_position').handler({ fromContractId: 'a', toContractId: 'b', limitNetCents: 10 });
     await tool('get_vault_option_auto_close').handler({});

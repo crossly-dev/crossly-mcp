@@ -15,6 +15,7 @@ const ORDER_TYPES = 'submit_tracking,remove_tracking,cancel_order,refund_order,m
 export const orderRelayTools: ToolDef[] = [
   {
     name: 'list_order_commands',
+    operation: 'listListingCommands',
     description:
       'List the open ORDER commands Crossly has sent this app: add or remove tracking, cancel, refund or message the buyer on an order the app reported, on a marketplace only the app reaches. The poll fallback for the order.*_requested webhooks. ' +
       'Ack within 15 minutes; then complete within the type deadline (tracking 2 h, cancel 4 h, refund 24 h, message 1 h) or it expires and the seller is told. ' + AUTH,
@@ -32,6 +33,7 @@ export const orderRelayTools: ToolDef[] = [
   },
   {
     name: 'complete_order_command',
+    operation: 'createListingCommandComplete',
     description:
       'Report an ORDER command done on the marketplace. refund_order REQUIRES platformRefundId and amount (the order is marked refunded only then). ' +
       'cancel_order: Crossly cancels the order and releases stock only now. submit_tracking: send the number/carrier the marketplace holds. message_buyer: platformMessageId if known. ' + AUTH,
@@ -56,6 +58,7 @@ export const orderRelayTools: ToolDef[] = [
   },
   {
     name: 'send_order_events',
+    operation: 'createOrderEvent',
     description:
       'Report up to 100 things that happened to orders this app reported: order.shipped {tracking}, order.cancelled {reason?}, order.refunded {platformRefundId, amount} or order.delivered, keyed by platform + platformOrderId (the ids sent on item.sold). ' +
       'Each completes the matching open order command, else records the fact. eventId is the idempotency key (a replay answers "duplicate"). One bad event never fails the rest. ' + AUTH,

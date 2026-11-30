@@ -4,6 +4,7 @@ import { ToolDef } from '../types.js';
 export const cosmAuction: ToolDef[] = [
   {
     name: 'list_cosm_auction',
+    operation: 'listCosmAuction',
     description:
       'Open cosmetic auction listings, priced in COSM. A COSM-denominated peer market: '
       + 'buyers pay COSM, sellers receive COSM, and the 8% fee BURNS. It is not a cash '
@@ -23,6 +24,7 @@ export const cosmAuction: ToolDef[] = [
   },
   {
     name: 'quote_cosm_auction_fee',
+    operation: 'getCosmAuctionQuote',
     description:
       'What listing at a given ask would cost in fees, before committing. The fee is 8% '
       + 'of the ask rounded UP, and the seller always nets something. Quote this and show '
@@ -43,6 +45,7 @@ export const cosmAuction: ToolDef[] = [
   },
   {
     name: 'list_cosm_cosmetic_for_sale',
+    operation: 'createCosmAuction',
     description:
       'List an owned cosmetic on the auction house for COSM. Refuses a BOUND item. '
       + 'One open listing per item. `askBaseUnits` is a string of base units (six '
@@ -82,6 +85,7 @@ export const cosmAuction: ToolDef[] = [
   },
   {
     name: 'buy_cosm_auction_listing',
+    operation: 'createCosmAuctionBuy',
     description:
       'Buy an open auction listing with COSM. The listing is claimed before any COSM '
       + 'moves, so a race loses cleanly rather than debiting twice. Buying your own '

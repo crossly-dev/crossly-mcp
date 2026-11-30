@@ -11,6 +11,7 @@ import { ToolDef } from './types.js';
 export const reputationTools: ToolDef[] = [
   {
     name: 'get_my_reputation',
+    operation: 'getReputationMine',
     description:
       'Your Crossly World reputation: each track (trader, collector, seller, host) with points, level, the next level\'s threshold, ' +
       'what the level has unlocked and the next unlock, and the lines the points came from (recency-weighted; lost disputes and failed authentications subtract).',
@@ -19,6 +20,7 @@ export const reputationTools: ToolDef[] = [
   },
   {
     name: 'get_reputation',
+    operation: 'getReputation',
     description: 'Somebody\'s public Crossly World reputation levels by storefront handle: the level on each track and their nameplate badge. Not found for an unknown handle.',
     inputSchema: {
       type: 'object',
@@ -33,6 +35,7 @@ export const reputationTools: ToolDef[] = [
   },
   {
     name: 'list_open_shifts',
+    operation: 'listJobShifts',
     description:
       'Open shifts on the Crossly World Jobs board, soonest first: shop staff in boutiques and grading-desk helpers, with window, place and pay. ' +
       'meta.payOn is false while Crossly has jobs pay switched off (work is recorded, not paid).',
@@ -45,6 +48,7 @@ export const reputationTools: ToolDef[] = [
   },
   {
     name: 'list_open_appraisals',
+    operation: 'listJobAppraisals',
     description:
       'Open price checks appraisers can answer (Collector level 3+ holding 3+ pieces in that market category), newest first, with bounties. ' +
       'Optionally filter to one market category slug.',

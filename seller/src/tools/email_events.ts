@@ -4,6 +4,7 @@ import { ToolDef } from './types.js';
 export const emailEventsTools: ToolDef[] = [
   {
     name: 'list_email_events',
+    operation: 'listEmailEvents',
     description:
       "List the events the seller's email monitor detected but was not certain enough to act on: a possible sale " +
       '("Possible sale on Grailed: <title>, $15"), an ended listing, a cancelled order, an unverified offer. Each ' +
@@ -14,6 +15,7 @@ export const emailEventsTools: ToolDef[] = [
   },
   {
     name: 'confirm_email_event',
+    operation: 'createEmailEventConfirm',
     description:
       'Confirm an email-detected event so it acts: a possible sale records the sale and delists the item on the ' +
       'other marketplaces; a cancellation marks the order cancelled (stock is NOT restored). If the card could be ' +
@@ -34,6 +36,7 @@ export const emailEventsTools: ToolDef[] = [
   },
   {
     name: 'dismiss_email_event',
+    operation: 'createEmailEventDismiss',
     description: 'Dismiss an email-detected event ("not a sale"): closes the card and changes nothing.',
     inputSchema: {
       type: 'object',

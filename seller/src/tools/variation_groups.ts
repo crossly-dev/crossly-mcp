@@ -18,6 +18,7 @@ import { ToolDef } from './types.js';
 export const variationGroupTools: ToolDef[] = [
   {
     name: 'list_variation_groups',
+    operation: 'listVariationGroups',
     description:
       'Every variation group the seller has — listings sold together as one product with '
       + 'options (sizes, card conditions, vinyl pressings). Returns each group with its '
@@ -27,10 +28,11 @@ export const variationGroupTools: ToolDef[] = [
       + 'do not count them as separate products, and do not reprice them independently '
       + 'without checking they belong to a group.',
     inputSchema: { type: 'object', properties: {} },
-    handler: () => apiGet('/api/v1/variation-groups'),
+    handler: () => apiGet('/v1/variation-groups'),
   },
   {
     name: 'get_variation_group',
+    operation: 'getVariationGroup',
     description:
       'One variation group with every option, its value on the axis (e.g. "M", "10.5", '
       + '"Near Mint"), price, stock and status. Use after list_variation_groups when you '
@@ -44,11 +46,12 @@ export const variationGroupTools: ToolDef[] = [
     },
     handler: (args) => {
       const { groupId } = args as { groupId: string };
-      return apiGet(`/api/v1/variation-groups/${encodeURIComponent(groupId)}`);
+      return apiGet(`/v1/variation-groups/${encodeURIComponent(groupId)}`);
     },
   },
   {
     name: 'get_listing_variation_group',
+    operation: 'getListingVariationGroup',
     description:
       'Which variation group a listing belongs to, or null. '
       + 'Call this BEFORE acting on a listing in bulk — repricing, delisting or counting '
@@ -63,11 +66,12 @@ export const variationGroupTools: ToolDef[] = [
     },
     handler: (args) => {
       const { listingId } = args as { listingId: string };
-      return apiGet(`/api/v1/listings/${encodeURIComponent(listingId)}/variation-group`);
+      return apiGet(`/v1/listings/${encodeURIComponent(listingId)}/variation-group`);
     },
   },
   {
     name: 'plan_variation_group_publish',
+    operation: 'getVariationGroupPublishPlan',
     description:
       'What publishing a variation group to given platforms WOULD do — without publishing. '
       + 'Platforms split two ways and the difference is large: eBay and Shopify produce ONE '
@@ -92,7 +96,7 @@ export const variationGroupTools: ToolDef[] = [
     handler: (args) => {
       const { groupId, platforms } = args as { groupId: string; platforms: string[] };
       return apiGet(
-        `/api/v1/variation-groups/${encodeURIComponent(groupId)}/publish-plan`,
+        `/v1/variation-groups/${encodeURIComponent(groupId)}/publish-plan`,
         { platforms: (platforms ?? []).join(',') },
       );
     },

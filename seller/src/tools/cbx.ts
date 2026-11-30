@@ -24,6 +24,7 @@ import { ToolDef } from './types.js';
 export const cbxTools: ToolDef[] = [
   {
     name: 'get_cbx_account',
+    operation: 'getCbxMe',
     description:
       'Which CBX merchant the configured key belongs to, and the exact terms it issues '
       + 'cashback on — earn rate, maturation window, claim minimum, withdrawal fee schedule, '
@@ -35,6 +36,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'create_cbx_subject',
+    operation: 'createCbxSubject',
     description:
       'Map one of the merchant\'s own user ids to a CBX subject id. Idempotent — calling it '
       + 'again with the same externalUserId returns the same subject. Every other CBX tool '
@@ -53,6 +55,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'accrue_cbx',
+    operation: 'createCbxAccrual',
     description:
       'Record cashback a user earned, in cents. CREATES A LIABILITY — the merchant now owes '
       + 'this. The accrual stays PENDING and dollar-denominated until its maturation window '
@@ -87,6 +90,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'reverse_cbx_accrual',
+    operation: 'createCbxAccrualReverse',
     description:
       'Claw back a PENDING accrual — a refund, cancellation, or fraud. Returns 409 once the '
       + 'accrual has converted, because by then the value is tokens in somebody\'s balance and '
@@ -107,6 +111,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'spend_cbx',
+    operation: 'createCbxSpend',
     description:
       "Redeem a user's CBX against an order. DEBITS THEIR BALANCE. "
       + 'The user is charged exactly what they spend — the skim is never added on top, and '
@@ -139,6 +144,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'reverse_cbx_spend',
+    operation: 'createCbxSpendReverse',
     description:
       'Refund a spend. Returns the tokens to the user AND claws the skim back out of both '
       + 'the community pool and operator revenue — all three move together, because '
@@ -160,6 +166,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'get_cbx_spent',
+    operation: 'getCbxSubjectSpent',
     description: "Total CBX a subject has spent in the merchant's marketplace.",
     inputSchema: {
       type: 'object',
@@ -173,6 +180,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'get_cbx_revenue',
+    operation: 'getCbxRevenue',
     description:
       'Operator revenue accrued and NOT yet withdrawn, in CBX — the share of the spend '
       + 'skim plus half the withdrawal fees. It sits inside the reserve until swept, which '
@@ -183,6 +191,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'sweep_cbx_revenue',
+    operation: 'createCbxRevenueSweep',
     description:
       'Move accrued revenue from the reserve to the operator revenue wallet. MOVES REAL '
       + 'VALUE on chain. '
@@ -204,6 +213,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'get_cbx_balance',
+    operation: 'getCbxSubjectBalance',
     description:
       'What a subject holds. TWO numbers, and they are different things: `pendingCents` is '
       + 'earned but still inside its reversal window — dollars, not tokens, and still '
@@ -221,6 +231,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'get_cbx_ledger',
+    operation: 'listCbxSubjectLedger',
     description:
       "A subject's append-only CBX ledger, newest first. The balance is the sum of these rows; "
       + 'there is no cached balance anywhere that could disagree with them.',
@@ -239,6 +250,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'get_cbx_treasury',
+    operation: 'getCbxTreasury',
     description:
       "The merchant's latest reserve reconciliation. `coverageBps` is their reserve measured "
       + 'against what they owe users, including claims in flight — 10000 is exactly 100%. Below '
@@ -250,6 +262,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'get_cbx_pool',
+    operation: 'getCbxPool',
     description:
       "The merchant's events-pool balance, in base units as a string. Funded by the skim on "
       + 'in-marketplace CBX spending, the community share of withdrawal fees, and lapsed '
@@ -259,6 +272,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'get_cbx_wallet',
+    operation: 'getCbxSubjectWallet',
     description:
       'The verified payout address for a subject, or null if they have not registered and '
       + 'proved one. A claim cannot be created until this returns an address — payouts go only '
@@ -275,6 +289,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'start_cbx_wallet_verification',
+    operation: 'createCbxWalletChallenge',
     description:
       'Begin proving a subject controls a payout address. Returns a `message` that a HUMAN must '
       + 'sign with their wallet — an agent cannot do this step, and should present the message '
@@ -295,6 +310,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'complete_cbx_wallet_verification',
+    operation: 'createCbxWalletVerify',
     description:
       'Finish verification by submitting the signature the user produced over the message from '
       + 'start_cbx_wallet_verification. The nonce is single-use, so a signature cannot be '
@@ -314,6 +330,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'quote_cbx_claim',
+    operation: 'createCbxClaimQuote',
     description:
       'What a withdrawal would cost, WITHOUT committing to it. Use this to show a user the fee '
       + 'breakdown before they confirm — a payout that arrives smaller than expected with no '
@@ -334,6 +351,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'create_cbx_claim',
+    operation: 'createCbxClaim',
     description:
       'Reserve a withdrawal. DEBITS THE BALANCE IMMEDIATELY and queues a transfer off the '
       + 'platform. Call quote_cbx_claim first and confirm with the user. '
@@ -359,6 +377,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'send_cbx_claim',
+    operation: 'createCbxClaimSend',
     description:
       'Send a reserved claim on chain. IRREVERSIBLE once confirmed. '
       + 'A status of `unconfirmed` means the transfer may have landed but confirmation was not '
@@ -376,6 +395,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'get_cbx_claim',
+    operation: 'getCbxClaim',
     description: "A claim's current state, transaction signature, and failure reason if any.",
     inputSchema: {
       type: 'object',
@@ -389,12 +409,14 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'list_cbx_campaigns',
+    operation: 'listCbxCampaigns',
     description: "The merchant's pool distributions, newest first, with their current state.",
     inputSchema: { type: 'object', properties: {} },
     handler: () => apiGet('/v1/cbx/campaigns'),
   },
   {
     name: 'create_cbx_campaign',
+    operation: 'createCbxCampaign',
     description:
       'Create a pool distribution in DRAFT. Nothing is paid until it is previewed, approved and '
       + 'executed. Weighting metrics all measure ACTIVITY inside the window '
@@ -427,6 +449,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'preview_cbx_campaign',
+    operation: 'createCbxCampaignPreview',
     description:
       'Compute the recipient list WITHOUT paying it. Always do this before approving. '
       + 'An eligibility rule over a live dataset cannot be sized by reading it — the only way '
@@ -445,6 +468,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'approve_cbx_campaign',
+    operation: 'createCbxCampaignApprove',
     description:
       'Approve the previewed recipient list. Approval is of THAT specific list — if the '
       + 'eligible set changes afterwards, execution will refuse and it has to be re-previewed '
@@ -461,6 +485,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'execute_cbx_campaign',
+    operation: 'createCbxCampaignExecuteByCampaignId',
     description:
       'Pay an approved campaign. DISTRIBUTES REAL VALUE to many subjects at once. '
       + 'Refuses if the recipient list moved since approval. Pass an executionKey; a retry '
@@ -485,6 +510,7 @@ export const cbxTools: ToolDef[] = [
   },
   {
     name: 'get_cbx_campaign_payouts',
+    operation: 'listCbxCampaignPayouts',
     description:
       'What a campaign actually paid, with the activity weight behind each amount. The weight '
       + 'is kept so a payout can be explained to the person who received it — "why did I get '

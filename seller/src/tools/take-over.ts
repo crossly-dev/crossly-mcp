@@ -28,6 +28,7 @@ const enc = (v: unknown) => encodeURIComponent(String(v));
 export const takeOverTools: ToolDef[] = [
   {
     name: 'take_over_listing',
+    operation: 'createListingPlatformTakeOver',
     description:
       "Have Crossly act on an app-managed marketplace item ITSELF. Needs the seller's own connection for that platform (else 409 connection_required with a connect URL); the item is verified by id as belonging to that account first. Open app commands are withdrawn (command.cancelled) and re-issued directly. Seller token, scope listings:write. Pass an idempotencyKey on retries.",
     inputSchema: {
@@ -45,6 +46,7 @@ export const takeOverTools: ToolDef[] = [
   },
   {
     name: 'take_over_order',
+    operation: 'createOrderTakeOver',
     description:
       "Take over the app-managed item behind an order so its actions (tracking, cancel, refund, buyer messages) go through the seller's own connection; a missing buyer address is fetched. Seller token, scope orders:write.",
     inputSchema: {
@@ -66,6 +68,7 @@ export const takeOverTools: ToolDef[] = [
   },
   {
     name: 'reclone_listing',
+    operation: 'createListingPlatformReclone',
     description:
       "End ONE marketplace item and relist it under Crossly (for items Crossly cannot manage where they are, e.g. another tool's eBay Inventory listing). DESTRUCTIVE: the item loses its watchers, sold count and sales history, Promoted Listings campaign and open offers, and its item number changes. Ask the seller first and pass consent: true only after they agree. Refused while an order awaits fulfilment or an auction has bids. The new listing is published only after the old one is confirmed ended. Seller token, scope listings:write.",
     inputSchema: {
@@ -91,6 +94,7 @@ export const takeOverTools: ToolDef[] = [
   },
   {
     name: 'get_reclone',
+    operation: 'getListingPlatformReclone',
     description:
       'The latest relist-under-Crossly run for a listing on a platform: state (ending, awaiting_seller, confirming_end, publishing, completed, failed, cancelled), the new item id, and any message for the seller. Scope listings:read.',
     inputSchema: {
@@ -103,6 +107,7 @@ export const takeOverTools: ToolDef[] = [
   },
   {
     name: 'reclone_seller_ended',
+    operation: 'createListingPlatformRecloneSellerEnded',
     description:
       'Tell Crossly the seller ended the old item on the marketplace themselves (state awaiting_seller). Crossly checks with the marketplace first; if it is still live the answer is 409 still_live. Seller token, scope listings:write.',
     inputSchema: {
@@ -120,6 +125,7 @@ export const takeOverTools: ToolDef[] = [
   },
   {
     name: 'cancel_reclone',
+    operation: 'createListingPlatformRecloneCancel',
     description:
       'Cancel a relist-under-Crossly that is still waiting for the seller to end the old item. Seller token, scope listings:write.',
     inputSchema: {

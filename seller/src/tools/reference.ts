@@ -4,6 +4,7 @@ import { ToolDef } from './types.js';
 export const referenceTools: ToolDef[] = [
   {
     name: 'list_countries',
+    operation: 'listReferenceCountries',
     description:
       'Every country (ISO 3166-1 alpha-2) with its delivery-address rules: whether a postal code and a ' +
       'state/province are required, what they are called locally ("Postcode", "Eircode", "Prefecture"), ' +
@@ -16,6 +17,7 @@ export const referenceTools: ToolDef[] = [
   },
   {
     name: 'list_categories',
+    operation: 'getCategory',
     description:
       "Return Crossly's canonical two-level category tree (main → sub). Use this when crossposting an item " +
       'to make sure you pick a category value that is valid platform-wide. Response: `{ main: string[], sub: { Tops: ["T-Shirts", ...], ... } }`.',
@@ -24,6 +26,7 @@ export const referenceTools: ToolDef[] = [
   },
   {
     name: 'search_brands',
+    operation: 'getBrand',
     description:
       'Search the Crossly brand index. Returns up to 50 case-insensitive substring matches. Use when the ' +
       'user types a brand and you want to suggest a canonical spelling, or when categorizing.',
@@ -38,6 +41,7 @@ export const referenceTools: ToolDef[] = [
   },
   {
     name: 'search_styles',
+    operation: 'getStyle',
     description:
       "Search the eBay-sourced \"Style\" item-specific values (Bohemian, Casual, etc.). Use when " +
       "filling out eBay item-specifics or any other platform that maps onto eBay's style aspect.",
@@ -54,6 +58,7 @@ export const referenceTools: ToolDef[] = [
   },
   {
     name: 'search_patterns',
+    operation: 'getPattern',
     description:
       "Search the eBay-sourced \"Pattern\" item-specific values (Solid, Striped, Plaid, etc.). Use when " +
       "filling out eBay item-specifics for clothing/accessories.",
@@ -70,6 +75,7 @@ export const referenceTools: ToolDef[] = [
   },
   {
     name: 'search_departments',
+    operation: 'getDepartment',
     description:
       "Search the eBay-sourced \"Department\" item-specific values (Women, Men, Unisex, etc.).",
     inputSchema: {
@@ -85,6 +91,7 @@ export const referenceTools: ToolDef[] = [
   },
   {
     name: 'search_genders',
+    operation: 'getGender',
     description:
       "Search the eBay-sourced \"Gender\" item-specific values (Female, Male, Unisex, etc.).",
     inputSchema: {
@@ -100,6 +107,7 @@ export const referenceTools: ToolDef[] = [
   },
   {
     name: 'search_types',
+    operation: 'getType',
     description:
       "Search the eBay-sourced \"Type\" item-specific values (T-Shirt, Sneakers, etc.) — the granular " +
       "item-type field below department/gender.",
@@ -116,6 +124,7 @@ export const referenceTools: ToolDef[] = [
   },
   {
     name: 'search_size_systems',
+    operation: 'getSizeSystem',
     description:
       'Search the Poshmark + Vestiaire size-system union (US, UK, EU, AU, FR, KR). Use when picking the ' +
       'size_system field on those platforms.',
@@ -132,6 +141,7 @@ export const referenceTools: ToolDef[] = [
   },
   {
     name: 'list_connections',
+    operation: 'listConnections',
     description:
       'List the seller\'s OAuth-connected API platforms (eBay, Etsy, Shopify, Amazon, Walmart). Returns ' +
       "isActive + shopUrl + last-seen timestamp. For COOKIE platforms (Poshmark/Mercari/etc.) use list_platform_accounts instead.",
@@ -140,6 +150,7 @@ export const referenceTools: ToolDef[] = [
   },
   {
     name: 'get_automation_catalog',
+    operation: 'getAutomationCatalog',
     description:
       'Discover which triggerType / actionType / conditionType values are valid before creating an automation ' +
       'rule. Each entry includes a description and `configSchema` (the keys you must supply in the rule\'s ' +

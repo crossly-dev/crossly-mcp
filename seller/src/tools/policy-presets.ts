@@ -4,6 +4,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const policyPresetsTools: ToolDef[] = [
   {
     name: 'list_policies',
+    operation: 'getPolicy',
     description:
       "The seller's shipping / return / payment policy presets grouped by kind, each with its defaultPresetId. Use the " +
       'ids as `policies.shippingPresetId` / `returnPresetId` / `paymentPresetId` on crosspost_listing, update_listing ' +
@@ -13,6 +14,7 @@ export const policyPresetsTools: ToolDef[] = [
   },
   {
     name: 'list_policy_presets',
+    operation: 'listPolicyPresets',
     description:
       "List the seller's reusable policy presets (return / shipping / payment policy blobs applied when publishing " +
       'listings, and pricing policies — what price rules became — that price each marketplace from the main price). ' +
@@ -40,6 +42,7 @@ export const policyPresetsTools: ToolDef[] = [
   },
   {
     name: 'create_policy_preset',
+    operation: 'createPolicyPreset',
     description:
       'Create a policy preset. kind picks which policy family it belongs to (return / shipping / payment / pricing). policy is the ' +
       "opaque policy blob the platform layer already understands; omitted, the preset starts as a copy of the kind's current " +
@@ -117,6 +120,7 @@ export const policyPresetsTools: ToolDef[] = [
   },
   {
     name: 'update_policy_preset',
+    operation: 'updatePolicyPreset',
     description:
       'Update a policy preset (PATCH). Any subset of name / policy / isDefault may be supplied. Setting isDefault=true ' +
       'clears any other default for the same kind. Pass an idempotencyKey on retries.',
@@ -179,6 +183,7 @@ export const policyPresetsTools: ToolDef[] = [
   },
   {
     name: 'delete_policy_preset',
+    operation: 'deletePolicyPreset',
     description: 'Delete a policy preset by id. Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',

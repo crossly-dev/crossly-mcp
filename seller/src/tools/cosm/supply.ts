@@ -4,6 +4,7 @@ import { ToolDef } from '../types.js';
 export const cosmSupply: ToolDef[] = [
   {
     name: 'get_cosm_balance',
+    operation: 'getCosmBalance',
     description:
       "A subject's COSM balance and the emission taper currently in force. "
       + 'Amounts are STRINGS of base units with six decimals — divide by 1e6 to display, '
@@ -25,6 +26,7 @@ export const cosmSupply: ToolDef[] = [
   },
   {
     name: 'get_cosm_supply',
+    operation: 'getCosmSupply',
     description:
       'Total COSM supply — minted, burned, reversed, circulating — plus the taper in force. '
       + 'Derived from the ledger rather than a cached counter, so it cannot drift from the '
@@ -38,6 +40,7 @@ export const cosmSupply: ToolDef[] = [
   },
   {
     name: 'get_cosm_emission_schedule',
+    operation: 'listCosmSupplySchedule',
     description:
       'The published COSM emission taper. Fixed years ahead and indexed on CUMULATIVE '
       + 'MINTED, which is monotonic and which nothing anybody does can move backwards. '
@@ -48,6 +51,7 @@ export const cosmSupply: ToolDef[] = [
   },
   {
     name: 'list_cosm_epochs',
+    operation: 'listCosmSupplyEpochs',
     description:
       'Per-epoch COSM emission against the backstop ceiling. `demanded` is what activity '
       + 'would have earned at full rate; `emitted` is what was credited. If they differ, '

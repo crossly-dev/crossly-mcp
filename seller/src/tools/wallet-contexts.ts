@@ -25,6 +25,7 @@ const holderDeal = {
 export const walletContextTools: ToolDef[] = [
   {
     name: 'list_wallet_defaults',
+    operation: 'listWalletDefaults',
     description:
       'Your default wallet per purpose (royalties, deploys, drops, game rewards, staking, buyer receipts), the per-collection and per-game overrides, and what each resolves to today.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -32,6 +33,7 @@ export const walletContextTools: ToolDef[] = [
   },
   {
     name: 'set_wallet_default',
+    operation: 'updateWalletDefault',
     description:
       'Set the default wallet for a purpose, or an override for one collection (ref {kind:"collection",chain,contract}) or game (ref {kind:"game",experienceId}). The wallet must be yours, verified and on a network the purpose accepts.',
     inputSchema: {
@@ -44,6 +46,7 @@ export const walletContextTools: ToolDef[] = [
   },
   {
     name: 'clear_wallet_default',
+    operation: 'deleteWalletDefault',
     description: 'Clear a purpose default, or one override (refKind + refKey).',
     inputSchema: {
       type: 'object',
@@ -55,6 +58,7 @@ export const walletContextTools: ToolDef[] = [
   },
   {
     name: 'set_store_wallet_auto_import',
+    operation: 'updateWeb3StoreWallet',
     description: "Turn on or off whether syncing a store wallet adds new NFTs to that store's inventory.",
     inputSchema: { type: 'object', properties: { walletId: id, autoImport: { type: 'boolean', description: "true = syncing this store wallet adds its new NFTs to the store's inventory; false = sync only reads them." }, storefrontId }, required: ['walletId', 'autoImport'], additionalProperties: false },
     handler: (args) => {
@@ -65,12 +69,14 @@ export const walletContextTools: ToolDef[] = [
   },
   {
     name: 'get_collection_perks',
+    operation: 'listWeb3LaunchPerks',
     description: "The perks holders of a launch's collection get (percent off your shops, early drop access, a World item, a loyalty tier, live early entry, an event ticket).",
     inputSchema: { type: 'object', properties: { launchId: id }, required: ['launchId'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/web3/launches/${encodeURIComponent((args as { launchId: string }).launchId)}/perks`, {}),
   },
   {
     name: 'set_collection_perks',
+    operation: 'updateWeb3LaunchPerk',
     description: "Replace a launch's collection perks: perks [{ config: { type, ... }, active }], one per type; a type left out is removed.",
     inputSchema: { type: 'object', properties: { launchId: id, perks: { type: 'array', items: { type: 'object' }, description: 'The full perk list, one per type: { config: { type, ...fields }, active }; type is creator_shop_percent_off, early_access_drops, world_item, loyalty_tier, live_early_entry or event_ticket. A type left out is removed.' } }, required: ['launchId', 'perks'], additionalProperties: false },
     handler: (args) => {
@@ -80,30 +86,35 @@ export const walletContextTools: ToolDef[] = [
   },
   {
     name: 'clear_collection_perks',
+    operation: 'deleteWeb3LaunchPerk',
     description: "Remove every collection perk of a launch: its holders stop getting them (percent off, early access, World item, loyalty tier, live early entry, event ticket). Returns { ok }.",
     inputSchema: { type: 'object', properties: { launchId: id }, required: ['launchId'], additionalProperties: false },
     handler: (args) => apiDelete(`/v1/web3/launches/${encodeURIComponent((args as { launchId: string }).launchId)}/perks`),
   },
   {
     name: 'list_holder_deals',
+    operation: 'listDiscountHolders',
     description: "The store's Collection holders deals (Discounts): a percent off for buyers holding any token of a collection.",
     inputSchema: { type: 'object', properties: { storefrontId }, additionalProperties: false },
     handler: (args) => storeGet('/v1/discounts/holders', args as Record<string, unknown>),
   },
   {
     name: 'get_holder_deal',
+    operation: 'getDiscountHolder',
     description: 'One Collection holders deal with its usage.',
     inputSchema: { type: 'object', properties: { id }, required: ['id'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/discounts/holders/${encodeURIComponent((args as { id: string }).id)}`, {}),
   },
   {
     name: 'create_holder_deal',
+    operation: 'createDiscountHolder',
     description: 'Create a Collection holders deal in a store.',
     inputSchema: { type: 'object', properties: holderDeal, required: ['name', 'percentBps', 'holder'], additionalProperties: true },
     handler: (args) => storeSend('POST', '/v1/discounts/holders', args as Record<string, unknown>),
   },
   {
     name: 'update_holder_deal',
+    operation: 'updateDiscountHolder',
     description: 'Replace a Collection holders deal.',
     inputSchema: { type: 'object', properties: { id, ...holderDeal }, required: ['id', 'name', 'percentBps', 'holder'], additionalProperties: true },
     handler: (args) => {
@@ -113,6 +124,7 @@ export const walletContextTools: ToolDef[] = [
   },
   {
     name: 'delete_holder_deal',
+    operation: 'deleteDiscountHolder',
     description: 'Delete a Collection holders deal.',
     inputSchema: { type: 'object', properties: { id }, required: ['id'], additionalProperties: false },
     handler: (args) => apiDelete(`/v1/discounts/holders/${encodeURIComponent((args as { id: string }).id)}`),

@@ -4,6 +4,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const mobileTools: ToolDef[] = [
   {
     name: 'list_mobile_push_tokens',
+    operation: 'listMobilePushTokens',
     description:
       "List Expo push tokens registered for this user's mobile devices (token strings are masked). Use to show " +
       "'what devices receive pushes' without exposing the raw token.",
@@ -12,6 +13,7 @@ export const mobileTools: ToolDef[] = [
   },
   {
     name: 'register_mobile_push_token',
+    operation: 'createMobilePushToken',
     description:
       "Register an Expo push token for this user's device. UPSERT semantics — re-registering the same token is a " +
       "no-op beyond bumping lastUsedAt. Platform must be 'ios' | 'android' | 'web'. Pass an idempotencyKey on retries.",
@@ -41,6 +43,7 @@ export const mobileTools: ToolDef[] = [
   },
   {
     name: 'mobile_push_test',
+    operation: 'createMobilePushTest',
     description:
       "Fire a no-op test push ('Crossly test — Push notifications are working') to every registered device for this " +
       "user. Useful for verifying notification delivery after register_mobile_push_token. Pass an idempotencyKey on retries.",
@@ -54,6 +57,7 @@ export const mobileTools: ToolDef[] = [
   },
   {
     name: 'clear_mobile_push_tokens',
+    operation: 'deleteMobilePushToken',
     description:
       "Clear ALL registered push tokens for this user. Use when the user signs out of every device or wants to stop " +
       "all push delivery. Pass an idempotencyKey on retries.",

@@ -21,18 +21,21 @@ const glbBase64 = { type: 'string', description: 'The .glb file, base64 (at most
 export const creatorItemsTools: ToolDef[] = [
   {
     name: 'creator_items_templates',
+    operation: 'getCreatorItemTemplate',
     description: 'Wearable templates: each garment the Crossly avatar wears, its recolourable panels and default colours, and its measured cost (triangles, draw calls, bones, bytes, phone LOD) against the per-wearable budget.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/creator/items/templates', {}),
   },
   {
     name: 'creator_items_list_wearables',
+    operation: 'listCreatorItemWearables',
     description: 'Your wearables: drafts, in review, live or with changes requested, each with its automated checks.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/creator/items/wearables', {}),
   },
   {
     name: 'creator_items_create_wearable',
+    operation: 'createCreatorItemWearable',
     description: 'Start a wearable from a template with colourways and a COSM price. Text is filtered; answers the automated checks. Needs a paid seller plan.',
     inputSchema: {
       type: 'object',
@@ -50,12 +53,14 @@ export const creatorItemsTools: ToolDef[] = [
   },
   {
     name: 'creator_items_get_wearable',
+    operation: 'getCreatorItemWearable',
     description: 'One of your wearables with its checks, review state and reviewer note.',
     inputSchema: { type: 'object', properties: { id }, required: ['id'], additionalProperties: false },
     handler: (args) => { const { id: wid } = args as { id: string }; return apiGet(`/v1/creator/items/wearables/${wid}`, {}); },
   },
   {
     name: 'creator_items_update_wearable',
+    operation: 'updateCreatorItemWearable',
     description: 'Edit a draft wearable (name, description, colourways, price, edition). Submitted wearables are frozen.',
     inputSchema: {
       type: 'object',
@@ -67,54 +72,63 @@ export const creatorItemsTools: ToolDef[] = [
   },
   {
     name: 'creator_items_delete_wearable',
+    operation: 'deleteCreatorItemWearable',
     description: 'Delete a draft wearable.',
     inputSchema: { type: 'object', properties: { id }, required: ['id'], additionalProperties: false },
     handler: (args) => { const { id: wid } = args as { id: string }; return apiDelete(`/v1/creator/items/wearables/${wid}`); },
   },
   {
     name: 'creator_items_submit_wearable',
+    operation: 'createCreatorItemWearableSubmit',
     description: 'Submit a wearable whose checks pass for review: each colourway becomes a COSM design, inactive until approved. Needs an https preview (creator_items_upload_preview).',
     inputSchema: { type: 'object', properties: { id, previewImageUrl: { type: 'string', format: 'uri', description: 'https URL from creator_items_upload_preview.' } }, required: ['id', 'previewImageUrl'], additionalProperties: false },
     handler: (args) => { const { id: wid, previewImageUrl } = args as { id: string; previewImageUrl: string }; return apiPost(`/v1/creator/items/wearables/${wid}/submit`, { previewImageUrl }); },
   },
   {
     name: 'creator_items_upload_preview',
+    operation: 'createCreatorItemPreview',
     description: 'Upload a preview PNG (at most 1 MB, 2048 px): parsed, scanned and stored on the Crossly CDN; answers its https URL.',
     inputSchema: { type: 'object', properties: { pngBase64: { type: 'string', description: 'The PNG, base64.' } }, required: ['pngBase64'], additionalProperties: false },
     handler: (args) => apiPost('/v1/creator/items/previews', args),
   },
   {
     name: 'creator_items_check_model',
+    operation: 'createCreatorItemModelCheck',
     description: 'Budget report for a .glb, storing nothing: every limit with pass/fail (triangles, draw calls, texture edge per phone/desktop; size, nodes, meshes, images, animations; bones for wearables), problems and LOD suggestions.',
     inputSchema: { type: 'object', properties: { glbBase64, use }, required: ['glbBase64'], additionalProperties: false },
     handler: (args) => apiPost('/v1/creator/items/models/check', args),
   },
   {
     name: 'creator_items_list_models',
+    operation: 'listCreatorItemModels',
     description: 'Your uploaded 3D models with their budget reports and review state.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/creator/items/models', {}),
   },
   {
     name: 'creator_items_upload_model',
+    operation: 'createCreatorItemModel',
     description: 'Upload a .glb: validated, measured and stored (quarantined until approved). An over-budget model is refused with every failing number.',
     inputSchema: { type: 'object', properties: { name: { type: 'string', maxLength: 80, description: 'Display name.' }, glbBase64, use }, required: ['name', 'glbBase64'], additionalProperties: false },
     handler: (args) => apiPost('/v1/creator/items/models', args),
   },
   {
     name: 'creator_items_get_model',
+    operation: 'getCreatorItemModel',
     description: 'One of your models with its budget report.',
     inputSchema: { type: 'object', properties: { id }, required: ['id'], additionalProperties: false },
     handler: (args) => { const { id: mid } = args as { id: string }; return apiGet(`/v1/creator/items/models/${mid}`, {}); },
   },
   {
     name: 'creator_items_submit_model',
+    operation: 'createCreatorItemModelSubmit',
     description: 'Send an uploaded model to art review.',
     inputSchema: { type: 'object', properties: { id }, required: ['id'], additionalProperties: false },
     handler: (args) => { const { id: mid } = args as { id: string }; return apiPost(`/v1/creator/items/models/${mid}/submit`, {}); },
   },
   {
     name: 'creator_items_delete_model',
+    operation: 'deleteCreatorItemModel',
     description: 'Delete a draft or rejected model.',
     inputSchema: { type: 'object', properties: { id }, required: ['id'], additionalProperties: false },
     handler: (args) => { const { id: mid } = args as { id: string }; return apiDelete(`/v1/creator/items/models/${mid}`); },

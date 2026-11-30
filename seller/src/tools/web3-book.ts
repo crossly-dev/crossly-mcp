@@ -17,6 +17,7 @@ const HASH_PROP = { type: 'string', description: 'Seaport order hash (0x + 64 he
 export const web3BookTools: ToolDef[] = [
   {
     name: 'list_web3_listings',
+    operation: 'listWeb3Listings',
     description: "Browse open NFT listings in the Crossly book (cheapest per token). Prices are wei of the chain's native coin.",
     inputSchema: {
       type: 'object',
@@ -37,12 +38,14 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'get_web3_browse',
+    operation: 'getWeb3Browse',
     description: "The Web3 directory's categories (PFPs, art, gaming, memberships, virtual worlds, domain names) and chains, with how many collections each holds.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/web3/browse', {}),
   },
   {
     name: 'browse_web3_collections',
+    operation: 'listWeb3BrowseCollections',
     description: 'Browse NFT collections by chain, category and name. Sort hot (Crossly sales, listings and favourites, then the curated order), new, volume, floor or name.',
     inputSchema: {
       type: 'object',
@@ -61,6 +64,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'list_hot_web3_tokens',
+    operation: 'listWeb3BrowseTokens',
     description: 'Hot NFTs: what is for sale on Crossly first, then tokens from the hottest collections. Optional chain and category.',
     inputSchema: {
       type: 'object',
@@ -75,6 +79,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'list_web3_collections',
+    operation: 'listWeb3Collections',
     description: 'Collections ranked by 30-day volume on Crossly, with floor price and listed count.',
     inputSchema: {
       type: 'object',
@@ -85,6 +90,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'list_web3_sales',
+    operation: 'listWeb3Sales',
     description: 'The latest NFT sales across the Crossly directory — read from the chain (Seaport: OpenSea, Magic Eden, Crossly; Blur) — newest first, with collection and token image. Page with before (ISO time of the last sale seen).',
     inputSchema: {
       type: 'object',
@@ -100,6 +106,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'list_web3_rankings',
+    operation: 'listWeb3Rankings',
     description: "NFT collections ranked by sales volume over 24h, 7d or 30d, with sale count, change against the window before and the Crossly floor. One coin per ranking: no chain = the ETH chains together; polygon or solana rank on their own.",
     inputSchema: {
       type: 'object',
@@ -115,12 +122,14 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'get_web3_featured',
+    operation: 'getWeb3Featured',
     description: "The featured NFT collections on Crossly's NFT home — the ones Crossly chose (with any campaign headline), or the hottest when none are chosen.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/web3/featured', {}),
   },
   {
     name: 'list_web3_collection_items',
+    operation: 'getWeb3CollectionItem',
     description:
       "A collection's NFTs with trait filters (trait: ['Fur:Brown', 'Eyes:Bored'] — OR within a type, AND across types), search by name or token id (q), and sort by id, rarity or Crossly price. Covers the whole collection once it is indexed; otherwise one provider page (follow pageKey).",
     inputSchema: {
@@ -150,6 +159,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'get_web3_collection_traits',
+    operation: 'getWeb3CollectionTrait',
     description: 'Every trait type and value in an NFT collection, with how many tokens carry each — the filter list and the basis of rarity.',
     inputSchema: {
       type: 'object',
@@ -164,6 +174,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'resolve_web3_collection',
+    operation: 'getWeb3Resolve',
     description: "Look up an NFT collection's chain and contract from its Crossly URL slug, e.g. chain 'eth' and slug 'boredapeyachtclub'.",
     inputSchema: {
       type: 'object',
@@ -181,6 +192,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'get_web3_collection_insights',
+    operation: 'getWeb3CollectionInsight',
     description: "A collection's on-chain insights: holder count, how many tokens carry each trait value (rarity), the most recent transfers and mints, and a 30-day activity series.",
     inputSchema: {
       type: 'object',
@@ -195,6 +207,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'get_web3_collection',
+    operation: 'getWeb3Collection',
     description: 'One collection: name, image, description and Crossly stats (floor, listed, volume, best collection offer).',
     inputSchema: { type: 'object', properties: { chain: CHAIN_PROP, contract: CONTRACT_PROP }, required: ['chain', 'contract'], additionalProperties: false },
     handler: (args) => {
@@ -204,6 +217,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'get_web3_token',
+    operation: 'getWeb3Token',
     description: 'One NFT: metadata, traits, current owner, open listings and offers, and its activity.',
     inputSchema: {
       type: 'object',
@@ -218,6 +232,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'list_web3_activity',
+    operation: 'listWeb3Activity',
     description: 'Listings, offers, sales and cancels in the Crossly book, newest first.',
     inputSchema: {
       type: 'object',
@@ -233,12 +248,14 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'list_my_web3_orders',
+    operation: 'listWeb3Orders',
     description: 'Your listings and offers in the Crossly book, any status.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/web3/orders', {}),
   },
   {
     name: 'submit_web3_order',
+    operation: 'createWeb3Order',
     description:
       'Place a Seaport 1.6 order your wallet has ALREADY signed (listing, offer or collection offer). It must use the OpenSea conduit, pay the 1% Crossly fee, and the maker must be one of your linked wallets.',
     inputSchema: {
@@ -264,6 +281,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'cancel_web3_order',
+    operation: 'createWeb3OrderCancel',
     description:
       'Take one of your orders out of the Crossly book (off-chain). A Seaport cancel transaction also works and is picked up by confirm_web3_transaction.',
     inputSchema: { type: 'object', properties: { chain: CHAIN_PROP, orderHash: HASH_PROP }, required: ['chain', 'orderHash'], additionalProperties: false },
@@ -274,6 +292,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'get_web3_order_fulfillment',
+    operation: 'getWeb3OrderFulfillment',
     description: "The signed order to pass to Seaport's fulfillOrder, after Crossly re-checks it can still fill.",
     inputSchema: { type: 'object', properties: { chain: CHAIN_PROP, orderHash: HASH_PROP }, required: ['chain', 'orderHash'], additionalProperties: false },
     handler: (args) => {
@@ -283,6 +302,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'get_web3_sweep_fulfillments',
+    operation: 'createWeb3OrderFulfillmentBatch',
     description: "Signed orders for sweeping several Crossly listings in one Seaport fulfillAvailableOrders transaction; listings that can no longer fill come back in 'skipped' with a reason.",
     inputSchema: {
       type: 'object',
@@ -297,6 +317,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'get_web3_trait_tokens',
+    operation: 'getWeb3CollectionTraitToken',
     description: 'Token ids in a collection that carry one trait — the set a trait offer commits to with a Seaport criteria root.',
     inputSchema: {
       type: 'object',
@@ -316,6 +337,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'get_web3_profile',
+    operation: 'getWeb3Profile',
     description: "Any wallet's public profile: NFTs it holds (first page per chain), its open Crossly listings, and its activity.",
     inputSchema: {
       type: 'object',
@@ -330,6 +352,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'search_web3_collections',
+    operation: 'listWeb3Search',
     description: 'Find NFT collections by contract address (checked on every EVM chain) or by name.',
     inputSchema: {
       type: 'object',
@@ -341,12 +364,14 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'list_web3_drops',
+    operation: 'listWeb3Drops',
     description: "Upcoming and live NFT drops — curated mints that happen on the creator's own page (mintUrl) — soonest first, with price (wei of the chain's native currency) and supply.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/web3/drops', {}),
   },
   {
     name: 'toggle_web3_drop_reminder',
+    operation: 'createWeb3DropRemind',
     description: 'Turn the 15-minute reminder for a drop on, or off if it already is.',
     inputSchema: {
       type: 'object',
@@ -361,6 +386,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'refresh_web3_token_metadata',
+    operation: 'createWeb3TokenRefresh',
     description: "Re-read a token's metadata (name, traits, image) from the provider; a new image is copied to Crossly's CDN. Once per token per 10 minutes.",
     inputSchema: {
       type: 'object',
@@ -375,6 +401,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'list_web3_auctions',
+    operation: 'listWeb3Auctions',
     description: 'Live English auctions on the Crossly book, ending soonest first, with each top bid and the least the next bid can be (wei of the chain\'s wrapped native currency).',
     inputSchema: {
       type: 'object',
@@ -385,6 +412,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'get_web3_auction',
+    operation: 'getWeb3Auction',
     description: "A token's live (or latest) auction: reserve, end time, top bid, bid count and minimum next bid. To bid, submit a WETH offer on the token at or above the minimum, valid for at least a day past the end.",
     inputSchema: {
       type: 'object',
@@ -399,6 +427,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'create_web3_auction',
+    operation: 'createWeb3Auction',
     description: 'Start an English auction on an NFT in your linked wallet. Nothing is signed: bids are offers, and you accept the top one when it ends. Bids must rise 5%; a bid in the last 10 minutes extends the end.',
     inputSchema: {
       type: 'object',
@@ -416,6 +445,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'cancel_web3_auction',
+    operation: 'createWeb3AuctionCancel',
     description: 'Call off your auction while it has no bids.',
     inputSchema: {
       type: 'object',
@@ -430,6 +460,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'list_web3_bundles',
+    operation: 'listWeb3Bundles',
     description: 'Open bundle listings on the Crossly book: 2–30 NFTs sold together for one price.',
     inputSchema: {
       type: 'object',
@@ -440,12 +471,14 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'list_web3_reserved',
+    operation: 'listWeb3Reserved',
     description: 'Private listings reserved for one of your linked wallets — only you can see or buy them.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/web3/reserved', {}),
   },
   {
     name: 'get_web3_collection_depth',
+    operation: 'getWeb3CollectionDepth',
     description:
       "A collection's Crossly order book by price level — asks cheapest first, bids dearest first, each with a running total — and the cheapest listing for every trait value. Prices are wei of the chain's native currency.",
     inputSchema: {
@@ -461,6 +494,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'get_web3_collection_history',
+    operation: 'listWeb3CollectionHistory',
     description: "A collection's daily floor, sales, volume (wei of the chain's native currency), holders and listed count, oldest first.",
     inputSchema: {
       type: 'object',
@@ -479,6 +513,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'search_web3_tokens',
+    operation: 'listWeb3SearchTokens',
     description: "Find NFTs by collection name and token number, e.g. 'pudgy 42' or 'Bored Ape #1234'.",
     inputSchema: {
       type: 'object',
@@ -490,6 +525,7 @@ export const web3BookTools: ToolDef[] = [
   },
   {
     name: 'confirm_web3_transaction',
+    operation: 'createWeb3Transaction',
     description: "Apply a Seaport transaction to the Crossly book: fills and cancels are read from the receipt's Seaport events.",
     inputSchema: {
       type: 'object',

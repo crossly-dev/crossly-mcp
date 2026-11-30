@@ -13,6 +13,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const offersTools: ToolDef[] = [
   {
     name: 'get_offer_floor',
+    operation: 'getListingOfferFloor',
     description:
       'The lowest price an offer may be accepted or countered at for one listing on one platform (any marketplace): ' +
       'the listing floor, else its item floor, converted from take-home to that platform price, raised to break-even ' +
@@ -32,6 +33,7 @@ export const offersTools: ToolDef[] = [
   },
   {
     name: 'list_crossly_offers',
+    operation: 'getOffer',
     description:
       "List buyer offers on the seller's own Crossly marketplace listings, newest first. " +
       'Each offer may cover SEVERAL listings — a buyer-built bundle — in which case `isBundle` is true and ' +
@@ -60,6 +62,7 @@ export const offersTools: ToolDef[] = [
   },
   {
     name: 'respond_to_crossly_offer',
+    operation: 'createOfferRespond',
     description:
       'Accept, decline, or counter a PENDING offer on a Crossly marketplace listing. ' +
       '`action="accept"` grants the buyer a one-time right to buy every item the offer covers at the agreed ' +

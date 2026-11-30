@@ -3,7 +3,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 
 /**
  * W5 invoice adjustments and the W6 trade site (docs/TRADE-PLATFORM.md W5/W6), over /v1 (api-v1 routes/v1/write/
- * wholesale-w5-w6.ts). Nothing here moves money: a credit note lowers what is owed, it is not a refund.
+ * invoice-adjustments.ts, trade-site.ts). Nothing here moves money: a credit note lowers what is owed, it is not a refund.
  */
 const enc = encodeURIComponent;
 const invoiceId = { type: 'string', description: 'Invoice id.' } as const;
@@ -11,6 +11,7 @@ const invoiceId = { type: 'string', description: 'Invoice id.' } as const;
 export const wholesaleW5W6Tools: ToolDef[] = [
   {
     name: 'issue_wholesale_credit_note',
+    operation: 'createWholesaleInvoiceCreditNote',
     description:
       'Issue a credit note on an on-account invoice, at most its balance due: reason short_shipment | damaged | pricing_error | returned | goodwill | other. ' +
       'Numbered <invoice>-CN<n>; settling the rest closes the invoice paid. NOT a refund. Confirm with the seller first. Scope wholesale:write.',
@@ -36,6 +37,7 @@ export const wholesaleW5W6Tools: ToolDef[] = [
   },
   {
     name: 'write_off_wholesale_invoice',
+    operation: 'createWholesaleInvoiceWriteOff',
     description: "Write off what is left on an on-account invoice (bad debt); it closes as written_off. Confirm with the seller first. Scope wholesale:write.",
     inputSchema: {
       type: 'object',
@@ -48,18 +50,21 @@ export const wholesaleW5W6Tools: ToolDef[] = [
   },
   {
     name: 'add_wholesale_late_fee',
+    operation: 'createWholesaleInvoiceLateFee',
     description: "Add the seller's late fee (invoice settings lateFeeBps) to an invoice by hand, once. The hourly sweep adds it on its own when an invoice goes overdue. Scope wholesale:write.",
     inputSchema: { type: 'object', properties: { invoiceId, ...IDEMPOTENCY_PROP }, required: ['invoiceId'], additionalProperties: false },
     handler: ({ invoiceId: id, idempotencyKey }) => apiPost(`/v1/wholesale/invoices/${enc(String(id))}/late-fee`, {}, idempotencyKey as string | undefined),
   },
   {
     name: 'get_trade_site',
+    operation: 'getStorefrontTradeSite',
     description: "The store's trade (wholesale) website at /site/:slug/trade: draft, live design, on/off and gating (public | prices_private | approved_only). Scope storefronts:read.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/storefront/trade-site'),
   },
   {
     name: 'save_trade_site_draft',
+    operation: 'updateStorefrontTradeSiteDraft',
     description:
       'Save the trade site draft: the COMPLETE SiteDesign (read it with get_trade_site). Besides the retail section kinds it takes the trade kinds ' +
       'trade_catalog_grid, trade_catalog_spotlight, trade_apply_banner, trade_terms_strip, trade_brands, trade_categories. Scope storefronts:write.',
@@ -73,18 +78,21 @@ export const wholesaleW5W6Tools: ToolDef[] = [
   },
   {
     name: 'publish_trade_site',
+    operation: 'createStorefrontTradeSitePublish',
     description: 'Publish the trade site draft (a version is kept). Scope storefronts:write.',
     inputSchema: { type: 'object', properties: { label: { type: 'string', maxLength: 80, description: 'A name for the version this publish keeps, e.g. "Spring line".' }, ...IDEMPOTENCY_PROP }, additionalProperties: false },
     handler: ({ label, idempotencyKey }) => apiPost('/v1/storefront/trade-site/publish', label ? { label } : {}, idempotencyKey as string | undefined),
   },
   {
     name: 'set_trade_site_enabled',
+    operation: 'updateStorefrontTradeSiteEnabled',
     description: 'Switch the trade site on (it must be published first) or off. Scope storefronts:write.',
     inputSchema: { type: 'object', properties: { enabled: { type: 'boolean', description: 'true = the trade site is on (it must be published first); false = off.' } }, required: ['enabled'], additionalProperties: false },
     handler: ({ enabled }) => apiPut('/v1/storefront/trade-site/enabled', { enabled }),
   },
   {
     name: 'set_trade_site_gating',
+    operation: 'updateStorefrontTradeSiteGating',
     description:
       'Who sees the trade site: public (everyone, with prices), prices_private (everyone; prices only for approved buyers) or approved_only ' +
       '(approved buyers; others get the branded apply page). Scope storefronts:write.',
@@ -105,6 +113,7 @@ export const wholesaleW5W6Tools: ToolDef[] = [
   },
   {
     name: 'apply_trade_site_starter',
+    operation: 'createStorefrontTradeSiteStarter',
     description:
       'Replace the trade site draft with a trade starter: trade_classic (hero, terms, catalogs, apply, FAQ), trade_line_sheet (catalog-led), ' +
       'trade_brand_house (brands and categories, for distributors) or trade_apply_first (for approved-only sites). The old draft is kept as a version. Scope storefronts:write.',
@@ -126,12 +135,14 @@ export const wholesaleW5W6Tools: ToolDef[] = [
   },
   {
     name: 'suggest_trade_site_sections',
+    operation: 'createStorefrontTradeSiteSuggest',
     description: 'Trade Auto-build: trade site sections proposed from your wholesale catalogs (a spotlight, a rail per catalog, terms, apply banner). Not saved: put them in a draft with save_trade_site_draft. Scope storefronts:read.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiPost('/v1/storefront/trade-site/suggest', {}),
   },
   {
     name: 'resolve_trade_site_source',
+    operation: 'createStorefrontTradeSiteResolve',
     description:
       'The listings a ListingSource selects on the trade site: only items in your active wholesale catalogs, narrowed further by source.catalogIds, ' +
       'and how many match. Scope storefronts:read.',

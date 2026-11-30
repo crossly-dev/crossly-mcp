@@ -66,12 +66,14 @@ export const sellerXmarketTools: ToolDef[] = [
   },
   {
     name: 'list_group_buys',
+    operation: 'listGroupBuys',
     description: 'List your group buys, open ones first: tiers [{ minBuyers, priceCents }], buyers joined, the price the group has reached (integer CENTS), the minimum and when it ends. listings:read.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/group-buys'),
   },
   {
     name: 'start_group_buy',
+    operation: 'createGroupBuy',
     description: 'Start a group buy on a listing with stock: tiers [{ minBuyers, priceCents }], a minimum, 1-6 days. Buyers hold at the listing price and pay the tier reached; below the minimum nobody pays. listings:write.',
     inputSchema: {
       type: 'object',
@@ -92,6 +94,7 @@ export const sellerXmarketTools: ToolDef[] = [
   },
   {
     name: 'buy_pickup_point_label',
+    operation: 'createOrderPickupLabel',
     description: 'Buy the carrier label for a Crossly order the buyer collects from a UPS / FedEx pickup point (it normally buys itself at payment; use this after topping up the shipping wallet). Debits the wallet; 402 when short. An order that already has a label is refused with label_exists (the existing label attached); only pass allowSecondLabel: true after the seller confirms they want to pay for a SECOND label. orders:write.',
     inputSchema: {
       type: 'object',
@@ -110,6 +113,7 @@ export const sellerXmarketTools: ToolDef[] = [
   },
   {
     name: 'policy_returns',
+    operation: 'listPolicyReturns',
     description: 'Returns Crossly buyers opened under your return policy or try at home: list (optionally for one orderId); received (id) refunds the buyer less the restocking or try fee you keep. orders:read / orders:write.',
     inputSchema: {
       type: 'object',

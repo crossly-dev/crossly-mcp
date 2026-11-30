@@ -12,6 +12,7 @@ import { ToolDef } from './types.js';
 export const cbxOpsTools: ToolDef[] = [
   {
     name: 'list_cbx_ad_credit_ledger',
+    operation: 'listCbxAdCreditLedger',
     description:
       'Ad-credit movements for this merchant, newest first. Append-only and there is no refund '
       + 'kind: a correction is another entry, so the history is never rewritten. Ad credit is '
@@ -21,6 +22,7 @@ export const cbxOpsTools: ToolDef[] = [
   },
   {
     name: 'register_cbx_reserve',
+    operation: 'createCbxReserve',
     description:
       'Register the merchant reserve token account after granting the platform payout key an '
       + 'SPL allowance on it. Only the address is sent; mint, delegate and allowance are read from '

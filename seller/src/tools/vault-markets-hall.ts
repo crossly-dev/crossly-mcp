@@ -10,18 +10,21 @@ import { ToolDef } from './types.js';
 export const vaultMarketsHallTools: ToolDef[] = [
   {
     name: 'list_vault_markets_hall_lenders',
+    operation: 'listVaultMarketHallLenders',
     description: 'The vault units lent to this week Hall of Grails exhibition and on show now: each item (skuId, name, imageUrl, grade), the lender as the plate names them (a display name, or "a collector"), the plate lines and how many exhibitions the unit has stood in. meta.exhibition names the week. No ids or amounts.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/hall/lenders', {}),
   },
   {
     name: 'get_vault_markets_hall_desk',
+    operation: 'getVaultMarketHallLoan',
     description: 'The caller Hall of Grails desk: this week exhibition, the rules (maxLive loans at a time, shownPerHolder per exhibition, repPoints reputation per exhibition shown), loans (status "active", "ending" or "ended"; onShowNow; showingUntil; exhibitions; next exhibition it fits; badge) and the vault units they could lend (canLend, or blocker in words). Display only.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/hall/loans', {}),
   },
   {
     name: 'lend_vault_unit_to_hall',
+    operation: 'createVaultMarketHallLoan',
     description: 'Lend one of the caller vault units to the Hall of Grails: a standing loan of display rights only. It goes on a plinth under a plate naming them in every weekly exhibition its category fits; it never moves and stays theirs to list, sell or withdraw. Earns reputation, no cash. Ask the user before calling.',
     inputSchema: {
       type: 'object',
@@ -39,6 +42,7 @@ export const vaultMarketsHallTools: ToolDef[] = [
   },
   {
     name: 'opt_out_vault_hall_loan',
+    operation: 'createVaultMarketHallLoanOptOut',
     description: 'Opt one of the caller Hall of Grails loans out. A unit on a plinth this week finishes this exhibition (status "ending" with showingUntil); otherwise the loan ends at once (status "ended"). Ask the user before calling.',
     inputSchema: {
       type: 'object',
@@ -53,6 +57,7 @@ export const vaultMarketsHallTools: ToolDef[] = [
   },
   {
     name: 'set_vault_hall_loan_credit',
+    operation: 'createVaultMarketHallLoanCredit',
     description: 'Change how the plate on a lent unit plinth names the caller, from now: "name" (their display name) or "anonymous" ("a collector").',
     inputSchema: {
       type: 'object',

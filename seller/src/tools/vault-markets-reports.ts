@@ -11,12 +11,14 @@ import { ToolDef } from './types.js';
 export const vaultMarketsReportsTools: ToolDef[] = [
   {
     name: 'list_vault_markets_large_trader_reports',
+    operation: 'listVaultMarketLargeTraderReports',
     description: 'Your large-trader reports (with any linked accounts, as one party): due first, then filed, then cleared in the last 90 days. Each has action: "file" (not filed yet), "amend" (filed, not reviewed), "refile" (reviewed; a new filing goes back for review) or "none" (cleared). notionalCents is in cents of US dollars.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/large-trader-reports', {}),
   },
   {
     name: 'file_vault_markets_large_trader_report',
+    operation: 'createVaultMarketLargeTraderReportFile',
     description: 'File, amend or refile a large-trader report about a position. Returns the report.',
     inputSchema: {
       type: 'object',

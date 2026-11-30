@@ -16,12 +16,14 @@ const PLACE = { type: 'string', format: 'uuid', description: 'The place.' } as c
 export const worldsAssistantTools: ToolDef[] = [
   {
     name: 'get_worlds_assistant_status',
+    operation: 'getWorldAssistantStatus',
     description: "Studio Assistant status: whether Crossly's model key is configured, whether you have your own AI key, and the plan allowance (asks left today, budget left this month).",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet(`/v1/worlds/assistant/status`, {}),
   },
   {
     name: 'ask_worlds_assistant',
+    operation: 'createWorldExperiencePlaceAssistant',
     description: 'Ask the Studio Assistant about a place. mode explain (an error or script), edit (change scripts) or build (insert/arrange objects). Returns { explanation, changes, checked (issues, lint, diffs per change), applicable }. Nothing is applied.',
     inputSchema: {
       type: 'object',
@@ -45,6 +47,7 @@ export const worldsAssistantTools: ToolDef[] = [
   },
   {
     name: 'apply_worlds_assistant_changes',
+    operation: 'createWorldExperiencePlaceAssistantApply',
     description: 'Apply Studio Assistant changes the user accepted (the `changes` items from ask_worlds_assistant, unmodified). Re-checked against the place now; lands as one co-editing batch in the activity log (revertible). Confirm with the user first.',
     inputSchema: {
       type: 'object',

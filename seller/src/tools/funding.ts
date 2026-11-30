@@ -16,6 +16,7 @@ import { ToolDef } from './types.js';
 export const fundingTools: ToolDef[] = [
   {
     name: 'get_funding_offer',
+    operation: 'getFundingOffer',
     description:
       "The seller's pre-qualified Crossly Funding limit (25% of 90 days of settled Crossly payouts, in cents) and the " +
       'eligibility checklist: account age, completed sales, identity verified, payouts connected, disputes, standing. ' +
@@ -25,6 +26,7 @@ export const fundingTools: ToolDef[] = [
   },
   {
     name: 'apply_for_funding',
+    operation: 'createFundingApply',
     description:
       'Apply for Crossly Funding. Decided immediately on the checklist rules: `approved` opens a line at the formula ' +
       'limit (the requested amount does not raise it), `declined` lists every reason, `needs_review` goes to a person, ' +
@@ -71,6 +73,7 @@ export const fundingTools: ToolDef[] = [
   },
   {
     name: 'get_funding_line',
+    operation: 'getFundingLine',
     description:
       "The seller's Crossly Funding line: limit, available, outstanding (principal + posted interest), APR in basis " +
       'points (1200 = 12%), interest accrued since the last posting, the payoff figure, next due date and amount, ' +
@@ -133,6 +136,7 @@ export const fundingTools: ToolDef[] = [
   },
   {
     name: 'repay_funding',
+    operation: 'createFundingRepay',
     description:
       'Repay the Crossly Funding line. source "balance" (default) takes it from the seller\'s available Stripe payout ' +
       'balance and applies it at once; source "card" returns a Stripe PaymentIntent client secret the seller must confirm ' +
@@ -166,6 +170,7 @@ export const fundingTools: ToolDef[] = [
   },
   {
     name: 'set_funding_autorepay',
+    operation: 'updateFundingAutorepay',
     description:
       'Set the share of every Crossly payout that automatically repays the Funding line: a whole percent from 10 to 100 ' +
       '(default 20). Never more than is owed is withheld; the rest of each payout is paid out as usual.',
@@ -186,6 +191,7 @@ export const fundingTools: ToolDef[] = [
   },
   {
     name: 'list_funding_statements',
+    operation: 'getFundingStatement',
     description:
       'A monthly Crossly Funding statement: opening balance, every draw, interest posting and payment, and the closing ' +
       'balance (all CENTS), plus the months available. Omit month for the latest.',
@@ -204,6 +210,7 @@ export const fundingTools: ToolDef[] = [
   },
   {
     name: 'list_funding_draws',
+    operation: 'listFundingDraws',
     description:
       'The draws one store made on your Crossly Funding line: what it paid for (a supplier order or a Crossly checkout), its APR, estimated fee and due date. Amounts in CENTS.' +
       " Per store: storefrontId picks which of the seller's stores (omit for the default store).",
@@ -212,6 +219,7 @@ export const fundingTools: ToolDef[] = [
   },
   {
     name: 'create_funding_invoice_upload',
+    operation: 'createFundingInvoiceFile',
     description:
       'Sign an upload for a supplier invoice to attach to a supplier draw: a PDF or image, at most 15 MB. Returns file.id ' +
       'and a presigned uploadUrl; PUT exactly contentLength bytes there with the given Content-Type header, then call ' +
@@ -241,6 +249,7 @@ export const fundingTools: ToolDef[] = [
   },
   {
     name: 'get_funding_draw_invoice',
+    operation: 'getFundingDrawInvoice',
     description:
       "A 15-minute signed link to a supplier draw's uploaded invoice, with its file name, type and size. Errors when the draw has no uploaded file.",
     inputSchema: {
@@ -253,6 +262,7 @@ export const fundingTools: ToolDef[] = [
   },
   {
     name: 'list_funding_repayments',
+    operation: 'listFundingRepayments',
     description:
       "One store's manual Crossly Funding repayments (card / bank, or from its payout balance), newest first. Automatic repayments withheld from payouts show on statements." +
       " Per store: storefrontId picks which of the seller's stores (omit for the default store).",
@@ -261,6 +271,7 @@ export const fundingTools: ToolDef[] = [
   },
   {
     name: 'get_funding_invoice_advance',
+    operation: 'getFundingInvoiceAdvanceEligibility',
     description:
       'What your Crossly Funding line could advance against your OPEN wholesale invoices: per invoice its balance due, ' +
       'the advance at the rate (rateBps, 80%), what the line can cover now within its headroom (earliest due first) and ' +
@@ -269,5 +280,23 @@ export const fundingTools: ToolDef[] = [
       " Per store: storefrontId picks which of the seller's stores (omit for the default store).",
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP }, additionalProperties: false },
     handler: (args) => storeGet('/v1/funding/invoice-advance-eligibility', args as Record<string, unknown>),
+  },
+  {
+    name: 'join_funding_waitlist',
+    description:
+      'Ask to be told when Crossly Funding opens, for a seller who cannot apply yet because the funding pool holds no ' +
+      'capital (get_hub_capabilities funding.live false). Idempotent: one entry per seller and the first ask keeps its ' +
+      'place; requestedAmountCents (optional, CENTS) is the amount they have in mind, never a limit. They are notified ' +
+      'once, the first time the pool can lend. funding:write.' +
+      " Per store: storefrontId stamps the store they asked from (omit for the default store).",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        requestedAmountCents: { type: 'integer', minimum: 1, maximum: 1000000000, description: 'Amount in mind, in cents.' },
+        ...STOREFRONT_ID_PROP,
+      },
+      additionalProperties: false,
+    },
+    handler: (args) => storeSend('POST', '/v1/funding/waitlist', args as Record<string, unknown>),
   },
 ];

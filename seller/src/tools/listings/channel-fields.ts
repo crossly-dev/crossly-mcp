@@ -42,7 +42,9 @@ export const CHANNEL_LISTING_PROPS = {
     description:
       'Per-marketplace overrides, { <platform>: { <key>: value } }, e.g. { "ebay": { "conditionId": "3000" }, ' +
       '"poshmark": { "brand": "Levi\'s" } }. A key here replaces the master value on that marketplace only; blank ' +
-      "keys inherit. Same keys as the web form's per-platform tabs.",
+      "keys inherit. Same keys as the web form's per-platform tabs. `photos`: { ids: [<image url>, …] } picks which " +
+      'of the listing photos that marketplace gets and in what order (ids are the listing image URLs; the ' +
+      "marketplace's photo cap keeps the first N), e.g. { \"depop\": { \"photos\": { \"ids\": [\"https://…/2.jpg\"] } } }.",
   },
   policies: {
     type: 'object',

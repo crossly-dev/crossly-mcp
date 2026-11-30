@@ -26,6 +26,7 @@ const idOnly: ToolDef['inputSchema'] = { type: 'object', properties: { id: ID_PR
 export const orderPlatformLabel: ToolDef[] = [
   {
     name: 'order_platform_label_pull',
+    operation: 'createOrderPlatformLabelPull',
     description:
       "Pull the label the marketplace already made for this order into Crossly: stores the label URL on the order and " +
       'pushes an ORDER_STATUS_UPDATE. Same as order_pull_platform_label (its older route). 400 ' +
@@ -43,6 +44,7 @@ export const orderPlatformLabel: ToolDef[] = [
   },
   {
     name: 'order_platform_label_state',
+    operation: 'getOrderPlatformLabelState',
     description:
       "Read the marketplace's shipment for an order: status, package (weightOz, dimensionsIn), labelUrl, " +
       'trackingNumber, carrier, canGenerateLabel. A label already on it is recorded on the Crossly order as a side ' +
@@ -56,6 +58,7 @@ export const orderPlatformLabel: ToolDef[] = [
   },
   {
     name: 'order_platform_label_options',
+    operation: 'getOrderPlatformLabelOption',
     description:
       'What buying a marketplace label offers for this order: weight tiers with what each costs the seller, and ' +
       'whether an email account is connected (email-only labels need one). Marketplaces that sell labels (Poshmark).',
@@ -67,6 +70,7 @@ export const orderPlatformLabel: ToolDef[] = [
   },
   {
     name: 'order_platform_label_url',
+    operation: 'getOrderPlatformLabelUrl',
     description:
       "A fresh link to the marketplace's label sheet. It expires in minutes: fetch again rather than store it.",
     inputSchema: idOnly,
@@ -77,6 +81,7 @@ export const orderPlatformLabel: ToolDef[] = [
   },
   {
     name: 'order_platform_label_quote',
+    operation: 'createOrderPlatformLabelQuote',
     description:
       'Quote what buying a replacement / heavier / additional marketplace label costs, before the seller is ' +
       'charged. Read-only. Body as for order_platform_label_purchase.',
@@ -101,6 +106,7 @@ export const orderPlatformLabel: ToolDef[] = [
   },
   {
     name: 'order_platform_label_purchase',
+    operation: 'createOrderPlatformLabelPurchase',
     description:
       'Buy a marketplace label (Poshmark: replacement / heavier / additional, CHARGED to the seller; quote first) or ' +
       'have the marketplace generate it (Whatnot: base postage paid by Whatnot; refuses a surcharge unless ' +
@@ -125,6 +131,7 @@ export const orderPlatformLabel: ToolDef[] = [
   },
   {
     name: 'order_platform_label_quote_package',
+    operation: 'createOrderPlatformLabelPackageQuote',
     description:
       "Quote what changing the marketplace shipment's package would cost the seller, in CENTS (costCents). Read-only.",
     inputSchema: {
@@ -140,6 +147,7 @@ export const orderPlatformLabel: ToolDef[] = [
   },
   {
     name: 'order_platform_label_update_package',
+    operation: 'createOrderPlatformLabelPackage',
     description:
       'Save the package (weight + box) the marketplace prices the label from. Refuses a change that costs money ' +
       'unless acceptCostCents >= the quoted cost — quote first with order_platform_label_quote_package.',
@@ -164,6 +172,7 @@ export const orderPlatformLabel: ToolDef[] = [
   },
   {
     name: 'order_platform_label_packing_slip',
+    operation: 'getOrderPlatformLabelPackingSlip',
     description:
       "A fresh link to the marketplace's own packing slip PDF for this order (fetch again rather than store).",
     inputSchema: idOnly,

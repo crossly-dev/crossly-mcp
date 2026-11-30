@@ -12,6 +12,7 @@ import { ToolDef } from '../types.js';
 export const cosmDesigner: ToolDef[] = [
   {
     name: 'get_cosm_designer_terms',
+    operation: 'getCosmDesignerTerm',
     description:
       'The published terms for a design: resale rules, the price window, the secondary '
       + 'royalty and any collaborator splits. Also reports the platform rates the designer '
@@ -32,6 +33,7 @@ export const cosmDesigner: ToolDef[] = [
   },
   {
     name: 'publish_cosm_designer_terms',
+    operation: 'createCosmDesignerTerm',
     description:
       'Publish terms for a design. NEVER an edit: every call creates a new VERSION, and a '
       + 'copy already sold under an earlier version keeps those terms forever — so this '
@@ -83,6 +85,7 @@ export const cosmDesigner: ToolDef[] = [
   },
   {
     name: 'unlock_cosm_design_for_chain',
+    operation: 'createCosmDesignerChainUnlock',
     description:
       'Burn COSM to make a design mintable on chain. THE FEE IS DESTROYED, not collected, '
       + 'and this is not reversible — confirm the designer means to do it. Idempotent: a '
@@ -102,6 +105,7 @@ export const cosmDesigner: ToolDef[] = [
   },
   {
     name: 'set_cosm_design_chain_auto_unlock',
+    operation: 'createCosmDesignerChainAutoUnlock',
     description:
       'Opt a design in or out of the FREE chain unlock a popular limited design earns '
       + '(on by default; 25 holders with half the edition out, or 10 resales, or 40 in use). '
@@ -120,6 +124,7 @@ export const cosmDesigner: ToolDef[] = [
   },
   {
     name: 'submit_cosm_design_for_review',
+    operation: 'createCosmDesignerSubmitForReview',
     description:
       'Submit a user-authored design for moderation. Refuses a design with no preview image '
       + 'HERE rather than at approval, so the designer learns what is missing while they can '
@@ -138,6 +143,7 @@ export const cosmDesigner: ToolDef[] = [
   },
   {
     name: 'materialise_cosm_copy',
+    operation: 'createCosmDesignerMaterialise',
     description:
       'Lock a copy and return an UNSIGNED mint transaction for the holder to sign. This does '
       + 'NOT take the copy on chain and does NOT void it — the holder still has to sign, and '
@@ -163,6 +169,7 @@ export const cosmDesigner: ToolDef[] = [
   },
   {
     name: 'confirm_cosm_materialisation',
+    operation: 'createCosmDesignerMaterialiseConfirm',
     description:
       'Record a confirmed mint and RETIRE the in-world copy, in one transaction. Only call '
       + 'this after verifying the transaction at FINALIZED commitment — an NFT recorded '
@@ -183,6 +190,7 @@ export const cosmDesigner: ToolDef[] = [
   },
   {
     name: 'release_cosm_materialisation',
+    operation: 'createCosmDesignerMaterialiseRelease',
     description:
       'Release a mint lock that was never signed. The ordinary outcome of somebody closing a '
       + 'wallet prompt, and it leaves the copy EXACTLY as it was — nothing is lost and it can '
@@ -201,6 +209,7 @@ export const cosmDesigner: ToolDef[] = [
   },
   {
     name: 'get_cosm_copy_state',
+    operation: 'getCosmDesignerCopyState',
     description:
       'Where a copy currently is: "held" (in-world, wearable, listable for COSM), "minting" '
       + '(locked while a mint is in flight) or "materialised" (an NFT in the holder wallet). '
@@ -220,6 +229,7 @@ export const cosmDesigner: ToolDef[] = [
   },
   {
     name: 'get_cosm_designer_earnings',
+    operation: 'getCosmDesignerEarning',
     description:
       'What a designer has earned, in BOTH denominations. COSM royalties come from '
       + 'COSM-priced sales; cash earnings come from cash-priced sales and are funded by the '

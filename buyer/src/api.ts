@@ -38,7 +38,7 @@ function getClient(): CrosslyBuyerClient {
   if (_client) return _client;
   if (!TOKEN) {
     throw new CrosslyBuyerConfigError(
-      'CROSSLY_BUYER_TOKEN is required. This is a BUYER OAuth token (an Atlas access token, or a legacy crossly_oat_…) ' +
+      'CROSSLY_BUYER_TOKEN is required. This is a BUYER OAuth token (an Atlas access token, a JWT) ' +
         'carrying buyer:* scopes — not a seller Personal Access Token. Obtain one by ' +
         'sending the shopper through the Crossly consent screen, then pass it via the ' +
         '`env` block of your MCP client config.',
@@ -77,14 +77,31 @@ export function apiPost(
   return getClient().http.request({ method: 'POST', path, body, idempotencyKey });
 }
 
-export function apiPut(path: string, body?: unknown): Promise<unknown> {
-  return getClient().http.request({ method: 'PUT', path, body });
+// The trailing optional arguments match the seller server's facade (packages/mcp/src/api.ts), so a tool
+// moved here from there keeps its exact calls.
+export function apiPut(
+  path: string,
+  body?: unknown,
+  idempotencyKey?: string,
+  query?: Record<string, unknown>,
+): Promise<unknown> {
+  return getClient().http.request({ method: 'PUT', path, body, idempotencyKey, query: clean(query) });
 }
 
-export function apiPatch(path: string, body?: unknown): Promise<unknown> {
-  return getClient().http.request({ method: 'PATCH', path, body });
+export function apiPatch(
+  path: string,
+  body?: unknown,
+  idempotencyKey?: string,
+  query?: Record<string, unknown>,
+): Promise<unknown> {
+  return getClient().http.request({ method: 'PATCH', path, body, idempotencyKey, query: clean(query) });
 }
 
-export function apiDelete(path: string): Promise<unknown> {
-  return getClient().http.request({ method: 'DELETE', path });
+export function apiDelete(
+  path: string,
+  idempotencyKey?: string,
+  query?: Record<string, unknown>,
+  body?: unknown,
+): Promise<unknown> {
+  return getClient().http.request({ method: 'DELETE', path, idempotencyKey, query: clean(query), body });
 }

@@ -28,6 +28,7 @@ const ListArgs = z.object({
   active: z.boolean().optional(),
   tag: z.string().min(1).max(50).optional(),
   trigger: z.string().min(1).max(120).optional(),
+  triggerFamily: z.enum(['inbox']).optional(),
   q: z.string().min(1).max(200).optional(),
   legacyRef: z.string().trim().min(1).max(120).optional(),
 });
@@ -51,10 +52,16 @@ const UpdateArgs = z.object({
   idempotencyKey,
 });
 const ValidateArgs = z.object({ graph: WorkflowGraphArg });
+const DraftArgs = z.object({
+  prompt: z.string().trim().min(8).max(2000),
+  timezone: z.string().trim().min(1).max(64).optional(),
+  idempotencyKey,
+});
 
 export const workflowCrud: ToolDef[] = [
   {
     name: 'list_workflows',
+    operation: 'listWorkflows',
     description:
       "List the seller's workflows (automations), newest change first: name, active flag, version, trigger types, " +
       'node types in order, last run status and a 7-day run sparkline. No graphs — get_workflow returns one.',
@@ -64,6 +71,11 @@ export const workflowCrud: ToolDef[] = [
         active: { type: 'boolean', description: 'true = only active workflows, false = only paused ones. Omit for all.' },
         tag: { type: 'string', description: 'Only workflows carrying this tag.' },
         trigger: { type: 'string', description: 'Only workflows started by this trigger node type, e.g. "on.listing.sold".' },
+        triggerFamily: {
+          type: 'string',
+          enum: ['inbox'],
+          description: 'Only workflows started by any trigger of this group: "inbox" = a buyer message or offer (the inbox auto-replies).',
+        },
         q: { type: 'string', description: 'Name contains this text (case-insensitive).' },
         legacyRef: {
           type: 'string',
@@ -92,6 +104,7 @@ export const workflowCrud: ToolDef[] = [
   },
   {
     name: 'create_workflow',
+    operation: 'createWorkflow',
     description:
       'Create a workflow (it starts PAUSED). Pass a graph built from get_workflow_catalog, or omit it for an empty ' +
       'canvas. Returns { workflow, issues }: issues are validation problems to fix before activate_workflow. To ' +
@@ -204,6 +217,37 @@ export const workflowCrud: ToolDef[] = [
     handler: async (args) => {
       const { graph } = parseArgs(ValidateArgs, args);
       return apiPost('/v1/workflows/validate', { graph });
+    },
+  },
+  {
+    name: 'workflow_draft_from_prompt',
+    description:
+      'Draft a workflow from a plain-language description ("every Monday drop 10% on Poshmark items listed 60+ days, ' +
+      'never below cost + $5") on the store AI provider (Settings › Integrations). STAGED: it saves and activates nothing. Returns ' +
+      '{ name, summary, graph, steps (each with a plain explain + risk), issues, blocking, warnings, unsupported }. ' +
+      'Show the steps to the seller; on their OK pass name + graph to create_workflow (it starts paused), preview with ' +
+      'test_workflow mode "dry", and only then activate_workflow. Needs the automation:write scope.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        prompt: {
+          type: 'string',
+          minLength: 8,
+          maxLength: 2000,
+          description: "What the automation should do, in the seller's words.",
+        },
+        timezone: {
+          type: 'string',
+          description: 'IANA time zone (e.g. "America/New_York") of the seller, for drafted schedules. Default UTC.',
+        },
+        ...IDEMPOTENCY_PROP,
+      },
+      required: ['prompt'],
+      additionalProperties: false,
+    },
+    handler: async (args) => {
+      const { idempotencyKey: key, ...body } = parseArgs(DraftArgs, args);
+      return apiPost('/v1/workflows/draft-from-prompt', compact(body), key);
     },
   },
 ];

@@ -9,6 +9,7 @@ import { ToolDef } from './types.js';
 export const vaultMarketsPopReportTools: ToolDef[] = [
   {
     name: 'get_vault_markets_pop_report',
+    operation: 'getVaultMarketPopReport',
     description:
       'The grading population report for one Vault Markets market. Returns focus (on a graded market: its grade, pop = copies graded at exactly that grade, higher = copies the same grader graded better, total = every copy that grader graded of the card, asOf = the report date YYYY-MM-DD, and source), ' +
       'graders (each grader ladder for the card, best grade first: gradeKey, grade, count and higher, from one report per grader, the newest, with the population feed beating a hand entry on the same date), provider.connected, ' +

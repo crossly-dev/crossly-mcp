@@ -9,6 +9,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const adsBillingTools: ToolDef[] = [
   {
     name: 'get_ads_settings',
+    operation: 'getSponsoredAdSetting',
     description:
       "The seller's ads quick settings: adsPaused (every ad paused), accountDailyCapCents with spentTodayCents (the most all campaigns may spend in a UTC day), defaultBidStrategy for new campaigns (auto | manual), and autoTopup {enabled, thresholdCents, amountCents, hasPaymentMethod}.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -16,6 +17,7 @@ export const adsBillingTools: ToolDef[] = [
   },
   {
     name: 'update_ads_settings',
+    operation: 'updateSponsoredAdSetting',
     description:
       'Change ads quick settings. adsPaused true pauses every ad at once (campaign states are kept); accountDailyCapCents sets or (null) removes the account-wide daily cap; defaultBidStrategy is what new campaigns start with; autoTopup turns automatic top-ups on or off (needs a saved payment method). Confirm with the seller before pausing everything.',
     inputSchema: {
@@ -41,6 +43,7 @@ export const adsBillingTools: ToolDef[] = [
   },
   {
     name: 'get_ads_funds',
+    operation: 'getSponsoredAdFund',
     description:
       'What can pay for clicks right now: the billing rails in effect (ad balance and/or CBX), the ad balance and ad credit (spent first), CBX headroom, unbilled clicks, availableCents, auto top-up, the saved payment method and the refundable paid balance.',
     inputSchema: { type: 'object', properties: { refresh: { type: 'boolean', description: 'Re-read CBX now.' } }, additionalProperties: false },
@@ -48,6 +51,7 @@ export const adsBillingTools: ToolDef[] = [
   },
   {
     name: 'list_ads_billing_history',
+    operation: 'listSponsoredAdBillingHistory',
     description:
       'Ads billing history, newest first: top-ups (status, receipt number), click charges with how each was paid (ad balance, credit, CBX, written off), credits, refunds and Boost fees. Page with meta.nextBefore as before.',
     inputSchema: {
@@ -77,6 +81,7 @@ export const adsBillingTools: ToolDef[] = [
   },
   {
     name: 'create_ads_topup_link',
+    operation: 'createSponsoredAdBillingTopupLink',
     description:
       "Make a Stripe Checkout link that adds amountCents ($5 to $10,000) to the seller's ad balance once THEY pay it in the browser. Nothing is charged by this call. Give the seller the link; campaigns waiting for funds start on their own after payment.",
     inputSchema: {

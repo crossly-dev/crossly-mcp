@@ -23,6 +23,7 @@ const RAIL = {
 export const stallsTools: ToolDef[] = [
   {
     name: 'list_street_stalls',
+    operation: 'listStreetStalls',
     description:
       "Today's pop-up stalls on a street (e.g. main-street): each stall's seller, awning, sign and live listings, plus " +
       "meta.free — the spots still free today (and for tonight's Night Market or Sunday's Swap Meet) with their price in cents.",
@@ -39,6 +40,7 @@ export const stallsTools: ToolDef[] = [
   },
   {
     name: 'list_street_events',
+    operation: 'listStreetEvents',
     description:
       'Current and upcoming Night Markets and Swap Meets on a street, soonest first, with their ids (for booking an event stall).',
     inputSchema: {
@@ -54,6 +56,7 @@ export const stallsTools: ToolDef[] = [
   },
   {
     name: 'quote_stall',
+    operation: 'getStallQuote',
     description:
       'Quote a stall: line items in cents, the rails the spot accepts, and whether it is bookable. Either unit=day with ' +
       'start (YYYY-MM-DD, street time New York) and days, or unit=event with eventIds from list_street_events.',
@@ -94,6 +97,7 @@ export const stallsTools: ToolDef[] = [
   },
   {
     name: 'list_my_stalls',
+    operation: 'listStallMine',
     description:
       'Your stall bookings, newest first, with status, what you paid and were refunded, and visits / offers / sales while the stall was up.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP }, additionalProperties: false },
@@ -101,6 +105,7 @@ export const stallsTools: ToolDef[] = [
   },
   {
     name: 'book_stall',
+    operation: 'createStallBook',
     description:
       'Book AND PAY for a pop-up stall (quote_stall first). Charged now on the chosen rail. Needs a full-access token and ' +
       'an idempotencyKey (derive it from street + spot + dates; reuse it on retries).',
@@ -131,6 +136,7 @@ export const stallsTools: ToolDef[] = [
   },
   {
     name: 'update_stall',
+    operation: 'updateStallBooking',
     description:
       'Change a booked stall before or while it is up: listingIds (up to 6 of your live listings), awning { colour, pattern }, sign text, attendant on/off.',
     inputSchema: {
@@ -170,6 +176,7 @@ export const stallsTools: ToolDef[] = [
   },
   {
     name: 'cancel_stall',
+    operation: 'createStallBookingCancel',
     description:
       'Cancel a stall before it opens: a full refund on the rail it was paid on. Refused once it has opened.',
     inputSchema: {

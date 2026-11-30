@@ -9,6 +9,7 @@ import { IDEMPOTENCY_PROP, PAGINATION_PROPS, ToolDef } from './types.js';
 export const conversationsTools: ToolDef[] = [
   {
     name: 'list_buyer_conversations',
+    operation: 'listConversations',
     description:
       'List buyer conversations, newest activity first. Pass orderId for the conversation(s) about an order (same ' +
       'marketplace, its listing, its buyer) — usually zero or one; listingId for a listing; updatedSince to poll for new ' +
@@ -34,6 +35,7 @@ export const conversationsTools: ToolDef[] = [
   },
   {
     name: 'get_buyer_conversation_messages',
+    operation: 'listConversationMessages',
     description:
       "A conversation's messages, oldest first. sender is buyer | seller; your replies carry deliveryStatus " +
       'sending → sent | failed.',
@@ -55,6 +57,7 @@ export const conversationsTools: ToolDef[] = [
   },
   {
     name: 'reply_to_buyer_conversation',
+    operation: 'createConversationMessage',
     description:
       'Reply to the buyer in a conversation, on its marketplace. Confirm the text with the user first — it is sent to a ' +
       "real buyer. Returns the message with deliveryStatus 'sending' until the marketplace confirms; " +

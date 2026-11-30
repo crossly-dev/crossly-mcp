@@ -34,18 +34,21 @@ const split = (args: Record<string, unknown>): [Record<string, unknown>, string 
 export const sandboxTools: ToolDef[] = [
   {
     name: 'sandbox_info',
+    operation: 'getSandbox',
     description: 'Sandbox only: which sandbox seller this token acts on, its simulated channels (Crossly shop, eBay, Shopify, Poshmark, ...) and the failure modes the Crossly-Sandbox-Simulate header accepts.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/sandbox'),
   },
   {
     name: 'sandbox_reset',
+    operation: 'createSandboxReset',
     description: 'Sandbox only: restore the sandbox seller to its seed (inventory, listings, orders). The app\'s grant and webhook subscriptions are kept, so tokens and endpoints keep working.',
     inputSchema: { type: 'object', properties: { ...IDEMPOTENCY_PROP }, additionalProperties: false },
     handler: (args) => apiPost('/v1/sandbox/reset', ...split(args)),
   },
   {
     name: 'sandbox_simulate_order',
+    operation: 'createSandboxSimulateOrder',
     description:
       'Sandbox only: simulate a sale through the real sale pipeline (order.created with line items, sale.detected, stock decrement, cross-channel delist/quantity updates). ' +
       'One line or several; from a marketplace or Crossly\'s shop ("crossly"). address "delayed" sends the order without the buyer address, which arrives a few seconds later.',
@@ -86,30 +89,35 @@ export const sandboxTools: ToolDef[] = [
   },
   {
     name: 'sandbox_simulate_cancellation',
+    operation: 'createSandboxSimulateOrder.cancelled',
     description: 'Sandbox only: the buyer or the marketplace cancels an order (order.cancelled; stock returns).',
     inputSchema: { type: 'object', properties: { ...ORDER_ID, reason: { type: 'string', description: 'The cancellation reason the marketplace reports.' }, ...IDEMPOTENCY_PROP }, required: ['orderId'], additionalProperties: false },
     handler: (args) => apiPost('/v1/sandbox/simulate/order.cancelled', ...split(args)),
   },
   {
     name: 'sandbox_simulate_refund',
+    operation: 'createSandboxSimulateRefund',
     description: 'Sandbox only: refund an order in full or in part (refund.issued). Simulated: no money moves.',
     inputSchema: { type: 'object', properties: { ...ORDER_ID, amount: { type: 'number', exclusiveMinimum: 0, description: 'Refund in DOLLARS; omitted = the full sale price.' }, reason: { type: 'string', description: 'Why it was refunded.' }, ...IDEMPOTENCY_PROP }, required: ['orderId'], additionalProperties: false },
     handler: (args) => apiPost('/v1/sandbox/simulate/refund', ...split(args)),
   },
   {
     name: 'sandbox_simulate_delivery',
+    operation: 'createSandboxSimulateOrder.delivered',
     description: 'Sandbox only: the carrier delivers a shipped order now (order.delivered). Pushing tracking also delivers it on its own after a short delay.',
     inputSchema: { type: 'object', properties: { ...ORDER_ID, ...IDEMPOTENCY_PROP }, required: ['orderId'], additionalProperties: false },
     handler: (args) => apiPost('/v1/sandbox/simulate/order.delivered', ...split(args)),
   },
   {
     name: 'sandbox_simulate_address',
+    operation: 'createSandboxSimulateOrder.address',
     description: 'Sandbox only: the buyer address of an order simulated with address "delayed" arrives now (order.address_available fires).',
     inputSchema: { type: 'object', properties: { ...ORDER_ID, address: { ...ADDRESS, description: 'The address that arrives; omitted = the one held for the order, or a simulated one.' }, ...IDEMPOTENCY_PROP }, required: ['orderId'], additionalProperties: false },
     handler: (args) => apiPost('/v1/sandbox/simulate/order.address', ...split(args)),
   },
   {
     name: 'sandbox_simulate_sold_out',
+    operation: 'createSandboxSimulateListing.soldOut',
     description: 'Sandbox only: a listing sells out on a marketplace with no order (stock moves, the other channels delist).',
     inputSchema: {
       type: 'object',
@@ -121,6 +129,7 @@ export const sandboxTools: ToolDef[] = [
   },
   {
     name: 'sandbox_simulate_inventory',
+    operation: 'createSandboxSimulateInventory',
     description: 'Sandbox only: change stock (set, increase or decrease) by inventory item id or SKU; the new quantity is pushed to every channel.',
     inputSchema: {
       type: 'object',
@@ -138,6 +147,7 @@ export const sandboxTools: ToolDef[] = [
   },
   {
     name: 'sandbox_events',
+    operation: 'listSandboxEvents',
     description: 'Sandbox only: the simulated marketplaces\' call log (verb, channel, outcome, latency), newest first.',
     inputSchema: { type: 'object', properties: { limit: { type: 'integer', minimum: 1, maximum: 200, description: 'How many calls to return, newest first (default 50).' } }, additionalProperties: false },
     handler: (args) => apiGet('/v1/sandbox/events', args),

@@ -6,6 +6,7 @@ import { ToolDef } from '../types.js';
 export const cosmStorefront: ToolDef[] = [
   {
     name: 'buy_cosmetic_with_cbx',
+    operation: 'createCosmCosmeticBuyCbx',
     description:
       'Buy a dollar-priced cosmetic, paying in CBX. Digital cosmetics are PRICED in dollars '
       + 'and never sold for cash: the SKU' + "'" + 's priceCents is paid from the subject' + "'" + 's EARNED CBX '
@@ -30,6 +31,7 @@ export const cosmStorefront: ToolDef[] = [
   },
   {
     name: 'claim_stake_exclusive_cosmetic',
+    operation: 'createCosmCosmeticClaim',
     description:
       'Claim a stake-exclusive cosmetic once tenure qualifies. These are BOUND forever '
       + 'and purchasable by nobody at any price in any currency — if a user asks to buy '
@@ -53,6 +55,7 @@ export const cosmStorefront: ToolDef[] = [
   },
   {
     name: 'get_cosm_stake_tenure',
+    operation: 'getCosmStakeTenure',
     description:
       'How long a subject has held a stake CONTINUOUSLY, in days — the figure every '
       + 'stake-exclusive claim is decided on. Not "time since they first staked": a gap '
@@ -71,6 +74,7 @@ export const cosmStorefront: ToolDef[] = [
   },
   {
     name: 'set_cosmetic_unlock',
+    operation: 'updateCosmCosmeticUnlock',
     description:
       'Set or clear what a cosmetic unlocks spatially. BOTH fields or neither: a key with '
       + 'no value would claim every value of that key and silently gate the whole '
@@ -102,6 +106,7 @@ export const cosmStorefront: ToolDef[] = [
   },
   {
     name: 'release_cosm_handle',
+    operation: 'deleteCosmHandle',
     description:
       'Release a handle. NOTHING IS REFUNDED — the COSM paid for it was BURNED, so there '
       + 'is nothing to give back, and refunding would mean minting. Tell the user that '
@@ -128,6 +133,7 @@ export const cosmStorefront: ToolDef[] = [
   },
   {
     name: 'quote_employee_fee',
+    operation: 'getCosmEmployeeFeeQuote',
     description:
       'What one shop-employee conversation will cost, in COSM. Priced with the SAME '
       + 'functions the charge uses, so the figure quoted is the figure taken. Half BURNS '

@@ -64,3 +64,36 @@ export const EBAY_QUOTA_PROP = {
       + 'which still rejects with 409 selling_cap_reached.',
   },
 } as const;
+
+/** list_bulk_crosspost's options (shared listing-bulk-crosspost.ts; api-listings services/listings/bulk-crosspost). */
+export const BULK_CROSSPOST_OPTION_PROPS = {
+  textMode: {
+    type: 'string',
+    enum: ['keep', 'shorten_ai', 'write_ai'],
+    description:
+      'How titles and descriptions fit each marketplace. keep: cut at a word to the marketplace\'s limit; '
+      + 'shorten_ai: the AI shortens only a title that is too long; write_ai: the AI writes a fresh title and '
+      + 'description per listing. Each AI rewrite counts as one AI enhancement. Omit to send the copy as it is.',
+  },
+  policyPresetId: {
+    type: 'string',
+    description: 'A saved Return / Shipping / Payment policy preset id, applied to the selection first (a bulk edit).',
+  },
+  drip: {
+    type: 'object',
+    properties: {
+      perDay: { type: 'integer', minimum: 1, maximum: 500, description: 'Listings published per day.' },
+      startAt: { type: 'string', description: 'ISO 8601 with an offset: when the first day publishes.' },
+      tz: { type: 'string', description: 'The seller\'s time zone, for display only.' },
+    },
+    required: ['perDay', 'startAt'],
+    additionalProperties: false,
+    description:
+      'Publish over days instead of now: perDay listings a day from startAt, in the order given. The reply carries '
+      + '`schedule` instead of a bulkJobId. Only textMode keep (or none) goes with a drip.',
+  },
+  skipListed: {
+    type: 'boolean',
+    description: 'Leave out each listing already live or pending on a target marketplace (no second copy).',
+  },
+} as const;

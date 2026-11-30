@@ -4,6 +4,7 @@ import { ToolDef } from './types.js';
 export const catalogLookupTools: ToolDef[] = [
   {
     name: 'lookup_crossly_offers',
+    operation: 'getCatalogLookup',
     description:
       'What Crossly currently has for a specific product identifier — a barcode, a sneaker style code, a LEGO set ' +
       'number, a TCGplayer or Discogs id, or an Amazon ASIN. Returns live, buyable offers cheapest first: ' +

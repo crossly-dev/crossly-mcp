@@ -16,12 +16,14 @@ const TX = { type: 'string', description: 'The 0x transaction hash (EVM) or sign
 export const web3LaunchpadTools: ToolDef[] = [
   {
     name: 'list_web3_launches',
+    operation: 'listWeb3Launches',
     description: 'Your launchpad collections (drafts and live), newest first, with minted count and phase.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/web3/launches', {}),
   },
   {
     name: 'create_web3_launch',
+    operation: 'createWeb3Launch',
     description:
       "Draft a launchpad collection minted from your own contract (Solana: your own Core collection). Price is wei (lamports on Solana) of the chain's native currency per token. Crossly takes 5% of every mint, inside the mint transaction. Times are ISO-8601; a holder phase (holderStart + holderGate) lets holders of another collection mint first.",
     inputSchema: {
@@ -49,6 +51,7 @@ export const web3LaunchpadTools: ToolDef[] = [
   },
   {
     name: 'get_web3_launch_deploy_tx',
+    operation: 'getWeb3LaunchDeployTx',
     description: "The contract-creation transaction for a draft ({ chain, from, data }). Send it from the owner wallet, then call confirm_web3_launch_deploy.",
     inputSchema: { type: 'object', properties: { id: ID }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -58,6 +61,7 @@ export const web3LaunchpadTools: ToolDef[] = [
   },
   {
     name: 'confirm_web3_launch_deploy',
+    operation: 'createWeb3LaunchConfirmDeploy',
     description: "Confirm a sent deploy: the contract must be Crossly's launch contract with the draft's settings; the launch then goes live.",
     inputSchema: { type: 'object', properties: { id: ID, txHash: TX }, required: ['id', 'txHash'], additionalProperties: false },
     handler: (args) => {
@@ -67,6 +71,7 @@ export const web3LaunchpadTools: ToolDef[] = [
   },
   {
     name: 'delete_web3_launch_draft',
+    operation: 'deleteWeb3Launch',
     description: 'Delete a launch draft that never went live.',
     inputSchema: { type: 'object', properties: { id: ID }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -76,12 +81,14 @@ export const web3LaunchpadTools: ToolDef[] = [
   },
   {
     name: 'list_web3_holder_perks',
+    operation: 'listWeb3HolderPerks',
     description: 'Deprecated: holder perks are now Discounts > Collection holders deals (list_holder_deals). Lists the default store holders deals in the old shape.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/web3/holder-perks', {}),
   },
   {
     name: 'set_web3_holder_perk',
+    operation: 'updateWeb3HolderPerk',
     description: 'Deprecated: use create_holder_deal. Gives holders of an NFT collection a percent off the default store (100-5000 bps); one per collection, setting it again changes it.',
     inputSchema: {
       type: 'object',
@@ -98,6 +105,7 @@ export const web3LaunchpadTools: ToolDef[] = [
   },
   {
     name: 'delete_web3_holder_perk',
+    operation: 'deleteWeb3HolderPerk',
     description: 'Deprecated: use delete_holder_deal. Removes a holders deal.',
     inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Holder perk id (uuid).' } }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -107,12 +115,14 @@ export const web3LaunchpadTools: ToolDef[] = [
   },
   {
     name: 'list_web3_creator_collections',
+    operation: 'listWeb3CreatorCollections',
     description: 'Collections you are the creator of: your launches, and contracts you claimed by owning them.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/web3/creator/collections', {}),
   },
   {
     name: 'claim_web3_collection',
+    operation: 'createWeb3CreatorClaim',
     description: "Claim an EVM collection as its creator: its owner() must be one of your verified wallets.",
     inputSchema: {
       type: 'object',
@@ -124,6 +134,7 @@ export const web3LaunchpadTools: ToolDef[] = [
   },
   {
     name: 'get_web3_creator_dashboard',
+    operation: 'getWeb3Creator',
     description:
       "A collection's creator dashboard: sales by marketplace and day, estimated royalties, holders, and for a launch the mint revenue and what is waiting to be withdrawn. Amounts are wei of the chain's native currency.",
     inputSchema: {

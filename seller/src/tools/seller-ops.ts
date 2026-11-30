@@ -38,34 +38,35 @@ function manageGroup(args: Record<string, unknown>): Promise<unknown> {
   };
   if (a.action === 'create')
     return apiPost(
-      '/api/v1/variation-groups',
+      '/v1/variation-groups',
       { kind: a.kind, title: a.title, axisName: a.axisName, axes: a.axes, rule: a.rule, members: a.members },
       a.idempotencyKey,
     );
   if (a.action === 'generate_matrix')
     return apiPost(
-      '/api/v1/variation-groups/generate-matrix',
+      '/v1/variation-groups/generate-matrix',
       { sourceListingId: a.sourceListingId, axes: a.axes, sourceOptions: a.sourceOptions, cells: a.cells },
       a.idempotencyKey,
     );
   if (a.action === 'generate')
     return apiPost(
-      '/api/v1/variation-groups/generate',
+      '/v1/variation-groups/generate',
       { sourceListingId: a.sourceListingId, axisName: a.axisName, sourceValue: a.sourceValue, options: a.options },
       a.idempotencyKey,
     );
   if (!a.groupId) return Promise.reject(new Error('groupId is required for this action'));
   const id = enc(a.groupId);
   if (a.action === 'update')
-    return apiPatch(`/api/v1/variation-groups/${id}`, { title: a.title, axisName: a.axisName, rule: a.rule });
+    return apiPatch(`/v1/variation-groups/${id}`, { title: a.title, axisName: a.axisName, rule: a.rule });
   if (a.action === 'publish')
-    return apiPost(`/api/v1/variation-groups/${id}/publish`, { platforms: a.platforms ?? [] }, a.idempotencyKey);
-  return apiDelete(`/api/v1/variation-groups/${id}`);
+    return apiPost(`/v1/variation-groups/${id}/publish`, { platforms: a.platforms ?? [] }, a.idempotencyKey);
+  return apiDelete(`/v1/variation-groups/${id}`);
 }
 
 function insights(args: Record<string, unknown>): Promise<unknown> {
-  const a = args as { what: 'aging' | 'sell_through' | 'value_history'; start?: string; end?: string; days?: number };
+  const a = args as { what: 'aging' | 'sell_through' | 'value_history' | 'stale'; start?: string; end?: string; days?: number; page?: number };
   if (a.what === 'aging') return apiGet('/v1/inventory/aging');
+  if (a.what === 'stale') return apiGet('/v1/inventory/stale', { days: a.days, page: a.page });
   if (a.what === 'sell_through') return apiGet('/v1/inventory/sell-through', { start: a.start, end: a.end });
   return apiGet('/v1/inventory/value-history', { days: a.days });
 }
@@ -169,14 +170,18 @@ export const sellerOpsTools: ToolDef[] = [
       + 'sell_through: a cohort, of the items first listed in the window (default 30-60 days ago), the share with a completed sale within 30 days '
       + 'of listing; items too young are "immature" and left out of the rate; vs the previous window at the same maturity, as a percentage-point '
       + 'change (pp), never a relative %; check n before quoting it. value_history: nightly snapshots of known cost and listed value of unsold '
-      + 'stock (days, default 90); a missing day is a gap, not zero. analytics:read.',
+      + 'stock (days, default 90); a missing day is a gap, not zero. stale: active listings live at least days (60, 90 default, 180) since they '
+      + 'FIRST went live, oldest first, 25 a page (page), each with daysListed, likes and known shelf cost in CENTS (null = unknown), plus '
+      + 'costTiedUpCents for the whole set and costUnknownCount; the playbook steps (relist, offers, price to comps, timed sale) run from '
+      + 'Listings > Stale or as workflows. analytics:read.',
     inputSchema: {
       type: 'object',
       properties: {
-        what: { type: 'string', enum: ['aging', 'sell_through', 'value_history'], description: 'aging = unsold stock by days since first listed; sell_through = the 30-day cohort sell-through of items first listed in a window, vs the previous window (start, end); value_history = unsold stock cost and listed value over time (days).' },
+        what: { type: 'string', enum: ['aging', 'sell_through', 'value_history', 'stale'], description: 'aging = unsold stock by days since first listed; sell_through = the 30-day cohort sell-through of items first listed in a window, vs the previous window (start, end); value_history = unsold stock cost and listed value over time (days); stale = listings live at least days (60, 90 or 180), oldest first (days, page).' },
         start: { type: 'string', description: 'sell_through: first day items were first listed, YYYY-MM-DD. Default 60 days ago.' },
         end: { type: 'string', description: 'sell_through: last day items were first listed, YYYY-MM-DD. Default 30 days ago.' },
-        days: { type: 'number', description: 'value_history span, 1-730.' },
+        days: { type: 'number', description: 'value_history span, 1-730. stale: 60, 90 (default) or 180 days live.' },
+        page: { type: 'number', description: 'stale: page, from 1 (25 listings a page).' },
       },
       required: ['what'],
       additionalProperties: false,

@@ -5,7 +5,8 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 
 const TOKENS =
   'Tokens: {item_name} {brand} {category} {condition} {color} {size} {price} {source} {list_date} (or {date}) {year} ' +
-  '{month} {seq} (zero-padded running count) {rand} (4 random characters). Values are uppercased and stripped to A-Z0-9; ' +
+  '{month} {seq} (zero-padded running count) {rand} (4 random characters) {location.code} (the item bin code). ' +
+  'Values are uppercased and stripped to A-Z0-9; ' +
   'an empty or unknown value is dropped with no dangling separator. Separators and literal text are kept as written.';
 
 const PRESET_ID = { id: { type: 'string', description: 'The SKU preset id (from list_sku_presets).' } } as const;
@@ -32,6 +33,7 @@ const FIELDS_PROP = {
       size: { type: 'string', description: 'Size.' },
       price: { type: 'number', description: 'Price (whole dollars in the SKU).' },
       source: { type: 'string', description: 'Where the item came from.' },
+      location_code: { type: 'string', description: 'The item location code, for {location.code}, e.g. "A-3".' },
     },
     additionalProperties: false,
   },
@@ -42,6 +44,7 @@ type Args = Record<string, unknown> & { id?: string; idempotencyKey?: string };
 export const skuPresetTools: ToolDef[] = [
   {
     name: 'list_sku_presets',
+    operation: 'listSkuPresets',
     description:
       "List the store's SKU presets (named SKU templates), which one is the store default, and what new listings " +
       'auto-fill their SKU from right now (meta.autoFill: the default preset, the legacy account template, or none).',
@@ -50,6 +53,7 @@ export const skuPresetTools: ToolDef[] = [
   },
   {
     name: 'get_sku_preset',
+    operation: 'getSkuPreset',
     description: "One SKU preset of the store: its name, template and whether it is the store's default.",
     inputSchema: {
       type: 'object',
@@ -64,6 +68,7 @@ export const skuPresetTools: ToolDef[] = [
   },
   {
     name: 'create_sku_preset',
+    operation: 'createSkuPreset',
     description: `Create a named SKU preset in the store; isDefault=true also makes it the default that auto-fills new listings. ${TOKENS}`,
     inputSchema: {
       type: 'object',
@@ -78,6 +83,7 @@ export const skuPresetTools: ToolDef[] = [
   },
   {
     name: 'update_sku_preset',
+    operation: 'updateSkuPreset',
     description: "Rename a SKU preset, change its template, or make it (or stop it being) the store's default.",
     inputSchema: {
       type: 'object',
@@ -92,6 +98,7 @@ export const skuPresetTools: ToolDef[] = [
   },
   {
     name: 'delete_sku_preset',
+    operation: 'deleteSkuPreset',
     description: 'Delete a SKU preset of the store. Deleting the default leaves new listings with manual SKUs.',
     inputSchema: {
       type: 'object',
@@ -106,6 +113,7 @@ export const skuPresetTools: ToolDef[] = [
   },
   {
     name: 'set_default_sku_preset',
+    operation: 'updateSkuPresetDefault',
     description:
       "Choose the store's default SKU preset, which auto-fills the SKU of new listings created without one. " +
       'presetId null clears the default (manual SKUs).',
@@ -126,6 +134,7 @@ export const skuPresetTools: ToolDef[] = [
   },
   {
     name: 'generate_sku',
+    operation: 'createSkuPresetPreview',
     description:
       'Generate a SKU from a saved preset (presetId) or an unsaved template, for the given listing fields or a sample ' +
       `listing. Nothing is saved: put the result in the listing's sku. ${TOKENS}`,

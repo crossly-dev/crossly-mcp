@@ -45,6 +45,7 @@ const WINDOW_PROPS = {
 export const spatialEmployeeTools: ToolDef[] = [
   {
     name: 'get_spatial_employee_config',
+    operation: 'getSpatialEmployeeConfig',
     description:
       'How the shop employee in one of this seller\'s rooms is configured: whether it is on, '
       + 'its name and avatar, how it is driven, and its rule list. '
@@ -69,6 +70,7 @@ export const spatialEmployeeTools: ToolDef[] = [
   },
   {
     name: 'save_spatial_employee_config',
+    operation: 'updateSpatialEmployeeConfig',
     description:
       'Create or replace the shop employee in one of this seller\'s rooms. THIS IS A FULL '
       + 'REPLACE, NOT A PATCH: every field is written from what you send, so call '
@@ -173,6 +175,7 @@ export const spatialEmployeeTools: ToolDef[] = [
   },
   {
     name: 'get_spatial_employee_usage',
+    operation: 'listSpatialEmployeeUsage',
     description:
       'What this seller\'s shop employees COST over a period, one row per room, with the window '
       + 'totalled under `meta.totals`. Use this to answer "what am I being charged for the '
@@ -203,6 +206,7 @@ export const spatialEmployeeTools: ToolDef[] = [
   },
   {
     name: 'list_spatial_employee_sessions',
+    operation: 'listSpatialEmployeeSessions',
     description:
       'The itemised bill behind get_spatial_employee_usage: one row per customer-conversation, '
       + 'newest first. Use it when a seller disputes a figure — each row carries the interval '
@@ -212,9 +216,8 @@ export const spatialEmployeeTools: ToolDef[] = [
       + 'conversation is still running — a null there means "still talking", never "free". '
       + '`settledAt` null with `endedAt` set means billing has not run yet; `unpaidReason` set '
       + 'means it ran and moved nothing. '
-      + 'NO ROW NAMES THE CUSTOMER. Billing is per customer, but no visitor identity is '
-      + 'published on this surface — do not tell the user you can find out who they were '
-      + 'talking to.',
+      + 'Rows carry no customer identity: billing is counted per customer, but this endpoint '
+      + 'returns no visitor names or ids, so it cannot answer who a conversation was with.',
     inputSchema: {
       type: 'object',
       properties: {

@@ -69,12 +69,14 @@ const placeSchema = (properties: Record<string, unknown>, required: string[] = [
 export const studioTools: ToolDef[] = [
   {
     name: 'studio_get_classes',
+    operation: 'getWorldStudioClass',
     description: 'The engine\'s class table. Without name: every insertable class, the services and how each value type is written. With name: that class\'s properties (inherited ones too) with type, default, allowed enum values and the exact JSON encoding. Read this before inserting or setting properties.',
     inputSchema: { type: 'object', properties: { name: { type: 'string', description: 'A class name, e.g. "Part", "SpawnLocation", "TextLabel".' } }, additionalProperties: false },
     handler: (args) => apiGet(`/v1/worlds/studio/classes`, pick(args, ['name'])),
   },
   {
     name: 'studio_get_tree',
+    operation: 'getWorldExperiencePlaceStudioTree',
     description: 'Read the place\'s instance tree as the live session holds it (what every open Studio shows): paths, classes, names, script sizes, how many children each level hides.',
     inputSchema: placeSchema({ path: { ...PATH, description: 'Start here (default: every service).' }, depth: { type: 'integer', minimum: 0, maximum: 12, description: 'Levels below the start to list (default 3).' } }),
     handler: (args) => {
@@ -84,6 +86,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_get_properties',
+    operation: 'getWorldExperiencePlaceStudioInstance',
     description: 'One instance in full: class, properties (place-file JSON), attributes, tags, parent and children. Script source is read with studio_read_script.',
     inputSchema: placeSchema({ path: PATH }, ['path']),
     handler: (args) => {
@@ -93,6 +96,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_find',
+    operation: 'getWorldExperiencePlaceStudioFind',
     description: 'Find instances anywhere in the place by name (contains, case-insensitive), exact class and/or tag. Returns their paths.',
     inputSchema: placeSchema({
       name: { type: 'string', description: 'Part of the instance name.' },
@@ -107,6 +111,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_screenshot',
+    operation: 'getWorldExperiencePlaceStudioSnapshot',
     description: 'Look at the place: an SVG plan (top: X right, Z down) or front view (X right, Y up) of every part under a path, coloured as built, spawns marked, unanchored parts that will fall outlined red; plus bounds and those lists.',
     inputSchema: placeSchema({
       path: { ...PATH, description: 'Draw the parts under this (default Workspace).' },
@@ -120,6 +125,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_edit',
+    operation: 'createWorldExperiencePlaceStudioEdit',
     description: 'Apply up to 100 steps (set / insert / move / delete) as ONE batch: all apply or none do (every problem is returned, numbered by step). Lands live in every open Studio; one activity entry, one undo step (studio_undo with the returned activityId). Paths inserted earlier in the batch can be used by later steps.',
     inputSchema: placeSchema({ edits: { type: 'array', items: EDIT, minItems: 1, maxItems: 100, description: 'The steps, in order.' }, batch: BATCH, note: NOTE }, ['edits']),
     handler: (args) => {
@@ -129,6 +135,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_set_properties',
+    operation: 'createWorldExperiencePlaceStudioEdit',
     description: 'Set properties, attributes, tags and/or the name of one instance (one undo step). Values are checked against the class table first.',
     inputSchema: placeSchema({ path: PATH, props: PROPS, attributes: ATTRS, tags: TAGS, name: { type: 'string', description: 'Rename the instance to this.' }, batch: BATCH, note: NOTE }, ['path']),
     handler: (args) => {
@@ -138,6 +145,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_insert',
+    operation: 'createWorldExperiencePlaceStudioEdit',
     description: 'Create an instance (with optional children) under a parent path. Scripts may be created with their Source here; later changes to source go through studio_write_script.',
     inputSchema: placeSchema({
       parentPath: { type: 'string', description: 'Where to put it, e.g. "Workspace" or "Workspace.Lobby".' },
@@ -154,6 +162,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_move',
+    operation: 'createWorldExperiencePlaceStudioEdit',
     description: 'Move (reparent) an instance under a new parent, optionally right after a sibling.',
     inputSchema: placeSchema({ path: PATH, parentPath: { type: 'string', description: 'The new parent\'s path.' }, afterPath: { type: 'string', description: 'Place it right after this sibling (omit for last).' }, batch: BATCH, note: NOTE }, ['path', 'parentPath']),
     handler: (args) => {
@@ -163,6 +172,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_delete',
+    operation: 'createWorldExperiencePlaceStudioEdit',
     description: 'Delete an instance and everything under it (one undo step: studio_undo brings it back).',
     inputSchema: placeSchema({ path: PATH, batch: BATCH, note: NOTE }, ['path']),
     handler: (args) => {
@@ -172,6 +182,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_undo',
+    operation: 'createWorldExperienceActivityRevert',
     description: 'Undo one change by its activityId (from studio_edit and friends, or list_worlds_activity): its inverse is applied as a new edit; anything others changed since is left alone.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, activityId: { type: 'string', format: 'uuid', description: 'The activity entry to undo.' } }, required: ['experienceId', 'activityId'], additionalProperties: false },
     handler: (args) => {
@@ -181,6 +192,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_read_script',
+    operation: 'getWorldExperiencePlaceStudioScript',
     description: 'A script\'s current source, your draft of it (with whether someone committed since you started) and the lint (publish-blocking rules) of each.',
     inputSchema: placeSchema({ path: { ...PATH, description: 'The script, e.g. "ServerScripts.Main".' } }, ['path']),
     handler: (args) => {
@@ -190,6 +202,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_write_script',
+    operation: 'updateWorldExperiencePlaceStudioScript',
     description: 'Save your draft of a script (like a collaborator typing in Studio: the place does not change yet). Returns the lint and a line diff from the current source. Commit it with studio_commit_script.',
     inputSchema: placeSchema({ path: { ...PATH, description: 'The script, e.g. "ServerScripts.Main".' }, source: { type: 'string', description: 'The full new source (TypeScript against @crossly/worlds; header // @crossly-context server|client|shared).' } }, ['path', 'source']),
     handler: (args) => {
@@ -199,6 +212,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_commit_script',
+    operation: 'createWorldExperiencePlaceStudioScriptCommit',
     description: 'Commit your draft into the place with a three-way merge (collaborators\' edits since are kept). A 409 merge_conflict returns the merged text with conflict blocks and theirs: resolve, then commit again with source = resolved and baseSource = theirs.',
     inputSchema: placeSchema({
       path: { ...PATH, description: 'The script.' },
@@ -212,6 +226,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_discard_script',
+    operation: 'deleteWorldExperiencePlaceStudioScript',
     description: 'Throw away your draft of a script.',
     inputSchema: placeSchema({ path: { ...PATH, description: 'The script.' } }, ['path']),
     handler: (args) => {
@@ -221,6 +236,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_problems',
+    operation: 'getWorldExperiencePlaceStudioProblem',
     description: 'Publish blockers and warnings for the place as it is right now: script lint, per-device budgets, settings, shop listings, Toolbox licences. publishable = no errors.',
     inputSchema: placeSchema({}),
     handler: (args) => {
@@ -230,6 +246,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_playtest',
+    operation: 'createWorldExperiencePlaceStudioPlaytest',
     description: 'Cloud test: freeze the live session as a private test version and start a real fleet server for it (never public, owner + testers only). Returns the join (ready with a ticket, or starting) and outputCursor for studio_output.',
     inputSchema: placeSchema({}),
     handler: (args) => {
@@ -239,6 +256,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_stop',
+    operation: 'createWorldExperiencePlaceStudioPlaytestStop',
     description: 'Stop this place\'s cloud-test servers now.',
     inputSchema: placeSchema({}),
     handler: (args) => {
@@ -248,6 +266,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_output',
+    operation: 'getWorldExperiencePlaceStudioOutput',
     description: 'Server Output (print, warnings, script errors, engine lines) after a cursor, oldest first. Poll with since = the cursor it returns. Cloud tests keep every line; scope "all" adds live servers\' errors. Kept 24 hours.',
     inputSchema: placeSchema({
       since: { type: 'integer', minimum: 0, description: 'Lines after this cursor (studio_playtest\'s outputCursor, or the previous cursor).' },
@@ -263,6 +282,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_toolbox_search',
+    operation: 'listToolboxAssets',
     description: 'Search the Toolbox (models, scripts, sounds, images, packages) for assets to insert with studio_insert_asset.',
     inputSchema: {
       type: 'object',
@@ -279,6 +299,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_insert_asset',
+    operation: 'createWorldExperiencePlaceStudioInsertAsset',
     description: 'Insert a Toolbox asset into the place under a path (default Workspace; ServerScripts for script assets). A paid asset needs the experience owner\'s licence — buying is the person\'s decision (buy_toolbox_asset gives them a checkout).',
     inputSchema: placeSchema({ assetId: { type: 'string', format: 'uuid', description: 'The asset (from studio_toolbox_search).' }, parentPath: { type: 'string', description: 'Where to put it.' } }, ['assetId']),
     handler: (args) => {
@@ -288,6 +309,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_analytics',
+    operation: 'getWorldExperienceAnalytic',
     description: 'Read an analytics report for the game: overview, engagement, retention, monetization, funnels, economy, performance (incl. script errors), custom events or server costs.',
     inputSchema: {
       type: 'object',
@@ -309,6 +331,7 @@ export const studioTools: ToolDef[] = [
   },
   {
     name: 'studio_publish',
+    operation: 'createWorldExperiencePlaceStudioPublish',
     description: 'Prepare a publish of the place as it is now: runs the checks, freezes a version and fills details, rating answers and access. It never submits and never acknowledges the money review: show the person the result; they submit in Carnival Studio (studioUrl), or submit_worlds_publish with their explicit go-ahead.',
     inputSchema: placeSchema({
       notes: { type: 'string', description: 'Version notes.' },

@@ -15,6 +15,7 @@ const WHEN = { type: 'string', description: 'ISO 8601 date-time with offset.' } 
 export const dropsTools: ToolDef[] = [
   {
     name: 'get_drop',
+    operation: 'getDrop',
     description:
       'One drop: listings, units, times, who may join, the sha256 seed commitment and how many are in line. After release ' +
       'also the revealed seed, the sorted entry ids and the draw order -- recompute with drawWinners(seed, dropId, entryIds, units).',
@@ -26,6 +27,7 @@ export const dropsTools: ToolDef[] = [
   },
   {
     name: 'list_street_drops',
+    operation: 'listStreetDrops',
     description: 'Upcoming, open and just-released drops on a Crossly World street (e.g. main-street), one per shop, soonest first.',
     inputSchema: {
       type: 'object',
@@ -40,12 +42,14 @@ export const dropsTools: ToolDef[] = [
   },
   {
     name: 'list_my_drops',
+    operation: 'listDropMine',
     description: 'Your drops, latest release first, with entries, winners, claims, the waitlist and expired holds.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/drops/mine', {}),
   },
   {
     name: 'create_drop',
+    operation: 'createDrop',
     description:
       'Set up a drop of your own live Crossly listings: units (how many can be won) is at most their combined stock. The line ' +
       'opens at opensLineAt (5 minutes to 72 hours before releaseAt). Until the drop closes those listings sell only to its winners.',
@@ -70,6 +74,7 @@ export const dropsTools: ToolDef[] = [
   },
   {
     name: 'update_drop',
+    operation: 'updateDrop',
     description: 'Change a drop before its line opens: any of title, listingIds, units, opensLineAt, releaseAt, eligibility.',
     inputSchema: {
       type: 'object',
@@ -92,6 +97,7 @@ export const dropsTools: ToolDef[] = [
   },
   {
     name: 'cancel_drop',
+    operation: 'deleteDrop',
     description: 'Call a drop off before its line opens. Refused once the line is open.',
     inputSchema: { type: 'object', properties: { id: ID }, required: ['id'], additionalProperties: false },
     handler: (args) => {

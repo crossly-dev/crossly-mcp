@@ -69,6 +69,7 @@ describe('workflow tools', () => {
       'decide_workflow_approval',
       'list_active_sales',
       'end_workflow_sale',
+      'workflow_draft_from_prompt',
     ]) {
       expect(names).toContain(n);
     }
@@ -159,6 +160,24 @@ describe('workflow tools', () => {
     await expect(tool('end_workflow_sale').handler({ saleEventId: 'nope' })).rejects.toThrow(/Invalid arguments/);
   });
 
+  it('lists and decides the unified waiting queue over /v1/approvals', async () => {
+    await tool('approvals_list').handler({ kinds: ['reprice', 'detected_event'], state: 'decided', limit: 5 });
+    await tool('approvals_list').handler({});
+    await tool('approvals_decide').handler({ kind: 'reprice', id: APPROVAL, decision: 'approved', idempotencyKey: 'k7' });
+    await tool('approvals_decide').handler({ kind: 'detected_event', id: APPROVAL, decision: 'rejected', note: 'not mine' });
+    expect(calls.map((c) => `${c.verb} ${c.path}`)).toEqual([
+      'GET /v1/approvals',
+      'GET /v1/approvals',
+      `POST /v1/approvals/reprice/${APPROVAL}/decide`,
+      `POST /v1/approvals/detected_event/${APPROVAL}/decide`,
+    ]);
+    expect(calls[0].query).toEqual({ kinds: 'reprice,detected_event', state: 'decided', limit: 5 });
+    expect(calls[1].query).toEqual({});
+    expect(calls[2]).toMatchObject({ body: { decision: 'approved' }, key: 'k7' });
+    expect(calls[3].body).toEqual({ decision: 'rejected', note: 'not mine' });
+    await expect(tool('approvals_decide').handler({ kind: 'offer', id: APPROVAL, decision: 'approved' })).rejects.toThrow();
+  });
+
   it('refuses malformed calls before any request', async () => {
     await expect(tool('get_workflow').handler({ id: 'nope' })).rejects.toThrow(/Invalid arguments/);
     await expect(tool('update_workflow').handler({ id: WF })).rejects.toThrow(/version/);
@@ -195,5 +214,22 @@ describe('workflow tools', () => {
     expect(full.data.nodes[0].params).toEqual([{ key: 'percent' }]);
     const triggers = (await tool('get_workflow_catalog').handler({ kind: 'trigger' })) as { data: { nodes: Array<{ type: string }> } };
     expect(triggers.data.nodes.map((n) => n.type)).toEqual(['on.listing.sold']);
+  });
+
+  it('drafts from a prompt on /v1 and saves nothing', async () => {
+    await tool('workflow_draft_from_prompt').handler({
+      prompt: 'Every Monday drop 10% on Poshmark items listed 60+ days',
+      timezone: 'America/New_York',
+      idempotencyKey: 'k9',
+    });
+    expect(calls).toEqual([
+      {
+        verb: 'POST',
+        path: '/v1/workflows/draft-from-prompt',
+        body: { prompt: 'Every Monday drop 10% on Poshmark items listed 60+ days', timezone: 'America/New_York' },
+        key: 'k9',
+      },
+    ]);
+    await expect(tool('workflow_draft_from_prompt').handler({ prompt: 'hi' })).rejects.toThrow(/Invalid arguments/);
   });
 });

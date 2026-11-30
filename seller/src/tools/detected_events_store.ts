@@ -33,6 +33,7 @@ function withoutKey(args: Record<string, unknown>, key: string): { value: string
 export const detectedEventsStoreTools: ToolDef[] = [
   {
     name: 'get_detected_events_overview',
+    operation: 'getDetectedEventOverview',
     description:
       "What Crossly does today in each situation for the store (a sale of an item in Crossly, a sale not in Crossly, " +
       'a cancelled order, a return opened, a listing ended, a new offer, a connection lost…), resolved from the ' +
@@ -45,6 +46,7 @@ export const detectedEventsStoreTools: ToolDef[] = [
   },
   {
     name: 'list_detection_situations',
+    operation: 'listDetectedEventSituations',
     description:
       'Every situation Crossly decides, by topic (sales, orders, listings, buyers, account): its key, title, why ' +
       'the default is what it is, and the choice cards offered for it (each a complete rule body, the recommended ' +
@@ -55,6 +57,7 @@ export const detectedEventsStoreTools: ToolDef[] = [
   },
   {
     name: 'get_detection_rule',
+    operation: 'getDetectedEventRule',
     description:
       "One detection rule by ref: a rule id, or default.<key> for the store's effective rule of a situation (your " +
       'edit when there is one, else the shipped default). Returns the rule, its situation (topic, title, why), the ' +
@@ -72,6 +75,7 @@ export const detectedEventsStoreTools: ToolDef[] = [
   },
   {
     name: 'get_detection_starting_point',
+    operation: 'getDetectedEventStartingPoint',
     description:
       "The store's starting point: hands_on, balanced (recommended), hands_off, or custom once a default was " +
       'edited by hand.',
@@ -80,6 +84,7 @@ export const detectedEventsStoreTools: ToolDef[] = [
   },
   {
     name: 'preview_detection_starting_point',
+    operation: 'createDetectedEventStartingPointPreview',
     description:
       'What applying a starting point would change for the store, nothing saved: per situation the outcome now and ' +
       'after, and whether a default you edited by hand would be overwritten (it is not: edits and your own rules ' +
@@ -94,6 +99,7 @@ export const detectedEventsStoreTools: ToolDef[] = [
   },
   {
     name: 'apply_detection_starting_point',
+    operation: 'updateDetectedEventStartingPoint',
     description:
       "Apply a starting point to the store: rewrites the store's untouched default rules (balanced brings the " +
       'shipped defaults back). Defaults edited by hand and your own rules stay as they are; starting points do not ' +
@@ -108,6 +114,7 @@ export const detectedEventsStoreTools: ToolDef[] = [
   },
   {
     name: 'dismiss_detected_event',
+    operation: 'createDetectedEventEventDismiss',
     description:
       'Close an open ask (an event with canConfirm true) without acting: nothing runs, the event becomes dismissed. ' +
       'Use when the seller says to leave it. To act instead use confirm_detected_event.',
@@ -128,6 +135,7 @@ export const detectedEventsStoreTools: ToolDef[] = [
   },
   {
     name: 'reject_detected_event_match',
+    operation: 'createDetectedEventEventReject',
     description:
       '"Not this item": the item Crossly suggested for an open ask is wrong. itemId drops that one candidate; ' +
       'omitted, every candidate is dropped. The ask stays open, so the seller can still pick the right item with ' +
@@ -149,6 +157,7 @@ export const detectedEventsStoreTools: ToolDef[] = [
   },
   {
     name: 'copy_detection_rule_to_stores',
+    operation: 'createDetectedEventRuleCopy',
     description:
       'Copy one detection rule from this store into other stores of the seller, at the same relative position. A ' +
       'target store that already has its own rule for that situation is skipped (listed with why) unless overwrite ' +

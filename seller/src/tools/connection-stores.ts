@@ -19,6 +19,7 @@ const split = (args: Record<string, unknown>) => {
 export const connectionStoresTools: ToolDef[] = [
   {
     name: 'list_connection_stores',
+    operation: 'getConnectionStore',
     description:
       "The seller's stores and which marketplace accounts each may use: per attachment its store, platform, kind, " +
       "whether it is that store's default on the platform, and whether the account was connected from that store (home).",
@@ -27,6 +28,7 @@ export const connectionStoresTools: ToolDef[] = [
   },
   {
     name: 'attach_connection_store',
+    operation: 'createConnectionStoreAttach',
     description: 'Let a store (storefrontId, else the default store) use one of the seller\'s marketplace accounts.',
     inputSchema: { type: 'object', properties: { ...ACCOUNT, ...STOREFRONT_ID_PROP, ...IDEMPOTENCY_PROP }, required: ['kind', 'connectionId'], additionalProperties: false },
     handler: (args) => {
@@ -36,6 +38,7 @@ export const connectionStoresTools: ToolDef[] = [
   },
   {
     name: 'detach_connection_store',
+    operation: 'createConnectionStoreDetach',
     description: 'Stop a store using a marketplace account. It stays connected for the seller\'s other stores (remaining).',
     inputSchema: { type: 'object', properties: { ...ACCOUNT, ...STOREFRONT_ID_PROP, ...IDEMPOTENCY_PROP }, required: ['kind', 'connectionId'], additionalProperties: false },
     handler: (args) => {
@@ -45,6 +48,7 @@ export const connectionStoresTools: ToolDef[] = [
   },
   {
     name: 'copy_connection_stores',
+    operation: 'createConnectionStoreCopy',
     description: 'Let several of the seller\'s stores use one marketplace account at once. Returns the stores it was newly added to.',
     inputSchema: {
       type: 'object',

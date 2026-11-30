@@ -18,6 +18,7 @@ const LIMIT = { type: 'integer', minimum: 1, maximum: 100, description: 'Page si
 export const creatorPlatformTools: ToolDef[] = [
   {
     name: 'get_creator_entitlements',
+    operation: 'getCreatorEntitlement',
     description:
       'What you can do in Creator Studio and Carnival Studio: your plan, whether you can author (Starter+), whether your existing creations are grandfathered, and every limit (live items, experiences, card games, collaborators, test-server minutes) with used and remaining.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -25,6 +26,7 @@ export const creatorPlatformTools: ToolDef[] = [
   },
   {
     name: 'list_experience_keys',
+    operation: 'listCreatorExperienceKeys',
     description: "Your experience API keys (never the secret), newest first. Cursor-paged. experienceId = the keys that reach one game (a game's own keys are narrowed to it alone).",
     inputSchema: {
       type: 'object',
@@ -48,6 +50,7 @@ export const creatorPlatformTools: ToolDef[] = [
   },
   {
     name: 'issue_experience_key',
+    operation: 'createCreatorExperienceKey',
     description:
       'Issue an experience API key for a back-end or CI job. Scopes: worlds:read|write|publish|data|analytics|monetize, items:write, or a game key\'s narrow ones (worlds:stats:read, worlds:versions:publish, worlds:badges:write, worlds:messaging:publish; set experienceIds to that one game) — only ones your token holds. ipAllowlist is required (CIDRs; use ["0.0.0.0/0","::/0"] for anywhere). The token is returned ONCE: hand it to the user to store as a secret, never echo it elsewhere.',
     inputSchema: {
@@ -67,6 +70,7 @@ export const creatorPlatformTools: ToolDef[] = [
   },
   {
     name: 'rotate_experience_key',
+    operation: 'createCreatorExperienceKeyRotate',
     description: 'Replace an experience key with a new one (same settings; new token returned ONCE). The old key keeps working for overlapHours (default 24, 0 = revoke now, max 168).',
     inputSchema: {
       type: 'object',
@@ -81,6 +85,7 @@ export const creatorPlatformTools: ToolDef[] = [
   },
   {
     name: 'revoke_experience_key',
+    operation: 'deleteCreatorExperienceKey',
     description: 'Revoke an experience key now. Always allowed, whatever your plan.',
     inputSchema: { type: 'object', properties: { id: KEY_ID }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -90,6 +95,7 @@ export const creatorPlatformTools: ToolDef[] = [
   },
   {
     name: 'list_world_game_package_receipts',
+    operation: 'listWorldGamePackageReceipts',
     description: 'Store sales of one of your game packages, newest first: item, price paid, edition, when — never who bought. Cursor-paged.',
     inputSchema: {
       type: 'object',

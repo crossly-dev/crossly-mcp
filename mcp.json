@@ -19,6 +19,9 @@
       "env": {
         "CROSSLY_BUYER_TOKEN": "${CROSSLY_BUYER_TOKEN}"
       }
+    },
+    "crossly-remote": {
+      "url": "https://crossly.net/mcp"
     }
   }
 }

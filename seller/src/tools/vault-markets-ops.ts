@@ -24,6 +24,7 @@ const KIND = { type: 'string', enum: ['weekly', 'premier'], description: '"weekl
 export const vaultMarketsOpsTools: ToolDef[] = [
   {
     name: 'gift_vault_markets_unit',
+    operation: 'createVaultMarketGift',
     description: 'Give a unit in your vault to another Crossly user (by @username or email). It stays on its shelf; they have 7 days to accept. ID needed above $1,000 at the mark. Returns { id, expiresAt }.',
     inputSchema: {
       type: 'object',
@@ -42,12 +43,14 @@ export const vaultMarketsOpsTools: ToolDef[] = [
   },
   {
     name: 'list_vault_markets_gifts',
+    operation: 'listVaultMarketGifts',
     description: 'Gifts you sent and received, newest first, with their status.',
     inputSchema: NONE,
     handler: () => apiGet('/v1/vault-markets/gifts', {}),
   },
   {
     name: 'accept_vault_markets_gift',
+    operation: 'createVaultMarketGiftAccept',
     description: 'Accept a gift: the unit becomes yours in place. Returns { status }.',
     inputSchema: ID_ONLY('Gift'),
     handler: (args) => {
@@ -57,6 +60,7 @@ export const vaultMarketsOpsTools: ToolDef[] = [
   },
   {
     name: 'decline_vault_markets_gift',
+    operation: 'createVaultMarketGiftDecline',
     description: 'Decline a gift: the unit stays with the giver. Returns { status }.',
     inputSchema: ID_ONLY('Gift'),
     handler: (args) => {
@@ -66,6 +70,7 @@ export const vaultMarketsOpsTools: ToolDef[] = [
   },
   {
     name: 'cancel_vault_markets_gift',
+    operation: 'createVaultMarketGiftCancel',
     description: 'Cancel a gift you sent, before it is accepted. Returns { status }.',
     inputSchema: ID_ONLY('Gift'),
     handler: (args) => {
@@ -75,6 +80,7 @@ export const vaultMarketsOpsTools: ToolDef[] = [
   },
   {
     name: 'donate_vault_markets_unit',
+    operation: 'createVaultMarketDonation',
     description: 'Give a vault unit to Crossly Cares (once the charity can receive; otherwise the answer says why not). Returns { id, markCents }.',
     inputSchema: UNIT_ONLY('Vault unit to donate'),
     handler: (args) => {
@@ -84,6 +90,7 @@ export const vaultMarketsOpsTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_tax',
+    operation: 'getVaultMarketTax',
     description: 'Your tax year on the vault markets: units bought and sold with cost, proceeds, gain and term (in cents); lending fees, staking interest (estimate), market-maker rewards; closed positions. Includes links to the CSV and PDF files.',
     inputSchema: { type: 'object', properties: { year: YEAR }, additionalProperties: false },
     handler: (args) => {
@@ -93,6 +100,7 @@ export const vaultMarketsOpsTools: ToolDef[] = [
   },
   {
     name: 'export_vault_markets_tax_csv',
+    operation: 'getVaultMarketTax.csv',
     description: 'The tax year as CSV text: one row per sale, purchase, gift, income line and closed position.',
     inputSchema: { type: 'object', properties: { year: YEAR }, additionalProperties: false },
     handler: (args) => {
@@ -102,6 +110,7 @@ export const vaultMarketsOpsTools: ToolDef[] = [
   },
   {
     name: 'list_vault_markets_auctions',
+    operation: 'listVaultMarketAuctions',
     description: 'Open vault auction events and their lots, soonest ending first.',
     inputSchema: { type: 'object', properties: { kind: { ...KIND, description: `Optional filter. ${KIND.description}` } }, additionalProperties: false },
     handler: (args) => {
@@ -111,12 +120,14 @@ export const vaultMarketsOpsTools: ToolDef[] = [
   },
   {
     name: 'list_my_vault_markets_auctions',
+    operation: 'getVaultMarketAuctionMine',
     description: 'Lots you consigned (with your reserve) and lots you bid on (with your maximum and whether you lead).',
     inputSchema: NONE,
     handler: () => apiGet('/v1/vault-markets/auctions/mine', {}),
   },
   {
     name: 'get_vault_markets_auction_lot',
+    operation: 'getVaultMarketAuctionLot',
     description: 'One auction lot: the price showing, the next minimum bid (in cents), whether a reserve exists and is met, the end (extended by late bids), the bid history and your standing.',
     inputSchema: ID_ONLY('Lot'),
     handler: (args) => {
@@ -126,6 +137,7 @@ export const vaultMarketsOpsTools: ToolDef[] = [
   },
   {
     name: 'consign_vault_markets_auction_lot',
+    operation: 'createVaultMarketAuctionLot',
     description: 'Consign a stored, authenticated vault unit to the next weekly or premier auction, with an optional opening price and reserve. The unit is held until the close. Returns { lotId, eventId, endsAt }.',
     inputSchema: {
       type: 'object',
@@ -145,6 +157,7 @@ export const vaultMarketsOpsTools: ToolDef[] = [
   },
   {
     name: 'withdraw_vault_markets_auction_lot',
+    operation: 'createVaultMarketAuctionLotWithdraw',
     description: 'Withdraw your lot before any bid; the unit goes back on your shelf. Returns { ok }.',
     inputSchema: ID_ONLY('Lot'),
     handler: (args) => {
@@ -154,6 +167,7 @@ export const vaultMarketsOpsTools: ToolDef[] = [
   },
   {
     name: 'bid_vault_markets_auction_lot',
+    operation: 'createVaultMarketAuctionLotBid',
     description: "Leave or raise your maximum on a lot; the system bids for you up to it. A bid in the last 2 minutes extends the lot by 2 minutes. The winner's saved card is charged at the close. ID needed above $10,000.",
     inputSchema: {
       type: 'object',
@@ -172,6 +186,7 @@ export const vaultMarketsOpsTools: ToolDef[] = [
   },
   {
     name: 'feature_vault_markets_auction_lot',
+    operation: 'createVaultMarketLiveStreamFeaturedLot',
     description: 'Feature an open lot on your live show, or pass lotId null to take it off. Viewers see the pin change. Returns { ok }.',
     inputSchema: {
       type: 'object',
@@ -186,6 +201,7 @@ export const vaultMarketsOpsTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_unit_quote',
+    operation: 'getVaultMarketUnitQuote',
     description: "The market around a vault unit: its mark and source, the best bid that could take it, the Instant Exit price (the best bid) and a pack pull's own sell-back credit. Prices in cents.",
     inputSchema: ID_ONLY('Vault unit'),
     handler: (args) => {
@@ -195,6 +211,7 @@ export const vaultMarketsOpsTools: ToolDef[] = [
   },
   {
     name: 'sell_vault_markets_unit_now',
+    operation: 'createVaultMarketUnitSellNow',
     description: 'Sell one unit of this item now into the best bid (an immediate-or-cancel pro order), never below minCents. Returns { status: filled | missed, filledCents, quote, order }.',
     inputSchema: {
       type: 'object',

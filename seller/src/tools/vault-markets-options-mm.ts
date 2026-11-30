@@ -38,6 +38,7 @@ const RFQ_ID: ToolDef['inputSchema'] = {
 export const vaultMarketsOptionsMmTools: ToolDef[] = [
   {
     name: 'list_vault_option_maker_quotes',
+    operation: 'listVaultMarketOptionMmQuotes',
     description:
       'Your two-sided option quotes: the contract, the bid and ask orders behind them, cancel-on-disconnect and the last heartbeat.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -45,6 +46,7 @@ export const vaultMarketsOptionsMmTools: ToolDef[] = [
   },
   {
     name: 'set_vault_option_maker_quote',
+    operation: 'createVaultMarketOptionMmQuote',
     description:
       'Set (replace) a two-sided quote on an option contract: bid and / or ask, posted as post-only GTC orders on the Crossly venue. Market-maker protection counts their fills; a quote inside 20% of its mid earns CBX liquidity rewards.',
     inputSchema: {
@@ -62,6 +64,7 @@ export const vaultMarketsOptionsMmTools: ToolDef[] = [
   },
   {
     name: 'pull_vault_option_maker_quotes',
+    operation: 'createVaultMarketOptionMmQuotePull',
     description: 'Pull your option quotes on one contract, or all of them when contractId is omitted.',
     inputSchema: {
       type: 'object',
@@ -72,12 +75,14 @@ export const vaultMarketsOptionsMmTools: ToolDef[] = [
   },
   {
     name: 'heartbeat_vault_option_maker_quotes',
+    operation: 'createVaultMarketOptionMmHeartbeat',
     description: 'Keep your option quotes alive: cancel-on-disconnect pulls them after 30 s without a heartbeat.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiPost('/v1/vault-markets/options/mm/heartbeat', {}),
   },
   {
     name: 'open_vault_option_rfq',
+    operation: 'createVaultMarketOptionRfq',
     description:
       'Ask for a quote on an option contract. Makers quoting the series, the underlying DMM, LPs and approved dealers are told anonymously; answers are firm for 60 s.',
     inputSchema: {
@@ -105,18 +110,21 @@ export const vaultMarketsOptionsMmTools: ToolDef[] = [
   },
   {
     name: 'list_vault_option_rfqs',
+    operation: 'listVaultMarketOptionRfq',
     description: 'Your option quote requests, newest first.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/options/rfq'),
   },
   {
     name: 'list_vault_option_rfq_inbox',
+    operation: 'listVaultMarketOptionRfqInbox',
     description: 'Open option quote requests you can answer.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/options/rfq/inbox'),
   },
   {
     name: 'get_vault_option_rfq',
+    operation: 'getVaultMarketOptionRfq',
     description: 'One option quote request: yours with every answer, or one you were sent with your own answer.',
     inputSchema: RFQ_ID,
     handler: (args) => {
@@ -126,6 +134,7 @@ export const vaultMarketsOptionsMmTools: ToolDef[] = [
   },
   {
     name: 'respond_vault_option_rfq',
+    operation: 'createVaultMarketOptionRfqRespond',
     description:
       'Answer an option quote request with a firm price per contract for its full size (good for 60 s; a new answer replaces your last).',
     inputSchema: {
@@ -144,6 +153,7 @@ export const vaultMarketsOptionsMmTools: ToolDef[] = [
   },
   {
     name: 'accept_vault_option_rfq',
+    operation: 'createVaultMarketOptionRfqAccept',
     description:
       'Take a live answer to your option quote request: it trades through the options book at that price or better, with margin and self-trade prevention.',
     inputSchema: {
@@ -162,6 +172,7 @@ export const vaultMarketsOptionsMmTools: ToolDef[] = [
   },
   {
     name: 'cancel_vault_option_rfq',
+    operation: 'createVaultMarketOptionRfqCancel',
     description: 'Cancel your open option quote request.',
     inputSchema: RFQ_ID,
     handler: (args) => {
@@ -171,6 +182,7 @@ export const vaultMarketsOptionsMmTools: ToolDef[] = [
   },
   {
     name: 'withdraw_vault_option_rfq_response',
+    operation: 'createVaultMarketOptionRfqResponseWithdraw',
     description: 'Withdraw your live answer to an option quote request.',
     inputSchema: {
       type: 'object',

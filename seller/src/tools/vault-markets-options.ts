@@ -1,5 +1,6 @@
 import { apiGet, apiPost } from '../api.js';
 import { ToolDef } from './types.js';
+import { deprecatedAliases } from '../deprecations.js';
 
 /**
  * Fractional options on Crossly prices (api routes/v1/write/
@@ -45,66 +46,77 @@ const ORDER_ID: ToolDef['inputSchema'] = { type: 'object', properties: { orderId
 export const vaultMarketsOptionsTools: ToolDef[] = [
   {
     name: 'get_vault_options_overview',
+    operation: 'getVaultMarketOption',
     description: 'Fractional options: the venue mode (self = Crossly is the venue and clearing house, partner = routed to the index DCM, paper = practice only) with the env each mode still needs, the active series and the rule book in force.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/options'),
   },
   {
-    name: 'list_vault_option_series',
+    name: 'list_hub_vault_option_series',
+    operation: 'listVaultMarketOptionSeries',
     description: 'Every options series: its underlying (an index, or a tier A item key with 90 days of reliable marks), status and eligibility snapshot.',
     inputSchema: { type: 'object', properties: { status: { type: 'string', enum: ['active', 'all'], description: 'active (default) or all.' } }, additionalProperties: false },
     handler: (args) => apiGet('/v1/vault-markets/options/series', q(args)),
   },
   {
-    name: 'get_vault_option_chain',
+    name: 'get_hub_vault_option_chain',
+    operation: 'getVaultMarketOptionChain',
     description: 'The option chain for an underlying: expiries, and for one expiry each strike call and put with bid / ask, last, open interest, theoretical price, implied vol (display only) and Greeks. Prices are cents per contract.',
     inputSchema: { type: 'object', properties: { underlying: UNDERLYING, expiry: { type: 'string', description: 'Expiry day YYYY-MM-DD; default the nearest.' } }, required: ['underlying'], additionalProperties: false },
     handler: (args) => { const { underlying, ...rest } = args as { underlying: string }; return apiGet(`/v1/vault-markets/options/chain/${enc(underlying)}`, q(rest)); },
   },
   {
-    name: 'get_vault_option_implied_vol',
+    name: 'get_hub_vault_option_implied_vol',
+    operation: 'getVaultMarketOptionIv',
     description: 'The at-the-money implied vol of the nearest expiry on an underlying, for display: derived from the options book, quality C, never a mark.',
     inputSchema: { type: 'object', properties: { underlying: UNDERLYING }, required: ['underlying'], additionalProperties: false },
     handler: (args) => { const { underlying } = args as { underlying: string }; return apiGet(`/v1/vault-markets/options/iv/${enc(underlying)}`); },
   },
   {
     name: 'get_vault_option_contract',
+    operation: 'getVaultMarketOptionContract',
     description: 'One option contract: its terms, the Crossly-venue book and tape, published daily settlement prices, and its settlement once settled.',
     inputSchema: { type: 'object', properties: { contractId: CONTRACT_ID }, required: ['contractId'], additionalProperties: false },
     handler: (args) => { const { contractId } = args as { contractId: string }; return apiGet(`/v1/vault-markets/options/contracts/${enc(contractId)}`); },
   },
   {
     name: 'get_vault_option_book',
+    operation: 'getVaultMarketOptionContractBook',
     description: 'A contract order book on the Crossly venue (bids and asks by price, milli-contract sizes) and its last 50 prints.',
     inputSchema: { type: 'object', properties: { contractId: CONTRACT_ID, levels: { type: 'integer', minimum: 1, maximum: 50, description: 'Price levels each side, 1-50; default 20.' } }, required: ['contractId'], additionalProperties: false },
     handler: (args) => { const { contractId, ...rest } = args as { contractId: string }; return apiGet(`/v1/vault-markets/options/contracts/${enc(contractId)}/book`, q(rest)); },
   },
   {
     name: 'list_vault_option_daily_prices',
+    operation: 'listVaultMarketOptionContractDaily',
     description: 'A contract published daily settlement prices, newest first, with how each was set, its implied vol, open interest, volume and chain hash.',
     inputSchema: { type: 'object', properties: { contractId: CONTRACT_ID, days: { type: 'integer', minimum: 1, maximum: 365, description: 'How many days back, 1-365; default 30.' } }, required: ['contractId'], additionalProperties: false },
     handler: (args) => { const { contractId, ...rest } = args as { contractId: string }; return apiGet(`/v1/vault-markets/options/contracts/${enc(contractId)}/daily`, q(rest)); },
   },
   {
     name: 'get_vault_option_settlement',
+    operation: 'getVaultMarketOptionContractSettlement',
     description: 'A contract settlement: the value (cents per unit of the underlying), its source (index 7-day TWAP, item expiry-day A/B mark, or last reliable value, flagged) and its chained hash. Null until it settles.',
     inputSchema: { type: 'object', properties: { contractId: CONTRACT_ID }, required: ['contractId'], additionalProperties: false },
     handler: (args) => { const { contractId } = args as { contractId: string }; return apiGet(`/v1/vault-markets/options/contracts/${enc(contractId)}/settlement`); },
   },
   {
     name: 'quote_vault_option',
+    operation: 'createVaultMarketOptionQuote',
     description: 'Price an options ticket without placing it: give a price or an implied vol and get the other back, the premium and fee, the Greeks for the size, the payoff at expiry and the margin it would need on your account. A bad entry is reported, not refused.',
     inputSchema: { type: 'object', properties: { ...TICKET }, required: ['contractId', 'side', 'quantity'], additionalProperties: false },
     handler: (args) => apiPost('/v1/vault-markets/options/quote', args),
   },
   {
     name: 'place_vault_option_order',
+    operation: 'createVaultMarketOptionOrder',
     description: 'Place an options order (price or implied vol, gtc / gtd / ioc, post-only). On the Crossly venue it matches price-time with self-trade prevention after a scenario-margin check; on the partner venue it routes to the partner. Idempotent on clientOrderId.',
     inputSchema: { type: 'object', properties: { ...ORDER }, required: ['contractId', 'side', 'quantity'], additionalProperties: false },
     handler: (args) => apiPost('/v1/vault-markets/options/orders', args),
   },
   {
     name: 'list_vault_option_orders',
+    operation: 'listVaultMarketOptionOrders',
     description: 'Your options orders, newest first.',
     inputSchema: {
       type: 'object',
@@ -119,36 +131,42 @@ export const vaultMarketsOptionsTools: ToolDef[] = [
   },
   {
     name: 'cancel_vault_option_order',
+    operation: 'createVaultMarketOptionOrderCancel',
     description: 'Cancel a working options order (a partner order is cancelled at the partner first). Liquidation orders cannot be cancelled.',
     inputSchema: ORDER_ID,
     handler: (args) => { const { orderId } = args as { orderId: string }; return apiPost(`/v1/vault-markets/options/orders/${enc(orderId)}/cancel`, {}); },
   },
   {
     name: 'list_vault_option_positions',
+    operation: 'getVaultMarketOptionPosition',
     description: 'Your options positions: signed milli-contracts, average price, mark, unrealised and realised P&L in cents, Greeks for your size, protective-put flag and auto-deleveraging queue lights.',
     inputSchema: { type: 'object', properties: { status: { type: 'string', enum: ['open', 'all'], description: 'open (default) or all.' }, subaccountId: SUBACCOUNT }, additionalProperties: false },
     handler: (args) => apiGet('/v1/vault-markets/options/positions', q(args)),
   },
   {
     name: 'get_vault_option_payoff',
+    operation: 'getVaultMarketOptionPayoff',
     description: 'Your whole options position on one underlying at expiry: the P&L curve, breakevens and the maximum gain and loss (null when unbounded).',
     inputSchema: { type: 'object', properties: { underlying: UNDERLYING, subaccountId: SUBACCOUNT }, required: ['underlying'], additionalProperties: false },
     handler: (args) => apiGet('/v1/vault-markets/options/payoff', q(args)),
   },
   {
     name: 'get_vault_option_margin',
+    operation: 'getVaultMarketOptionMargin',
     description: 'Your options margin: the scenario requirement (worst loss over a +/-40% price x +/-50% vol grid, with offsets from vault units and positions you hold), initial margin, equity and state per underlying. Authoritative on the Crossly venue; an estimate on the partner venue.',
     inputSchema: { type: 'object', properties: { subaccountId: SUBACCOUNT }, additionalProperties: false },
     handler: (args) => apiGet('/v1/vault-markets/options/margin', q(args)),
   },
   {
     name: 'get_vault_option_hedges',
+    operation: 'getVaultMarketOptionHedge',
     description: 'Your hedges: long puts protecting vault units you hold, and vault units locked as collateral for calls you wrote.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/options/hedges'),
   },
   {
     name: 'write_vault_covered_call',
+    operation: 'createVaultMarketOptionCoveredCall',
     description: 'Write a covered call: lock one of your stored vault units as collateral and sell up to one call on its own item. The unit cannot be sold, moved, lent or withdrawn until the call is bought back or expires; if assigned you pay cash, or the unit sells at the vault auction to cover.',
     inputSchema: {
       type: 'object',
@@ -170,24 +188,28 @@ export const vaultMarketsOptionsTools: ToolDef[] = [
   },
   {
     name: 'release_vault_covered_unit',
+    operation: 'createVaultMarketOptionCoveredCallRelease',
     description: 'Free a covered call vault unit once the call it covers is closed (or covered by other units).',
     inputSchema: { type: 'object', properties: { collateralId: { type: 'string', description: 'The covered-call collateral id (uuid), from get_vault_option_hedges.' } }, required: ['collateralId'], additionalProperties: false },
     handler: (args) => { const { collateralId } = args as { collateralId: string }; return apiPost(`/v1/vault-markets/options/covered-calls/${enc(collateralId)}/release`, {}); },
   },
   {
     name: 'get_vault_options_practice',
+    operation: 'getVaultMarketOptionPractice',
     description: 'Your options practice account (play money only, $10,000 to start): cash, positions at the practice maker price, equity and P&L.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/options/practice'),
   },
   {
     name: 'place_vault_options_practice_order',
+    operation: 'createVaultMarketOptionPracticeOrder',
     description: 'Place a practice options order: the same ticket as a real one, filled against the practice maker at the reference vol. Play money only.',
     inputSchema: { type: 'object', properties: { ...ORDER }, required: ['contractId', 'side', 'quantity'], additionalProperties: false },
     handler: (args) => apiPost('/v1/vault-markets/options/practice/orders', args),
   },
   {
     name: 'list_vault_options_practice_orders',
+    operation: 'listVaultMarketOptionPracticeOrders',
     description: 'Your practice options orders.',
     inputSchema: {
       type: 'object',
@@ -201,20 +223,33 @@ export const vaultMarketsOptionsTools: ToolDef[] = [
   },
   {
     name: 'cancel_vault_options_practice_order',
+    operation: 'createVaultMarketOptionPracticeOrderCancel',
     description: 'Cancel a working practice options order.',
     inputSchema: ORDER_ID,
     handler: (args) => { const { orderId } = args as { orderId: string }; return apiPost(`/v1/vault-markets/options/practice/orders/${enc(orderId)}/cancel`, {}); },
   },
   {
     name: 'list_vault_options_practice_fills',
+    operation: 'listVaultMarketOptionPracticeFills',
     description: 'Your practice options fills, newest first.',
     inputSchema: { type: 'object', properties: { limit: { type: 'integer', minimum: 1, maximum: 200, description: 'At most this many, 1-200; default 50.' } }, additionalProperties: false },
     handler: (args) => apiGet('/v1/vault-markets/options/practice/fills', q(args)),
   },
   {
     name: 'reset_vault_options_practice',
+    operation: 'createVaultMarketOptionPracticeReset',
     description: 'Start the options practice account again with $10,000: positions and working orders are cleared.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiPost('/v1/vault-markets/options/practice/reset', {}),
   },
 ];
+
+// Renamed so no tool name here is also a @crossly/buyer-mcp tool on another endpoint; the old names stay one
+// release (src/deprecations.ts).
+vaultMarketsOptionsTools.push(
+  ...deprecatedAliases(vaultMarketsOptionsTools, [
+    { name: 'list_vault_option_series', replacedBy: 'list_hub_vault_option_series' },
+    { name: 'get_vault_option_chain', replacedBy: 'get_hub_vault_option_chain' },
+    { name: 'get_vault_option_implied_vol', replacedBy: 'get_hub_vault_option_implied_vol' },
+  ]),
+);

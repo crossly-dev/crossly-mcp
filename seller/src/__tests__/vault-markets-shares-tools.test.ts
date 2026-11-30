@@ -31,11 +31,11 @@ describe('Vault Shares tools', () => {
   it('reach their paths', async () => {
     calls.length = 0;
     await tool('get_vault_shares_rules').handler({});
-    await tool('list_vault_share_series').handler({ status: 'offering', limit: undefined });
-    await tool('get_vault_share_series').handler({ seriesId: 's 1' });
+    await tool('list_hub_vault_share_series').handler({ status: 'offering', limit: undefined });
+    await tool('get_hub_vault_share_series').handler({ seriesId: 's 1' });
     await tool('get_vault_share_book').handler({ seriesId: 's1' });
     await tool('get_vault_share_tape').handler({ seriesId: 's1' });
-    await tool('get_my_vault_shares').handler({});
+    await tool('get_my_hub_vault_shares').handler({});
     await tool('get_vault_share_world_tiles').handler({});
     await tool('list_my_vault_share_subscriptions').handler({});
     await tool('get_vault_shares_investor').handler({});

@@ -4,6 +4,7 @@ import { ToolDef } from '../types.js';
 export const cbxRewardCredit: ToolDef[] = [
   {
     name: 'get_cbx_credit_line',
+    operation: 'getCbxCredit',
     description:
       'A seller\'s wholesale credit line. This is TRADE CREDIT, not token-collateralized '
       + 'lending: it is secured by receivables the platform already holds (the payout stream, '
@@ -31,6 +32,7 @@ export const cbxRewardCredit: ToolDef[] = [
   },
   {
     name: 'refresh_cbx_credit_line',
+    operation: 'createCbxCreditRefresh',
     description:
       'Recompute a seller\'s limit from trading history and stake. The earned limit is a share '
       + 'of trailing SETTLED payout volume — money that actually reached them, not listed '
@@ -48,6 +50,7 @@ export const cbxRewardCredit: ToolDef[] = [
   },
   {
     name: 'draw_cbx_credit',
+    operation: 'createCbxCreditDraw',
     description:
       'Draw against a credit line. ADVANCES REAL VALUE the seller will owe. '
       + 'The advance lands as GRANT balance: in-platform only, so it cannot be withdrawn or '
@@ -83,6 +86,7 @@ export const cbxRewardCredit: ToolDef[] = [
   },
   {
     name: 'repay_cbx_credit',
+    operation: 'createCbxCreditRepay',
     description:
       'Apply a repayment to a credit line. REDUCES A RECORDED DEBT — getting this wrong writes '
       + 'off real money owed to the platform, which is why it needs the treasury scope while a '
@@ -119,6 +123,7 @@ export const cbxRewardCredit: ToolDef[] = [
   },
   {
     name: 'freeze_cbx_credit_line',
+    operation: 'createCbxCreditFreeze',
     description:
       'Stop new draws on a line. Leaves the drawn balance on its ORIGINAL terms — there is no '
       + 'mechanism to call or accelerate what has already been advanced, and this is the only '

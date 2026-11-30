@@ -1,5 +1,6 @@
 import { apiDelete, apiGet, apiPost, apiPut } from '../api.js';
 import { ToolDef } from './types.js';
+import { deprecatedAliases } from '../deprecations.js';
 
 /**
  * Vault Markets prediction markets, "Will it hit?" (api
@@ -21,12 +22,14 @@ const MARKET_ID = { type: 'string', description: 'The prediction market id (from
 export const vaultMarketsPredictionsTools: ToolDef[] = [
   {
     name: 'get_vault_predictions_home',
+    operation: 'getVaultMarketPrediction',
     description: `${PM}The markets home: busiest and soonest-expiring markets with their probability, the underlyings that have markets, which venue is live, and how many positions the user holds.`,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/predictions', {}),
   },
   {
-    name: 'list_vault_prediction_markets',
+    name: 'list_hub_vault_prediction_markets',
+    operation: 'listVaultMarketPredictionMarkets',
     description: `${PM}List markets, each with strike, expiry, best Yes bid and ask (cents), last price, volume, open interest and probability (basis points, display only).`,
     inputSchema: {
       type: 'object',
@@ -44,7 +47,8 @@ export const vaultMarketsPredictionsTools: ToolDef[] = [
     handler: (args) => apiGet('/v1/vault-markets/predictions/markets', args),
   },
   {
-    name: 'get_vault_prediction_market',
+    name: 'get_hub_vault_prediction_market',
+    operation: 'getVaultMarketPredictionMarket',
     description: `${PM}One market: terms, the Yes ladder of the live venue and of the practice book (cents), recent trades, settlement history (outcome, value, hash), the series rules text and hash, and the user's positions in it.`,
     inputSchema: { type: 'object', properties: { marketId: MARKET_ID }, required: ['marketId'], additionalProperties: false },
     handler: (args) => {
@@ -54,6 +58,7 @@ export const vaultMarketsPredictionsTools: ToolDef[] = [
   },
   {
     name: 'get_vault_will_it_hit',
+    operation: 'getVaultMarketPredictionWillItHit',
     description: `${PM}The "Will it hit?" panel for one vault key or one index: its open markets grouped by expiry with their probability.`,
     inputSchema: {
       type: 'object',
@@ -66,13 +71,15 @@ export const vaultMarketsPredictionsTools: ToolDef[] = [
     handler: (args) => apiGet('/v1/vault-markets/predictions/will-it-hit', args),
   },
   {
-    name: 'get_vault_predictions_board',
+    name: 'get_hub_vault_predictions_board',
+    operation: 'getVaultMarketPredictionBoard',
     description: `${PM}The busiest open markets and their odds (the Trading Floor board). Anonymous.`,
     inputSchema: { type: 'object', properties: { limit: { type: 'integer', minimum: 1, maximum: 50, description: 'How many rows, 1 to 50 (default 12).' } }, additionalProperties: false },
     handler: (args) => apiGet('/v1/vault-markets/predictions/board', args),
   },
   {
     name: 'quote_vault_prediction_order',
+    operation: 'getVaultMarketPredictionQuote',
     description: `${PM}What an order would do now without placing it: contracts fillable, average price, estimated fee and the money it would lock (all cents).`,
     inputSchema: {
       type: 'object',
@@ -89,48 +96,56 @@ export const vaultMarketsPredictionsTools: ToolDef[] = [
   },
   {
     name: 'get_vault_predictions_venue',
+    operation: 'getVaultMarketPredictionVenue',
     description: `${PM}Which venue is live: self (Crossly as the registered exchange), partner (a partner exchange) or paper (practice only), who runs the book, where money sits, and the env each real mode still needs.`,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/predictions/venue', {}),
   },
   {
     name: 'get_vault_predictions_rulebook',
+    operation: 'getVaultMarketPredictionRulebook',
     description: `${PM}The venue rule book now and every version, each hashed and chained to the last.`,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/predictions/rulebook', {}),
   },
   {
     name: 'get_vault_predictions_daily_prices',
+    operation: 'getVaultMarketPredictionDailyPrice',
     description: `${PM}The published daily settlement price (Yes, cents) of every listed market for one day, with volume and open interest.`,
     inputSchema: { type: 'object', properties: { day: { type: 'string', description: 'YYYY-MM-DD (default yesterday).' } }, additionalProperties: false },
     handler: (args) => apiGet('/v1/vault-markets/predictions/daily-prices', args),
   },
   {
     name: 'get_vault_predictions_account',
+    operation: 'getVaultMarketPredictionAccount',
     description: `${PM}The user's prediction account: the live venue, their account there and terms accepted, whether they may trade real money (region, age, self-exclusion) and why not, their self-set limits.`,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/predictions/account', {}),
   },
   {
     name: 'open_vault_predictions_account',
+    operation: 'createVaultMarketPredictionAccount',
     description: `${PM}Open the user's account at the live venue (real money). Ask the user before calling.`,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiPost('/v1/vault-markets/predictions/account', {}),
   },
   {
     name: 'accept_vault_predictions_terms',
+    operation: 'createVaultMarketPredictionTerm',
     description: `${PM}Accept the current contract terms (needed for real money). Only when the user has read them and says yes.`,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiPost('/v1/vault-markets/predictions/terms', {}),
   },
   {
     name: 'get_vault_predictions_limits',
+    operation: 'getVaultMarketPredictionLimit',
     description: `${PM}The user's self-set limits: daily loss limit (cents), self-exclusion, a raise waiting its 24 hours, any venue hold.`,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/predictions/limits', {}),
   },
   {
     name: 'set_vault_predictions_limits',
+    operation: 'updateVaultMarketPredictionLimit',
     description: `${PM}Set a daily loss limit or exclude the user from prediction markets. Tighter takes effect at once, looser after 24 hours.`,
     inputSchema: {
       type: 'object',
@@ -145,6 +160,7 @@ export const vaultMarketsPredictionsTools: ToolDef[] = [
   },
   {
     name: 'list_vault_prediction_positions',
+    operation: 'listVaultMarketPredictionPositions',
     description: `${PM}The user's positions: side, contracts, cost and value (cents), fees, payout or refund once settled.`,
     inputSchema: {
       type: 'object',
@@ -159,6 +175,7 @@ export const vaultMarketsPredictionsTools: ToolDef[] = [
   },
   {
     name: 'list_vault_prediction_orders',
+    operation: 'listVaultMarketPredictionOrders',
     description: `${PM}The user's orders, newest first.`,
     inputSchema: {
       type: 'object',
@@ -174,6 +191,7 @@ export const vaultMarketsPredictionsTools: ToolDef[] = [
   },
   {
     name: 'place_vault_prediction_order',
+    operation: 'createVaultMarketPredictionOrder',
     description: `${PM}Place an order. venue "paper" is practice with play money; venue "live" spends REAL MONEY and the user can lose the whole amount: confirm the market, side, price and size with the user first. Sells only contracts held.`,
     inputSchema: {
       type: 'object',
@@ -195,6 +213,7 @@ export const vaultMarketsPredictionsTools: ToolDef[] = [
   },
   {
     name: 'cancel_vault_prediction_order',
+    operation: 'createVaultMarketPredictionOrderCancel',
     description: `${PM}Cancel a working order; the money it locked comes back.`,
     inputSchema: { type: 'object', properties: { orderId: { type: 'string', description: 'The order id (from list_vault_prediction_orders).' } }, required: ['orderId'], additionalProperties: false },
     handler: (args) => {
@@ -204,12 +223,14 @@ export const vaultMarketsPredictionsTools: ToolDef[] = [
   },
   {
     name: 'cancel_all_vault_prediction_orders',
+    operation: 'createVaultMarketPredictionOrderCancelAll',
     description: `${PM}Cancel every working order, or only those on one market.`,
     inputSchema: { type: 'object', properties: { marketId: { type: 'string', description: 'Only this market. Omit for all.' } }, additionalProperties: false },
     handler: (args) => apiPost('/v1/vault-markets/predictions/orders/cancel-all', args),
   },
   {
     name: 'dispute_vault_prediction_settlement',
+    operation: 'createVaultMarketPredictionSettlementDispute',
     description: `${PM}Dispute a settlement inside its 24-hour review window (the user must hold a position). Payout waits for the venue's decision.`,
     inputSchema: {
       type: 'object',
@@ -227,12 +248,14 @@ export const vaultMarketsPredictionsTools: ToolDef[] = [
   },
   {
     name: 'list_vault_prediction_alerts',
+    operation: 'listVaultMarketPredictionAlerts',
     description: `${PM}The user's probability alerts (each fires once).`,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/predictions/alerts', {}),
   },
   {
     name: 'set_vault_prediction_alert',
+    operation: 'createVaultMarketPredictionAlert',
     description: `${PM}Tell the user when a market's probability crosses a level.`,
     inputSchema: {
       type: 'object',
@@ -248,6 +271,7 @@ export const vaultMarketsPredictionsTools: ToolDef[] = [
   },
   {
     name: 'delete_vault_prediction_alert',
+    operation: 'deleteVaultMarketPredictionAlert',
     description: `${PM}Remove a probability alert.`,
     inputSchema: { type: 'object', properties: { alertId: { type: 'string', description: 'The alert id (from list_vault_prediction_alerts).' } }, required: ['alertId'], additionalProperties: false },
     handler: (args) => {
@@ -257,24 +281,28 @@ export const vaultMarketsPredictionsTools: ToolDef[] = [
   },
   {
     name: 'get_vault_predictions_paper',
+    operation: 'getVaultMarketPredictionPaper',
     description: `${PM}The user's practice account (play money only, never real or convertible): cash, money locked, positions and working orders (cents).`,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/predictions/paper', {}),
   },
   {
     name: 'reset_vault_predictions_paper',
+    operation: 'createVaultMarketPredictionPaperReset',
     description: `${PM}Reset the practice account to $1,000 of play money (once a day). Ask the user before calling.`,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiPost('/v1/vault-markets/predictions/paper/reset', {}),
   },
   {
     name: 'get_vault_predictions_missions',
+    operation: 'getVaultMarketPredictionMission',
     description: `${PM}The two practice missions (first call; see one settle), whether each is done, and the pin they lead to. Pins only, never money.`,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/predictions/missions', {}),
   },
   {
     name: 'create_vault_prediction_card',
+    operation: 'createVaultMarketPredictionCard',
     description: `${PM}Make an "I called it" share card for a position that settled in the user's favour. It gets a public link; ask the user first.`,
     inputSchema: {
       type: 'object',
@@ -289,6 +317,7 @@ export const vaultMarketsPredictionsTools: ToolDef[] = [
   },
   {
     name: 'revoke_vault_prediction_card',
+    operation: 'deleteVaultMarketPredictionCard',
     description: `${PM}Take an "I called it" card down; its link stops working.`,
     inputSchema: { type: 'object', properties: { cardId: { type: 'string', description: 'The card id.' } }, required: ['cardId'], additionalProperties: false },
     handler: (args) => {
@@ -298,12 +327,14 @@ export const vaultMarketsPredictionsTools: ToolDef[] = [
   },
   {
     name: 'list_vault_prediction_maker_programmes',
+    operation: 'listVaultMarketPredictionMakers',
     description: `${PM}The user's maker programme applications and their status.`,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/predictions/makers', {}),
   },
   {
     name: 'apply_vault_prediction_maker',
+    operation: 'createVaultMarketPredictionMaker',
     description: `${PM}Apply to make markets in prediction ladders (one series or all). Needs the ID check; ops approve.`,
     inputSchema: {
       type: 'object',
@@ -317,6 +348,7 @@ export const vaultMarketsPredictionsTools: ToolDef[] = [
   },
   {
     name: 'mass_quote_vault_predictions',
+    operation: 'createVaultMarketPredictionMakerQuote',
     description: `${PM}Replace the user's resting maker quotes on up to 50 markets with one Yes bid and one Yes ask each (post-only). venue "live" is real money and needs an active maker programme.`,
     inputSchema: {
       type: 'object',
@@ -339,3 +371,13 @@ export const vaultMarketsPredictionsTools: ToolDef[] = [
     handler: (args) => apiPost('/v1/vault-markets/predictions/makers/quotes', args),
   },
 ];
+
+// Renamed so no tool name here is also a @crossly/buyer-mcp tool on another endpoint; the old names stay one
+// release (src/deprecations.ts).
+vaultMarketsPredictionsTools.push(
+  ...deprecatedAliases(vaultMarketsPredictionsTools, [
+    { name: 'list_vault_prediction_markets', replacedBy: 'list_hub_vault_prediction_markets' },
+    { name: 'get_vault_prediction_market', replacedBy: 'get_hub_vault_prediction_market' },
+    { name: 'get_vault_predictions_board', replacedBy: 'get_hub_vault_predictions_board' },
+  ]),
+);

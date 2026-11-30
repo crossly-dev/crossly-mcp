@@ -5,6 +5,7 @@ import { ToolDef } from './types.js';
 export const canonicalCategoryTools: ToolDef[] = [
   {
     name: 'search_crossly_categories',
+    operation: 'listCategorySearch',
     description:
       "Search or browse Crossly's canonical category tree — the marketplace-neutral categories a listing takes as " +
       '`categoryId` on create_listing, each already mapped to a category on every marketplace. Pass `q` to search by ' +
@@ -27,6 +28,7 @@ export const canonicalCategoryTools: ToolDef[] = [
   },
   {
     name: 'get_crossly_category',
+    operation: 'getCategoryById',
     description:
       'One canonical category and the category it maps to on each marketplace (marketplaces.<platform> = ' +
       '{ categoryId, path, method, confidence }). A listing created with this categoryId is published into those ' +
@@ -46,6 +48,7 @@ export const canonicalCategoryTools: ToolDef[] = [
   },
   {
     name: 'get_crossly_category_aspects',
+    operation: 'listCategoryAspects',
     description:
       'Item specifics for a canonical category: name, required, cardinality (SINGLE = one value), freeText (any text ' +
       'accepted) or the known `values`, and marketplaces.<platform>.attribute (the name each marketplace uses). Send ' +

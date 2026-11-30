@@ -4,6 +4,7 @@ import { ToolDef } from '../types.js';
 export const cbxRewardTierAdmin: ToolDef[] = [
   {
     name: 'create_cbx_earn_tier',
+    operation: 'createCbxEarnTier',
     description:
       'Create a cashback earn tier — a maturation window and a rate. '
       + 'MATURATION IS THE LOAD-BEARING FIELD. An accrual is CENTS until it matures and '
@@ -39,6 +40,7 @@ export const cbxRewardTierAdmin: ToolDef[] = [
   },
   {
     name: 'create_cbx_stake_tier',
+    operation: 'createCbxStakeTier',
     description:
       'Create a staking tier — a minimum stake and what it unlocks. '
       + 'A tier grants a fee discount, an earn-rate boost and governance weight. IT PAYS '

@@ -18,14 +18,14 @@ function pickup(args: Record<string, unknown>): Promise<unknown> {
   };
   if (a.action === 'ready') return apiGet('/v1/orders/pickup-ready');
   if (a.action === 'list') return apiGet('/v1/orders/pickups');
-  return apiPost('/api/v1/orders/pickups', {
+  return apiPost('/v1/orders/pickups', {
     orderIds: a.orderIds, date: a.date, minTime: a.minTime, maxTime: a.maxTime, address: a.address, instructions: a.instructions,
   }, a.idempotencyKey);
 }
 
 function scanForms(args: Record<string, unknown>): Promise<unknown> {
   const a = args as { action: 'create' | 'list' | 'get'; id?: string; orderIds?: string[]; shipDate?: string; idempotencyKey?: string };
-  if (a.action === 'create') return apiPost('/api/v1/orders/scan-forms', { orderIds: a.orderIds, shipDate: a.shipDate }, a.idempotencyKey);
+  if (a.action === 'create') return apiPost('/v1/orders/scan-forms', { orderIds: a.orderIds, shipDate: a.shipDate }, a.idempotencyKey);
   if (a.action === 'get') {
     if (!a.id) return Promise.reject(new Error('id is required for get'));
     return apiGet(`/v1/orders/scan-forms/${enc(a.id)}`);

@@ -4,6 +4,7 @@ import { ToolDef } from '../types.js';
 export const cbxRewardEarn: ToolDef[] = [
   {
     name: 'list_cbx_earn_tiers',
+    operation: 'listCbxEarnTiers',
     description:
       'The earn terms this merchant offers — a longer maturation window buys a higher rate. '
       + 'This is a term structure on a REBATE, not a yield: the user chooses when to be paid '
@@ -14,6 +15,7 @@ export const cbxRewardEarn: ToolDef[] = [
   },
   {
     name: 'quote_cbx_rate',
+    operation: 'createCbxRateQuote',
     description:
       'What an order would earn and WHY, without accruing anything. `source` says whether the '
       + 'rate came from the base rate, an earn tier, or a merchant-funded boost; '
@@ -46,6 +48,7 @@ export const cbxRewardEarn: ToolDef[] = [
   },
   {
     name: 'accrue_cbx_for_purchase',
+    operation: 'createCbxAccrualPurchase',
     description:
       'Accrue cashback for an order and let CBX do the rate maths — resolves the earn tier, '
       + 'any matching boost and the user\'s stake boost, charges the merchant\'s boost budget '
@@ -87,6 +90,7 @@ export const cbxRewardEarn: ToolDef[] = [
   },
   {
     name: 'list_cbx_boosts',
+    operation: 'listCbxBoosts',
     description:
       'The merchant\'s funded cashback boosts, with live burn against budget. `budgetCents` is '
       + 'a hard ceiling enforced inside the accrual transaction, so a boost cannot overspend — '
@@ -98,6 +102,7 @@ export const cbxRewardEarn: ToolDef[] = [
   },
   {
     name: 'create_cbx_boost',
+    operation: 'createCbxBoost',
     description:
       'Fund elevated cashback on matching items. COMMITS THE MERCHANT\'S MONEY — budgetCents '
       + 'is a real spend. '
@@ -143,6 +148,7 @@ export const cbxRewardEarn: ToolDef[] = [
   },
   {
     name: 'pause_cbx_boost',
+    operation: 'createCbxBoostPause',
     description:
       'Stop a boost matching further orders. Refunds NOTHING already accrued — cashback a buyer '
       + 'was shown at checkout is a promise already made, and unwinding it would take it back '

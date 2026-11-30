@@ -15,6 +15,7 @@ import { ToolDef } from './types.js';
 export const scanTools: ToolDef[] = [
   {
     name: 'list_scan_captures',
+    operation: 'listScanCaptures',
     description:
       'List the seller\'s 3D capture sessions, newest first. `status` is capturing, uploaded, '
       + 'processing, ready, failed or rejected, and `rejectReason` explains a refusal in the '
@@ -43,6 +44,7 @@ export const scanTools: ToolDef[] = [
 
   {
     name: 'check_scan_models',
+    operation: 'listScanModels',
     description:
       'Return the items that ALREADY have a 3D model. Ask by catalogue variant '
       + '(variantIds), by the inventory rows the seller owns (inventoryItemIds), or '

@@ -40,12 +40,14 @@ const SLUG = { slug: { type: 'string', description: 'The event slug (from its /s
 export const sellerEventTools: ToolDef[] = [
   {
     name: 'list_seller_events',
+    operation: 'listEvents',
     description: "List the seller's own events with status (draft/published/cancelled), phase (upcoming/live/ended) and going/interested RSVP counts.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/events'),
   },
   {
     name: 'create_seller_event',
+    operation: 'createEvent',
     description: 'Create an event. It is a draft unless publish is true. Linked listings, live show, drop and discount code must all belong to the seller. Returns the event with its slug; the public page is /shop/events/<slug>.',
     inputSchema: {
       type: 'object',
@@ -60,12 +62,14 @@ export const sellerEventTools: ToolDef[] = [
   },
   {
     name: 'get_seller_event',
+    operation: 'getEvent',
     description: 'Read one of the seller’s events.',
     inputSchema: { type: 'object', properties: { ...ID }, required: ['id'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/events/${idOf(args)}`),
   },
   {
     name: 'update_seller_event',
+    operation: 'updateEvent',
     description: 'Edit an event. Omitted fields stay as they are; null clears a field. A cancelled event cannot be edited.',
     inputSchema: { type: 'object', properties: { ...ID, ...EVENT_FIELDS, ...IDEMPOTENCY_PROP }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -76,24 +80,28 @@ export const sellerEventTools: ToolDef[] = [
   },
   {
     name: 'cancel_seller_event',
+    operation: 'deleteEvent',
     description: 'Delete a draft event, or cancel a published one (its page then says it was called off; RSVPs are kept).',
     inputSchema: { type: 'object', properties: { ...ID }, required: ['id'], additionalProperties: false },
     handler: (args) => apiDelete(`/v1/events/${idOf(args)}`),
   },
   {
     name: 'publish_seller_event',
+    operation: 'createEventPublish',
     description: 'Publish an event: its page goes live, it appears on /shop/events and (if featured) the storefront, and with notifyFollowers the seller’s followers are notified once.',
     inputSchema: { type: 'object', properties: { ...ID }, required: ['id'], additionalProperties: false },
     handler: (args) => apiPost(`/v1/events/${idOf(args)}/publish`, {}),
   },
   {
     name: 'list_seller_event_attendees',
+    operation: 'listEventAttendees',
     description: 'Who RSVPd to an event: display name, avatar, going or interested, and when. No contact details.',
     inputSchema: { type: 'object', properties: { ...ID }, required: ['id'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/events/${idOf(args)}/attendees`),
   },
   {
     name: 'get_seller_event_analytics',
+    operation: 'getEventAnalytic',
     description: 'An event’s numbers: views, going/interested RSVPs, RSVP rate, and what its linked listings sold on Crossly during it (orders, units, revenueCents in integer CENTS).',
     inputSchema: { type: 'object', properties: { ...ID }, required: ['id'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/events/${idOf(args)}/analytics`),

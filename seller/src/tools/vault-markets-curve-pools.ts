@@ -33,6 +33,7 @@ const SETTINGS = { kind: KIND, spotCents: SPOT, delta: DELTA, feeBps: FEE, depth
 export const vaultMarketsCurvePoolsTools: ToolDef[] = [
   {
     name: 'list_vault_markets_curve_pools',
+    operation: 'listVaultMarketDealerPools',
     description: 'Your dealer curve pools: curve, spot, units, buy budget, totals bought and sold, the ladder each shows, its live legs, and its state (quoting, one_sided, idle, paused, closed) with the reason. All money in cents of US dollars.',
     inputSchema: {
       type: 'object',
@@ -43,18 +44,21 @@ export const vaultMarketsCurvePoolsTools: ToolDef[] = [
   },
   {
     name: 'preview_vault_markets_curve_pool',
+    operation: 'createVaultMarketDealerPoolPreview',
     description: 'The bids and asks a set of curve settings would show, with why each side stops (no_units, no_cash, floor, ceiling, curve_end). Places nothing; no account needed.',
     inputSchema: { type: 'object', properties: SETTINGS, required: ['kind', 'spotCents', 'delta'], additionalProperties: false },
     handler: (args) => apiPost('/v1/vault-markets/dealer/pools/preview', args),
   },
   {
     name: 'create_vault_markets_curve_pool',
+    operation: 'createVaultMarketDealerPool',
     description: 'Open a curve pool on a key (approved dealers only, ID checked; one open pool per key). Its single-unit bids and asks go on the book at once and move along the curve as they fill. It is your money and your inventory risk; a buy budget needs your custodian account. Ask the user to confirm the settings first.',
     inputSchema: { type: 'object', properties: { bookKey: BOOK_KEY, ...SETTINGS, recycleProceeds: RECYCLE }, required: ['bookKey', 'kind', 'spotCents', 'delta'], additionalProperties: false },
     handler: (args) => apiPost('/v1/vault-markets/dealer/pools', args),
   },
   {
     name: 'get_vault_markets_curve_pool',
+    operation: 'getVaultMarketDealerPool',
     description: 'One of your curve pools, with its ladder and live legs. Money in cents of US dollars.',
     inputSchema: { type: 'object', properties: { id: POOL_ID }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -65,6 +69,7 @@ export const vaultMarketsCurvePoolsTools: ToolDef[] = [
   },
   {
     name: 'update_vault_markets_curve_pool',
+    operation: 'updateVaultMarketDealerPool',
     description: 'Change a curve pool: spot, step, fee, levels, units, buy budget, floor, ceiling, or pause / resume it. The ladder is re-quoted at once. Ask the user to confirm first.',
     inputSchema: {
       type: 'object',
@@ -92,6 +97,7 @@ export const vaultMarketsCurvePoolsTools: ToolDef[] = [
   },
   {
     name: 'close_vault_markets_curve_pool',
+    operation: 'createVaultMarketDealerPoolClose',
     description: 'Close a curve pool: its legs come off the book; what filled stays filled. Ask the user to confirm first.',
     inputSchema: { type: 'object', properties: { id: POOL_ID }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -102,6 +108,7 @@ export const vaultMarketsCurvePoolsTools: ToolDef[] = [
   },
   {
     name: 'list_vault_markets_curve_pool_fills',
+    operation: 'listVaultMarketDealerPoolFills',
     description: 'A curve pool fills, newest first: side ("bid" = the pool bought, "ask" = it sold), price in cents of US dollars, and spot after.',
     inputSchema: {
       type: 'object',

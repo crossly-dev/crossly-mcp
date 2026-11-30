@@ -1,7 +1,8 @@
 {
   "name": "@crossly/buyer-mcp",
-  "version": "0.2.0",
-  "description": "Model Context Protocol server for the Crossly Buyer API: 114 tools so an AI agent can manage a shopper's cart, orders, wishlists, offers and cashback.",
+  "mcpName": "net.crossly/crossly-buyer",
+  "version": "0.2.1",
+  "description": "Model Context Protocol server for the Crossly Buyer API: 204 tools so an AI agent can manage a shopper's cart, orders, wishlists, offers and cashback.",
   "license": "MIT",
   "homepage": "https://crossly.net",
   "repository": {
@@ -38,12 +39,9 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
-    "typecheck": "tsgo --noEmit --tsBuildInfoFile ./node_modules/.cache/tsc-noemit.tsbuildinfo",
+    "typecheck": "tsc --noEmit --tsBuildInfoFile ./node_modules/.cache/tsc-noemit.tsbuildinfo",
     "typecheck:tsc": "tsc --noEmit --tsBuildInfoFile ./node_modules/.cache/tsc-noemit.tsbuildinfo",
-    "test": "vitest run",
-    "lint": "node ../../tools/lint/lint.mjs",
-    "lint:typed": "node ../../tools/lint/lint.mjs --type-aware",
-    "lint:prune": "node ../../tools/lint/lint.mjs --prune"
+    "test": "vitest run"
   },
   "keywords": [
     "mcp",
@@ -57,7 +55,7 @@
     "claude"
   ],
   "dependencies": {
-    "@crossly/buyer-sdk": "^0.2.0",
+    "@crossly/buyer-sdk": "^0.2.1",
     "@modelcontextprotocol/sdk": "^1.32.1",
     "zod": "^4.6.7"
   },
@@ -73,6 +71,6 @@
     "access": "public"
   },
   "crossly": {
-    "sourceHash": "4da57fa4f874f0cdff79870fcf32a1159be964d6bfbcfb2246a322c11a1f40f1"
+    "sourceHash": "02ea79ced70da406bfbb4d0a0712b4c48d00cb6b8fe849ab6b718e1dac898a0e"
   }
 }

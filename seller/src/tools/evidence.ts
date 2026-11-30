@@ -12,6 +12,7 @@ import { ToolDef } from './types.js';
 export const evidenceTools: ToolDef[] = [
   {
     name: 'get_order_evidence',
+    operation: 'getOrderEvidence',
     description:
       'Everything recorded about how an order was packed and how it arrived: the packing ' +
       "video with its attestation verdict, the seal comparison, the buyer's arrival-condition " +
@@ -44,6 +45,7 @@ export const evidenceTools: ToolDef[] = [
   },
   {
     name: 'get_order_delivery_photo',
+    operation: 'getOrderDeliveryPhoto',
     description:
       "The courier's doorstep photo for an order, which Crossly pulls automatically from whoever has it (the " +
       'carrier API such as UPS, Trackified when its tracking carries one, the marketplace when its payload does). ' +

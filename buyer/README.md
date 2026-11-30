@@ -2,10 +2,6 @@
 
 [Model Context Protocol](https://modelcontextprotocol.io) server for the **Crossly Buyer API** — lets an AI agent act on a person's own shopping.
 
-> **Not on npm yet.** `@crossly/buyer-mcp` is unreleased — the command below
-> will 404 until the first publish. To try it now, clone this repo and build from
-> source. Star or watch to hear when it lands.
-
 ```bash
 npx -y @crossly/buyer-mcp
 ```
@@ -33,7 +29,7 @@ Claude Desktop (`claude_desktop_config.json`), Cursor, Cline — same shape ever
       "command": "npx",
       "args": ["-y", "@crossly/buyer-mcp"],
       "env": {
-        "CROSSLY_BUYER_TOKEN": "crossly_oat_..."
+        "CROSSLY_BUYER_TOKEN": "eyJ... (an Atlas access token)"
       }
     }
   }

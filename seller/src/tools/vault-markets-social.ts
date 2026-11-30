@@ -24,12 +24,14 @@ const NONE = { type: 'object', properties: {}, additionalProperties: false } as 
 export const vaultMarketsSocialTools: ToolDef[] = [
   {
     name: 'list_vault_share_cards',
+    operation: 'listVaultMarketShareCards',
     description: 'The user\'s verified share cards (not taken down), each as the public sees it: title, mark with quality, the % move since their real fill, and the image and link paths.',
     inputSchema: NONE,
     handler: () => apiGet('/v1/vault-markets/share-cards'),
   },
   {
     name: 'create_vault_share_card',
+    operation: 'createVaultMarketShareCard',
     description: 'Make a verified share card of a position, a vault unit, a public index or the user\'s portfolio. Crossly computes the % from the real fill and today\'s mark; dollar amounts stay hidden unless showAmounts is true. Returns the card with its link.',
     inputSchema: {
       type: 'object',
@@ -45,6 +47,7 @@ export const vaultMarketsSocialTools: ToolDef[] = [
   },
   {
     name: 'get_vault_share_card',
+    operation: 'getVaultMarketShareCard',
     description: 'One share card as the public sees it.',
     inputSchema: { type: 'object', properties: { id: ID }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -54,6 +57,7 @@ export const vaultMarketsSocialTools: ToolDef[] = [
   },
   {
     name: 'set_vault_share_card_amounts',
+    operation: 'updateVaultMarketShareCard',
     description: 'Show or hide the dollar amounts on one of the user\'s share cards.',
     inputSchema: { type: 'object', properties: { id: ID, showAmounts: { type: 'boolean', description: 'true = show amounts; false = % only.' } }, required: ['id', 'showAmounts'], additionalProperties: false },
     handler: (args) => {
@@ -63,6 +67,7 @@ export const vaultMarketsSocialTools: ToolDef[] = [
   },
   {
     name: 'delete_vault_share_card',
+    operation: 'deleteVaultMarketShareCard',
     description: 'Take one of the user\'s share cards down: its link and image stop working.',
     inputSchema: { type: 'object', properties: { id: ID }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -72,12 +77,14 @@ export const vaultMarketsSocialTools: ToolDef[] = [
   },
   {
     name: 'get_vault_profile_settings',
+    operation: 'getVaultMarketProfile',
     description: 'The user\'s public vault profile switch: whether it is on, whether followers see their new buys, the profile URL and follower count.',
     inputSchema: NONE,
     handler: () => apiGet('/v1/vault-markets/profile'),
   },
   {
     name: 'update_vault_profile_settings',
+    operation: 'updateVaultMarketProfile',
     description: 'Turn the user\'s public vault profile on or off and choose whether followers see their new vault buys. The profile shows weights by market, never dollars. Going public needs a handle.',
     inputSchema: {
       type: 'object',
@@ -91,6 +98,7 @@ export const vaultMarketsSocialTools: ToolDef[] = [
   },
   {
     name: 'get_vault_public_profile',
+    operation: 'getVaultMarketProfileByHandle',
     description: 'Someone\'s public vault: each market\'s weight (basis points of the marked value), followers, whether the user follows them, and their recent buys (no prices).',
     inputSchema: { type: 'object', properties: { handle: HANDLE }, required: ['handle'], additionalProperties: false },
     handler: (args) => {
@@ -100,6 +108,7 @@ export const vaultMarketsSocialTools: ToolDef[] = [
   },
   {
     name: 'follow_vault_profile',
+    operation: 'createVaultMarketProfileFollow',
     description: 'Follow someone with a public vault so their new vault buys appear in the user\'s feed. This never copies their trades.',
     inputSchema: { type: 'object', properties: { handle: HANDLE }, required: ['handle'], additionalProperties: false },
     handler: (args) => {
@@ -109,6 +118,7 @@ export const vaultMarketsSocialTools: ToolDef[] = [
   },
   {
     name: 'unfollow_vault_profile',
+    operation: 'deleteVaultMarketProfileFollow',
     description: 'Stop following someone.',
     inputSchema: { type: 'object', properties: { handle: HANDLE }, required: ['handle'], additionalProperties: false },
     handler: (args) => {
@@ -118,6 +128,7 @@ export const vaultMarketsSocialTools: ToolDef[] = [
   },
   {
     name: 'get_vault_feed',
+    operation: 'listVaultMarketFeed',
     description: 'New vault buys by the people the user follows who share them, newest first, with each market\'s mark and a link to buy that market normally. No prices of their buys.',
     inputSchema: {
       type: 'object',
@@ -134,12 +145,14 @@ export const vaultMarketsSocialTools: ToolDef[] = [
   },
   {
     name: 'get_vault_learn',
+    operation: 'getVaultMarketLearn',
     description: 'The Vault Learn hub: each concept (marks, Instant Exit, lending, shorts, liens, auctions, indexes) with whether the user passed its quiz. Quizzes earn cosmetic pins only.',
     inputSchema: NONE,
     handler: () => apiGet('/v1/vault-markets/learn'),
   },
   {
     name: 'get_vault_learn_concept',
+    operation: 'getVaultMarketLearnByConcept',
     description: 'One Learn concept: its explanation and quiz questions (no answers).',
     inputSchema: { type: 'object', properties: { concept: CONCEPT }, required: ['concept'], additionalProperties: false },
     handler: (args) => {
@@ -149,6 +162,7 @@ export const vaultMarketsSocialTools: ToolDef[] = [
   },
   {
     name: 'answer_vault_learn_quiz',
+    operation: 'createVaultMarketLearnQuiz',
     description: 'Submit the user\'s answers to a concept\'s quiz, one choice index (0-based) per question in order. Graded on the server; says which were right. 5 tries an hour per concept.',
     inputSchema: {
       type: 'object',
@@ -163,6 +177,7 @@ export const vaultMarketsSocialTools: ToolDef[] = [
   },
   {
     name: 'get_vault_report',
+    operation: 'getVaultMarketReport',
     description: 'The quarterly Crossly Vault Report: index levels, top movers, most-lent markets and grade premiums, from the order book only (A/B quality marks).',
     inputSchema: { type: 'object', properties: { quarter: { type: 'string', description: 'Like "2026-q3". Default: the latest quarter.' } }, additionalProperties: false },
     handler: (args) => {
@@ -172,12 +187,14 @@ export const vaultMarketsSocialTools: ToolDef[] = [
   },
   {
     name: 'get_vault_press_kit',
+    operation: 'getVaultMarketPress',
     description: 'The press kit: each built-in index with its level, quality, n, CSV download and a "cite as" line, plus methodology links and the embed snippets.',
     inputSchema: NONE,
     handler: () => apiGet('/v1/vault-markets/press'),
   },
   {
     name: 'get_vault_index_levels',
+    operation: 'getVaultMarketIndexLevel',
     description: 'An index\'s daily closes (up to 5 years), oldest first.',
     inputSchema: { type: 'object', properties: { slug: SLUG }, required: ['slug'], additionalProperties: false },
     handler: (args) => {
@@ -187,6 +204,7 @@ export const vaultMarketsSocialTools: ToolDef[] = [
   },
   {
     name: 'get_vault_index_widget',
+    operation: 'getVaultMarketWidgetIndex',
     description: 'What the <crossly-index> widget shows for an index: level, closes, quality, n, as-of, or insufficient=true when too few reliable marks.',
     inputSchema: { type: 'object', properties: { slug: SLUG, range: RANGE }, required: ['slug'], additionalProperties: false },
     handler: (args) => {
@@ -196,6 +214,7 @@ export const vaultMarketsSocialTools: ToolDef[] = [
   },
   {
     name: 'get_vault_mark_widget',
+    operation: 'getVaultMarketWidgetMark',
     description: 'What the <crossly-mark> widget shows for a market: mark, quality, trades over 30 days, as-of and a sparkline, or insufficient=true when there is no market yet.',
     inputSchema: {
       type: 'object',

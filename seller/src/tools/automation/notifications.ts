@@ -8,6 +8,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from '../types.js';
 export const notificationIntegrations: ToolDef[] = [
   {
     name: 'list_notification_integrations',
+    operation: 'listNotificationIntegrations',
     description:
       'Deprecated: use list_webhooks. Lists the seller\'s webhooks as old-style notification destinations ' +
       '(provider slack / discord / webhook, plus kind). notify.* automation actions reference one by integrationId.',
@@ -16,6 +17,7 @@ export const notificationIntegrations: ToolDef[] = [
   },
   {
     name: 'create_notification_integration',
+    operation: 'createNotificationIntegration',
     description:
       'Deprecated: use register_webhook with kind and eventDelivery false. Adds an automation-only webhook. ' +
       'Slack/Discord: config = { webhookUrl }. Generic webhook: ' +
@@ -59,6 +61,7 @@ export const notificationIntegrations: ToolDef[] = [
   },
   {
     name: 'update_notification_integration',
+    operation: 'updateNotificationIntegration',
     description: 'Patch a notification destination (name / enabled / config). Only the fields you send change.',
     inputSchema: {
       type: 'object',
@@ -91,6 +94,7 @@ export const notificationIntegrations: ToolDef[] = [
   },
   {
     name: 'test_notification_integration',
+    operation: 'createNotificationIntegrationTest',
     description:
       'Fire a canned test message to a notification destination (Slack/Discord/Webhook). Useful for "did I configure the ' +
       'webhook URL correctly?" verification before wiring it into automation rules. Pass an idempotencyKey on retries.',
@@ -117,6 +121,7 @@ export const notificationIntegrations: ToolDef[] = [
   },
   {
     name: 'delete_notification_integration',
+    operation: 'deleteNotificationIntegration',
     description: 'Delete a notification destination. Any automation actions pointing at it start failing on next fire.',
     inputSchema: {
       type: 'object',

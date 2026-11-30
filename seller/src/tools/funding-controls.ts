@@ -20,6 +20,7 @@ const BASE_UNITS = { type: 'string', pattern: '^[1-9][0-9]{0,30}$', description:
 export const fundingControlsTools: ToolDef[] = [
   {
     name: 'get_funding_pool',
+    operation: 'getFundingPool',
     description:
       'The Crossly Funding pool: whether it is live and, if not, why (no_mint = no CBX token yet, no_pool, no_price, ' +
       'no_capacity), capacity and per-line cap in CENTS, utilisation and reserve in basis points, and the uses and ' +
@@ -29,6 +30,7 @@ export const fundingControlsTools: ToolDef[] = [
   },
   {
     name: 'get_funding_controls',
+    operation: 'getFundingControl',
     description:
       "The seller's funding spend controls: approved uses, supplier allow/block lists, the approval threshold (cents), " +
       'the two-person rule, each team member’s funding limit, and the uses actually spendable today.',
@@ -37,6 +39,7 @@ export const fundingControlsTools: ToolDef[] = [
   },
   {
     name: 'update_funding_controls',
+    operation: 'updateFundingControl',
     description:
       'Change the funding spend controls (only the fields given). Enforced at every spend: wholesale checkout, labels, ' +
       'ads, Crossly and Vault fees. allowedUses null = every use the pool allows.',
@@ -55,6 +58,7 @@ export const fundingControlsTools: ToolDef[] = [
   },
   {
     name: 'set_funding_member_limit',
+    operation: 'updateFundingMember',
     description: "Set a team member's funding limit in CENTS, per draw or per calendar month. A member with no limit cannot draw.",
     inputSchema: {
       type: 'object',
@@ -71,12 +75,14 @@ export const fundingControlsTools: ToolDef[] = [
   },
   {
     name: 'remove_funding_member_limit',
+    operation: 'deleteFundingMember',
     description: "Remove a team member's funding limit: they can no longer draw.",
     inputSchema: { type: 'object', properties: { memberUserId: uuid('The team member’s user id.') }, required: ['memberUserId'], additionalProperties: false },
     handler: ({ memberUserId }) => apiDelete(`/v1/funding/members/${encodeURIComponent(String(memberUserId))}`),
   },
   {
     name: 'request_funding_draw',
+    operation: 'createFundingDrawUse',
     description:
       'Request a draw for an approved use. A DEBT with interest: quote it first (draw_funding with quoteOnly) and get ' +
       "the seller's yes. The spend controls refuse it, hold it for approval (stage requested — nothing owed until " +
@@ -100,30 +106,35 @@ export const fundingControlsTools: ToolDef[] = [
   },
   {
     name: 'get_funding_draw',
+    operation: 'getFundingDraw',
     description: 'One draw: amount, use, supplier, stage and its timeline (requested → approved → disbursed → spent → repaid).',
     inputSchema: { type: 'object', properties: { id: uuid('The id, from the matching get or list tool.') }, required: ['id'], additionalProperties: false },
     handler: ({ id }) => apiGet(`/v1/funding/draws/${encodeURIComponent(String(id))}`),
   },
   {
     name: 'list_funding_approvals',
+    operation: 'listFundingApprovals',
     description: 'Draws the spend controls hold for approval, with the approvals so far and how many are needed.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/funding/approvals'),
   },
   {
     name: 'approve_funding_draw',
+    operation: 'createFundingDrawApprove',
     description: 'Approve a held draw (needs funding:approve). Never one the caller requested. Confirm with the person first.',
     inputSchema: { type: 'object', properties: { id: uuid('The draw id.'), note: NOTE }, required: ['id'], additionalProperties: false },
     handler: ({ id, note }) => apiPost(`/v1/funding/draws/${encodeURIComponent(String(id))}/approve`, note ? { note } : {}),
   },
   {
     name: 'reject_funding_draw',
+    operation: 'createFundingDrawReject',
     description: 'Reject a held draw (needs funding:approve). Nothing was drawn, so nothing is owed.',
     inputSchema: { type: 'object', properties: { id: uuid('The draw id.'), note: NOTE }, required: ['id'], additionalProperties: false },
     handler: ({ id, note }) => apiPost(`/v1/funding/draws/${encodeURIComponent(String(id))}/reject`, note ? { note } : {}),
   },
   {
     name: 'get_funding_pool_stake',
+    operation: 'getFundingPoolStake',
     description:
       "The person's position in the funding pool, the trailing APY READING (what the pool realised, never a promise), " +
       'lockup, unstake queue, history, waitlist place and the risk disclosure to show before staking.',
@@ -132,6 +143,7 @@ export const fundingControlsTools: ToolDef[] = [
   },
   {
     name: 'stake_to_funding_pool',
+    operation: 'createFundingPoolStake',
     description:
       'Stake earned CBX into the funding pool (locked for the lockup; not withdrawable meanwhile). Show the risk ' +
       'disclosure and get agreement first. Refused, with the reason, until the pool is live and staking is open.',
@@ -150,6 +162,7 @@ export const fundingControlsTools: ToolDef[] = [
   },
   {
     name: 'unstake_from_funding_pool',
+    operation: 'createFundingPoolUnstake',
     description: 'Queue an unstake from the funding pool. Paid first-in first-out once the lockup has passed.',
     inputSchema: {
       type: 'object',
@@ -161,12 +174,14 @@ export const fundingControlsTools: ToolDef[] = [
   },
   {
     name: 'cancel_funding_pool_unstake',
+    operation: 'createFundingPoolUnstakeCancel',
     description: 'Cancel a queued unstake from the funding pool that has not been paid yet (the CBX stays staked).',
     inputSchema: { type: 'object', properties: { id: uuid('The id, from the matching get or list tool.') }, required: ['id'], additionalProperties: false },
     handler: ({ id }) => apiPost(`/v1/funding/pool/unstake/${encodeURIComponent(String(id))}/cancel`, {}),
   },
   {
     name: 'join_funding_pool_staking_waitlist',
+    operation: 'createFundingPoolWaitlist',
     description:
       'While staking into the funding pool is not open: take a place in the staker waitlist, to be told when it opens. ' +
       'Moves no CBX.',

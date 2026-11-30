@@ -29,6 +29,7 @@ describe('integration tools', () => {
   it('are described, store-scoped, and describe every argument', () => {
     expect(integrationTools.map((t) => t.name).sort()).toEqual([
       'add_ai_key',
+      'get_ai_key_resolution',
       'get_ai_routing',
       'list_ai_keys',
       'list_integrations',
@@ -56,6 +57,7 @@ describe('integration tools', () => {
     await tool('retest_ai_key').handler({ id: 'a1' });
     await tool('test_new_ai_key').handler({ provider: 'groq', apiKey: 'gsk' });
     await tool('get_ai_routing').handler({});
+    await tool('get_ai_key_resolution').handler({});
     await tool('set_ai_routing').handler({ scope: 'enhance-title', chain: [{ keyId: 'a1' }], enabled: true });
     expect(calls).toEqual([
       { verb: 'GET', path: '/v1/integrations', args: { storefrontId: 's1' } },
@@ -66,6 +68,7 @@ describe('integration tools', () => {
       { verb: 'POST', path: '/v1/ai/keys/a1/test', args: {}, key: undefined },
       { verb: 'POST', path: '/v1/ai/keys/test', args: { provider: 'groq', apiKey: 'gsk' }, key: undefined },
       { verb: 'GET', path: '/v1/ai/routing', args: {} },
+      { verb: 'GET', path: '/v1/ai/keys/resolution', args: {} },
       { verb: 'PUT', path: '/v1/ai/routing/enhance-title', args: { chain: [{ keyId: 'a1' }], enabled: true }, key: undefined },
     ]);
   });

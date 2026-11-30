@@ -127,6 +127,7 @@ export function filterCatalog(response: unknown, args: z.infer<typeof CatalogArg
 export const workflowCatalog: ToolDef[] = [
   {
     name: 'get_workflow_catalog',
+    operation: 'getWorkflowCatalog',
     description:
       'The building blocks for a workflow graph: every node type (its params with types/defaults/options, input ' +
       'and output ports, output item fields, risk — read/write/destructive/money — and which platforms it can act ' +
@@ -172,6 +173,7 @@ export const workflowCatalog: ToolDef[] = [
   },
   {
     name: 'list_workflow_templates',
+    operation: 'listWorkflowTemplates',
     description:
       'Ready-made workflows (weekend sale, stale-listing markdowns, offer responder, ship-by alerts, relists, ' +
       'shares…): each a complete graph plus the `setup` fields use_workflow_template asks for.',
@@ -187,6 +189,7 @@ export const workflowCatalog: ToolDef[] = [
   },
   {
     name: 'use_workflow_template',
+    operation: 'createWorkflowTemplateUse',
     description:
       'Create a workflow from a template. `setup` fills the template\'s setup fields, keyed "nodeId.paramKey" ' +
       "(see the template's setup list). activate=true activates it when it validates. Returns { workflow, issues, " +
@@ -214,6 +217,7 @@ export const workflowCatalog: ToolDef[] = [
   },
   {
     name: 'list_workflow_approvals',
+    operation: 'listWorkflowApprovals',
     description:
       'Approval requests raised by flow.approval nodes (a run parked until the seller decides). Pending only ' +
       'unless status says otherwise. Each has a title, body and the items awaiting the decision.',
@@ -263,6 +267,7 @@ export const workflowCatalog: ToolDef[] = [
   },
   {
     name: 'list_active_sales',
+    operation: 'listWorkflowSaleActive',
     description:
       'Every live or upcoming sale (a sales event a sale.start node runs): name, percent off, start and end, ' +
       'platforms, live/upcoming, listing count and the workflow that runs it.',
@@ -291,6 +296,7 @@ export const workflowCatalog: ToolDef[] = [
   },
   {
     name: 'preview_workflow_expression',
+    operation: 'createWorkflowExpressionPreview',
     description:
       'Resolve one param value with the engine\'s expression evaluator, e.g. "{{ $json.priceCents * 0.9 }}", ' +
       "against a sample item, the trigger item, earlier nodes' items or a stored run. Changes nothing. A bad " +

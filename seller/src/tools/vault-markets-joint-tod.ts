@@ -21,12 +21,14 @@ const CLAIM_ID = { type: 'string', description: 'The transfer-on-death claim id 
 export const vaultMarketsJointTodTools: ToolDef[] = [
   {
     name: 'list_vault_joint_vaults',
+    operation: 'getVaultMarketJoint',
     description: 'The user joint vaults (rights, members, units, whether they accepted the current terms) and invitations waiting for them, plus the gate (open, missing env), the joint terms in words and what each right allows.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/joint', {}),
   },
   {
     name: 'create_vault_joint_vault',
+    operation: 'createVaultMarketJoint',
     description: 'Open a joint vault. The user must have shown ID; they hold full rights and accept the current joint terms. Optionally invites people. Moves no unit and no money. Ask the user before calling.',
     inputSchema: {
       type: 'object',
@@ -45,6 +47,7 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'get_vault_joint_vault',
+    operation: 'getVaultMarketJointById',
     description: 'One joint vault (active members only): members and rights, units at the mark with each owner of record (markCents and valueCents in cents of US dollars), totals, recent joint trades and the activity from the audit trail.',
     inputSchema: { type: 'object', properties: { jointId: JOINT_ID }, required: ['jointId'], additionalProperties: false },
     handler: (args) => {
@@ -54,6 +57,7 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'invite_to_vault_joint_vault',
+    operation: 'createVaultMarketJointInvite',
     description: 'Invite a Crossly user to a joint vault (the caller needs full rights). They have 14 days and show ID to join. Ask the user before calling.',
     inputSchema: {
       type: 'object',
@@ -68,6 +72,7 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'respond_vault_joint_invite',
+    operation: 'createVaultMarketJointRespond',
     description: 'Accept or decline an invitation to a joint vault. Accepting needs ID and accepts the current joint terms. Ask the user before calling.',
     inputSchema: {
       type: 'object',
@@ -82,6 +87,7 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'accept_vault_joint_terms',
+    operation: 'createVaultMarketJointTerm',
     description: 'Accept the current joint vault terms (needed to trade after the terms version changes). Ask the user before calling.',
     inputSchema: { type: 'object', properties: { jointId: JOINT_ID }, required: ['jointId'], additionalProperties: false },
     handler: (args) => {
@@ -91,6 +97,7 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'set_vault_joint_rights',
+    operation: 'createVaultMarketJointMemberRight',
     description: 'Set a member rights in a joint vault (the caller needs full rights; the vault always keeps one full member). Ask the user before calling.',
     inputSchema: { type: 'object', properties: { jointId: JOINT_ID, userId: USER_ID, rights: RIGHTS }, required: ['jointId', 'userId', 'rights'], additionalProperties: false },
     handler: (args) => {
@@ -100,6 +107,7 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'remove_vault_joint_member',
+    operation: 'createVaultMarketJointMemberRemove',
     description: 'Remove a member from a joint vault (full rights), or leave it when userId is the caller. Their units go back to their own account and their joint orders are cancelled. Ask the user before calling.',
     inputSchema: { type: 'object', properties: { jointId: JOINT_ID, userId: USER_ID }, required: ['jointId', 'userId'], additionalProperties: false },
     handler: (args) => {
@@ -109,6 +117,7 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'add_vault_joint_units',
+    operation: 'createVaultMarketJointUnit',
     description: 'Put units the caller owns into a joint vault (each stored and free). They keep the caller as owner of record and never leave the shelf. Ask the user before calling.',
     inputSchema: { type: 'object', properties: { jointId: JOINT_ID, vaultItemIds: UNIT_IDS }, required: ['jointId', 'vaultItemIds'], additionalProperties: false },
     handler: (args) => {
@@ -118,6 +127,7 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'remove_vault_joint_units',
+    operation: 'createVaultMarketJointUnitRemove',
     description: 'Take units out of a joint vault, back to their owner own account (the caller own units at any rights; anyone else with full rights). Ask the user before calling.',
     inputSchema: { type: 'object', properties: { jointId: JOINT_ID, vaultItemIds: UNIT_IDS }, required: ['jointId', 'vaultItemIds'], additionalProperties: false },
     handler: (args) => {
@@ -127,6 +137,7 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'list_vault_joint_trades',
+    operation: 'listVaultMarketJointTrades',
     description: 'A joint vault trades, newest first: side, book key, limitCents in cents of US dollars, who started it, whose account the order sits on, and the order standing on the book.',
     inputSchema: { type: 'object', properties: { jointId: JOINT_ID, limit: { type: 'integer', description: 'How many (1 to 200; default 50).' } }, required: ['jointId'], additionalProperties: false },
     handler: (args) => {
@@ -136,6 +147,7 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'place_vault_joint_trade',
+    operation: 'createVaultMarketJointTrade',
     description: 'Place a limit order for a joint vault (trade or full rights; ID shown). A buy (bookKey) is placed on the caller, paid from their own Vault Markets account and booked to the joint vault. A sell (vaultItemId of a unit in it) is placed on the unit owner of record, who gets the proceeds. Every order passes pre-trade checks. Ask the user before calling.',
     inputSchema: {
       type: 'object',
@@ -159,6 +171,7 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'cancel_vault_joint_trade',
+    operation: 'createVaultMarketJointTradeCancel',
     description: 'Cancel a working joint order (trade or full rights). What filled stays filled.',
     inputSchema: { type: 'object', properties: { jointId: JOINT_ID, tradeId: { type: 'string', description: 'The joint trade id (a UUID) from list_vault_joint_trades.' } }, required: ['jointId', 'tradeId'], additionalProperties: false },
     handler: (args) => {
@@ -168,6 +181,7 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'close_vault_joint_vault',
+    operation: 'createVaultMarketJointClose',
     description: 'Close a joint vault (full rights): open joint orders are cancelled and every unit goes back to its owner. Ask the user before calling.',
     inputSchema: { type: 'object', properties: { jointId: JOINT_ID }, required: ['jointId'], additionalProperties: false },
     handler: (args) => {
@@ -177,18 +191,21 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'get_vault_tod',
+    operation: 'getVaultMarketTod',
     description: 'The user transfer-on-death setup: the gate and terms, whether they accepted them, beneficiaries and shares (shareBps), units with designations and who the plan gives each to today (valueCents in cents of US dollars), and open claims on their account, which they can stop.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/tod', {}),
   },
   {
     name: 'accept_vault_tod_terms',
+    operation: 'createVaultMarketTodTerm',
     description: 'Accept the current transfer-on-death terms. Ask the user before calling.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiPost('/v1/vault-markets/tod/terms', {}),
   },
   {
     name: 'set_vault_tod_beneficiaries',
+    operation: 'updateVaultMarketTodBeneficiary',
     description: 'Replace the user transfer-on-death beneficiary list. Shares are basis points of the units not designated to anyone and add up to 10000. Ask the user before calling.',
     inputSchema: {
       type: 'object',
@@ -219,6 +236,7 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'designate_vault_tod_unit',
+    operation: 'updateVaultMarketTodDesignation',
     description: 'Leave one of the user vault units to one beneficiary, or clear that (the unit then follows the shares). Ask the user before calling.',
     inputSchema: {
       type: 'object',
@@ -236,6 +254,7 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'object_to_vault_tod_claim',
+    operation: 'createVaultMarketTodClaimObject',
     description: 'Stop a transfer-on-death claim made on the user own account (they are alive). Ask the user before calling.',
     inputSchema: { type: 'object', properties: { claimId: CLAIM_ID }, required: ['claimId'], additionalProperties: false },
     handler: (args) => {
@@ -245,12 +264,14 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'list_vault_tod_my_claims',
+    operation: 'getVaultMarketTodMyClaim',
     description: 'Claims the user filed as a beneficiary: status in words, documents sent (names only), the waiting period, units moved or held, and the planned share (valueCents in cents of US dollars) once documents are approved.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/tod/my-claims', {}),
   },
   {
     name: 'file_vault_tod_claim',
+    operation: 'createVaultMarketTodMyClaim',
     description: 'Start a transfer-on-death claim as a named beneficiary (ID first). It stays a draft until documents are added and it is submitted. Ask the user before calling.',
     inputSchema: {
       type: 'object',
@@ -265,6 +286,7 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'add_vault_tod_claim_document',
+    operation: 'createVaultMarketTodMyClaimDocument',
     description: 'Add one document to a draft claim (or one the review team asked more of): PDF, JPEG or PNG up to 8 MB, as base64. Kept privately for the review team.',
     inputSchema: {
       type: 'object',
@@ -284,6 +306,7 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'submit_vault_tod_claim',
+    operation: 'createVaultMarketTodMyClaimSubmit',
     description: 'Send a claim for review (it needs a death certificate). The account holder is told and can stop it. Ask the user before calling.',
     inputSchema: { type: 'object', properties: { claimId: CLAIM_ID }, required: ['claimId'], additionalProperties: false },
     handler: (args) => {
@@ -293,6 +316,7 @@ export const vaultMarketsJointTodTools: ToolDef[] = [
   },
   {
     name: 'withdraw_vault_tod_claim',
+    operation: 'createVaultMarketTodMyClaimWithdraw',
     description: 'Withdraw a claim before it is released. Ask the user before calling.',
     inputSchema: { type: 'object', properties: { claimId: CLAIM_ID }, required: ['claimId'], additionalProperties: false },
     handler: (args) => {

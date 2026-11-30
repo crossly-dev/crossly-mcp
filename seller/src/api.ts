@@ -9,17 +9,63 @@
  * Re-exporting these wrapper functions instead of asking each tool to talk
  * directly to the SDK keeps the diff minimal — adding/removing endpoints
  * doesn't ripple through.
+ *
+ * ── WHICH CLIENT A TOOL USES ─────────────────────────────────────────
+ *   1. the client in scope (runWithClient): the hosted endpoint
+ *      (https://crossly.net/mcp, hosted.ts) runs each request's tools as THAT
+ *      caller, with their token, concurrently with other callers' requests;
+ *   2. the one configureClient() supplied (@crossly/cli);
+ *   3. one built from the environment (CROSSLY_PAT, …): the stdio server.
+ *
+ * The SDK is loaded lazily and only for (3). The hosted endpoint runs inside
+ * the Crossly api from TypeScript source, where the SDK's dist/ does not
+ * exist, so nothing on its path may import `@crossly/sdk` (not even for a
+ * type: that would make the api's typecheck depend on an SDK build). Hence
+ * ToolClient, the structural slice of CrosslyClient the tools use.
  */
-import { createClient, type CrosslyClient, CrosslyConfigError } from '@crossly/sdk';
+import { AsyncLocalStorage } from 'node:async_hooks';
 
+import type { OperationId } from './generated/operations.js';
 import { isAcceptedSellerToken, SELLER_TOKEN_REQUIRED } from './token.js';
 
-const PAT = process.env.CROSSLY_PAT;
-const BASE_URL = process.env.CROSSLY_API_BASE_URL;
-/** Optional: the store store-scoped tools act on when a call names none (`X-Storefront-Id`); unset = the default store. */
-const STOREFRONT_ID = process.env.CROSSLY_STOREFRONT_ID;
+/** The request a tool makes: the SDK's `RequestOptions`, minus what tools never set. */
+export interface ToolRequest {
+  method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
+  /** Below the API base, e.g. `/v1/listings`. */
+  path: string;
+  query?: object;
+  body?: unknown;
+  idempotencyKey?: string;
+  /** Sent as `X-Storefront-Id`. */
+  storefrontId?: string;
+}
 
-let _client: CrosslyClient | null = null;
+/** What a tool needs from a client. `CrosslyClient` (@crossly/sdk) satisfies it. */
+export interface ToolClient {
+  raw: { request<T>(opts: ToolRequest): Promise<T> };
+}
+
+interface SdkModule {
+  createClient(config: { pat: string; baseUrl?: string; userAgent?: string; storefrontId?: string }): ToolClient;
+  CrosslyConfigError: new (message: string) => Error;
+}
+
+// A variable specifier on purpose: TypeScript does not resolve it, so the hosted path's typecheck never needs the
+// SDK's declarations (see the docblock). The stdio and CLI builds ship with the SDK as a dependency.
+const SDK_SPECIFIER = '@crossly/sdk';
+// The same for the operation table (callOperation), which src/generated/operations.ts re-exports from the SDK.
+const OPERATIONS_SPECIFIER = '@crossly/sdk/operations';
+
+interface OperationsModule {
+  OPERATIONS: Record<OperationId, unknown>;
+  buildOperationRequest(
+    op: unknown,
+    args: Record<string, unknown>,
+  ): { method: ToolRequest['method']; path: string; query?: Record<string, unknown>; body?: Record<string, unknown> };
+}
+
+const scoped = new AsyncLocalStorage<ToolClient>();
+let _client: ToolClient | null = null;
 
 /**
  * Supply the client instead of building one from the environment.
@@ -38,56 +84,67 @@ let _client: CrosslyClient | null = null;
  * Call before the first tool runs. The MCP server itself never calls this and
  * keeps the env path unchanged.
  */
-export function configureClient(client: CrosslyClient): void {
+export function configureClient(client: ToolClient): void {
   _client = client;
 }
 
-function getClient(): CrosslyClient {
+/**
+ * Run `fn` (and every tool call it makes, however deep) against `client`. Scoped per async context, so concurrent
+ * callers of the hosted endpoint never see each other's client.
+ */
+export function runWithClient<T>(client: ToolClient, fn: () => T): T {
+  return scoped.run(client, fn);
+}
+
+async function getClient(): Promise<ToolClient> {
+  const inScope = scoped.getStore();
+  if (inScope) return inScope;
   if (_client) return _client;
+  const PAT = process.env.CROSSLY_PAT;
+  const { createClient, CrosslyConfigError } = (await import(SDK_SPECIFIER)) as SdkModule;
   // PAT / Atlas API key, legacy OAuth token, or an Atlas access token (token.ts).
-  if (!isAcceptedSellerToken(PAT)) {
-    throw new CrosslyConfigError(SELLER_TOKEN_REQUIRED);
-  }
+  if (!isAcceptedSellerToken(PAT)) throw new CrosslyConfigError(SELLER_TOKEN_REQUIRED);
   _client = createClient({
     pat: PAT,
-    baseUrl: BASE_URL,
+    baseUrl: process.env.CROSSLY_API_BASE_URL,
     userAgent: '@crossly/mcp/0.2.0',
-    storefrontId: STOREFRONT_ID || undefined,
+    // Optional: the store store-scoped tools act on when a call names none (`X-Storefront-Id`); unset = the default store.
+    storefrontId: process.env.CROSSLY_STOREFRONT_ID || undefined,
   });
   return _client;
 }
 
-export function requirePat(): string {
+export async function requirePat(): Promise<string> {
   // Forces a config check at startup so the host's error popup is useful
   // before any tool call runs.
-  getClient();
-  return PAT!;
+  await getClient();
+  return process.env.CROSSLY_PAT!;
 }
 
-export function apiGet<T = unknown>(path: string, query?: Record<string, unknown>): Promise<T> {
-  return getClient().raw.request<T>({ method: 'GET', path, query });
+export async function apiGet<T = unknown>(path: string, query?: Record<string, unknown>): Promise<T> {
+  return (await getClient()).raw.request<T>({ method: 'GET', path, query });
 }
 
-export function apiPost<T = unknown>(path: string, body: unknown, idempotencyKey?: string): Promise<T> {
-  return getClient().raw.request<T>({ method: 'POST', path, body, idempotencyKey });
+export async function apiPost<T = unknown>(path: string, body: unknown, idempotencyKey?: string): Promise<T> {
+  return (await getClient()).raw.request<T>({ method: 'POST', path, body, idempotencyKey });
 }
 
-export function apiPatch<T = unknown>(
+export async function apiPatch<T = unknown>(
   path: string,
   body: unknown,
   idempotencyKey?: string,
   query?: Record<string, unknown>,
 ): Promise<T> {
-  return getClient().raw.request<T>({ method: 'PATCH', path, body, idempotencyKey, query });
+  return (await getClient()).raw.request<T>({ method: 'PATCH', path, body, idempotencyKey, query });
 }
 
-export function apiPut<T = unknown>(
+export async function apiPut<T = unknown>(
   path: string,
   body: unknown,
   idempotencyKey?: string,
   query?: Record<string, unknown>,
 ): Promise<T> {
-  return getClient().raw.request<T>({ method: 'PUT', path, body, idempotencyKey, query });
+  return (await getClient()).raw.request<T>({ method: 'PUT', path, body, idempotencyKey, query });
 }
 
 /**
@@ -96,13 +153,13 @@ export function apiPut<T = unknown>(
  * subject withdrawing has to be named, and naming it in the query string
  * would put an identity in access logs and proxy caches.
  */
-export function apiDelete<T = unknown>(
+export async function apiDelete<T = unknown>(
   path: string,
   idempotencyKey?: string,
   query?: Record<string, unknown>,
   body?: unknown,
 ): Promise<T> {
-  return getClient().raw.request<T>({ method: 'DELETE', path, query, idempotencyKey, body });
+  return (await getClient()).raw.request<T>({ method: 'DELETE', path, query, idempotencyKey, body });
 }
 
 /**
@@ -129,12 +186,40 @@ export function storeArgs(args: Record<string, unknown> | undefined): {
   return { storefrontId: typeof storefrontId === 'string' && storefrontId ? storefrontId : undefined, rest };
 }
 
-export function storeGet<T = unknown>(path: string, args?: Record<string, unknown>): Promise<T> {
+export async function storeGet<T = unknown>(path: string, args?: Record<string, unknown>): Promise<T> {
   const { storefrontId, rest } = storeArgs(args);
-  return getClient().raw.request<T>({ method: 'GET', path, query: rest, storefrontId });
+  return (await getClient()).raw.request<T>({ method: 'GET', path, query: rest, storefrontId });
 }
 
-export function storeSend<T = unknown>(
+/**
+ * Call one v1 operation by its operationId: the generated operation table and `buildOperationRequest`
+ * (`@crossly/sdk/operations`) decide the path and which arguments go to the query string or the body, so
+ * the SDK and the tools shape a call the same way. `idempotencyKey` and `storefrontId` are headers, never
+ * arguments: pass them in `opts`.
+ *
+ * The table is loaded lazily, like the SDK itself (see the docblock): a static import would put
+ * `@crossly/sdk/operations` (dist only) on the hosted endpoint's load path inside the api.
+ */
+export async function callOperation<T = unknown>(
+  operation: OperationId,
+  args?: Record<string, unknown>,
+  opts: { idempotencyKey?: string; storefrontId?: string } = {},
+): Promise<T> {
+  const { buildOperationRequest, OPERATIONS } = (await import(OPERATIONS_SPECIFIER)) as OperationsModule;
+  const { method, path, query, body } = buildOperationRequest(OPERATIONS[operation], args ?? {});
+  // A body-less DELETE stays body-less (apiDelete / storeSend send none either).
+  const sendBody = body && (method !== 'DELETE' || Object.keys(body).length > 0) ? body : undefined;
+  return (await getClient()).raw.request<T>({
+    method,
+    path,
+    query,
+    body: sendBody,
+    idempotencyKey: opts.idempotencyKey,
+    storefrontId: opts.storefrontId,
+  });
+}
+
+export async function storeSend<T = unknown>(
   method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   path: string,
   args?: Record<string, unknown>,
@@ -142,5 +227,5 @@ export function storeSend<T = unknown>(
 ): Promise<T> {
   const { storefrontId, rest } = storeArgs(args);
   const body = method === 'DELETE' && Object.keys(rest).length === 0 ? undefined : rest;
-  return getClient().raw.request<T>({ method, path, body, idempotencyKey, storefrontId });
+  return (await getClient()).raw.request<T>({ method, path, body, idempotencyKey, storefrontId });
 }

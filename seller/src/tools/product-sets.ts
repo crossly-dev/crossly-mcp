@@ -31,12 +31,14 @@ const FILTERS_SCHEMA = {
 export const productSetTools: ToolDef[] = [
   {
     name: 'list_product_sets',
+    operation: 'listProductSets',
     description: 'List your saved product sets with their live member counts. A set is a reusable, dynamically-evaluated group of listings other features (bulk actions, price rules, feeds, automations) can target by id.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/product-sets'),
   },
   {
     name: 'get_product_set',
+    operation: 'getProductSet',
     description: "Get one product set's filters and pick counts by id.",
     inputSchema: {
       type: 'object',
@@ -48,6 +50,7 @@ export const productSetTools: ToolDef[] = [
   },
   {
     name: 'get_product_set_members',
+    operation: 'listProductSetMembers',
     description: 'Evaluate a set right now and return a page of its member listings (id, title, SKU, brand, price, status, available quantity, first image).',
     inputSchema: {
       type: 'object',
@@ -63,6 +66,7 @@ export const productSetTools: ToolDef[] = [
   },
   {
     name: 'create_product_set',
+    operation: 'createProductSet',
     description: 'Create a product set from filters, explicit picked listingIds, or both. A set must have filters or picks (or both).',
     inputSchema: {
       type: 'object',
@@ -83,6 +87,7 @@ export const productSetTools: ToolDef[] = [
   },
   {
     name: 'update_product_set',
+    operation: 'updateProductSet',
     description: 'Update a set: rename, change its description, or REPLACE its filters (the whole filters object is replaced, not merged; pass null to clear). Does not touch explicit picks — use edit_product_set_members for those.',
     inputSchema: {
       type: 'object',
@@ -103,6 +108,7 @@ export const productSetTools: ToolDef[] = [
   },
   {
     name: 'edit_product_set_members',
+    operation: 'createProductSetMember',
     description: 'Manage a set\'s explicit picks: add (pin listings in), exclude (pin out even when the filters match), remove (drop a pick, back to filters-only). Each is a list of listing UUIDs.',
     inputSchema: {
       type: 'object',
@@ -123,6 +129,7 @@ export const productSetTools: ToolDef[] = [
   },
   {
     name: 'run_product_set_bulk_action',
+    operation: 'createProductSetBulk',
     description: 'Run a bulk action against every listing currently in the set: delist, relist, or check-status. Optionally limit delist/relist to specific platforms. Returns a bulkJobId to track progress.',
     inputSchema: {
       type: 'object',
@@ -143,6 +150,7 @@ export const productSetTools: ToolDef[] = [
   },
   {
     name: 'delete_product_set',
+    operation: 'deleteProductSet',
     description: 'Delete a product set by id. Its id is also dropped from any channel inventory exclusion lists that named it. Listings themselves are untouched.',
     inputSchema: {
       type: 'object',

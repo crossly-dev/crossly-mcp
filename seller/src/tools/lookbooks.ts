@@ -27,12 +27,14 @@ const CAMPAIGN_PROPS = {
 export const lookbookTools: ToolDef[] = [
   {
     name: 'list_lookbooks',
+    operation: 'listLookbooks',
     description: "List the seller's lookbooks: id, slug, title, published, current design version and item count.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/lookbooks'),
   },
   {
     name: 'create_lookbook',
+    operation: 'createLookbook',
     description: 'Create a lookbook, optionally started from a template styled with the seller\'s storefront brand kit (colours, fonts, logo).',
     inputSchema: {
       type: 'object',
@@ -53,12 +55,14 @@ export const lookbookTools: ToolDef[] = [
   },
   {
     name: 'get_lookbook_design',
+    operation: 'getLookbookDesign',
     description: 'Read a lookbook design document: pages of text, photo, listing-card, shape and sticker elements (positions in page pixels), with live listing title/price/photo, the brand kit and rendered page images.',
     inputSchema: { type: 'object', properties: { id: ID }, required: ['id'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/lookbooks/${encodeURIComponent(String(args.id))}/design`),
   },
   {
     name: 'save_lookbook_design',
+    operation: 'updateLookbookDesign',
     description: 'Save a new version of a lookbook design (the document returned by get_lookbook_design, edited). Images must already be on the Crossly CDN and listings must be the seller\'s own Crossly listings.',
     inputSchema: {
       type: 'object',
@@ -74,6 +78,7 @@ export const lookbookTools: ToolDef[] = [
   },
   {
     name: 'create_lookbook_share_link',
+    operation: 'createLookbookShareLink',
     description: 'Make a link that lets someone without a Crossly account view, comment on or edit one lookbook in the browser. Expires; the seller can revoke it.',
     inputSchema: {
       type: 'object',
@@ -93,12 +98,14 @@ export const lookbookTools: ToolDef[] = [
   },
   {
     name: 'list_email_providers',
+    operation: 'listEmailProviders',
     description: 'The seller\'s connected email providers (SMTP, Mailgun, SendGrid, Amazon SES, Resend, Postmark, Brevo, Mailjet, SparkPost, MailerSend, Mandrill, Plunk, Mailtrap, Maileroo, Lettermint, JMAP): id, label, from address, default, last test result. No secrets.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/email-providers'),
   },
   {
     name: 'set_email_provider_uses',
+    operation: 'updateEmailProviderUs',
     description:
       'Choose what one of the seller’s email providers sends. lookbooks is always on; add invoices to send wholesale ' +
       'invoices, reminders and quotes from it, and receipts for other buyer notices (wholesale invites). Unticked mail ' +
@@ -123,12 +130,14 @@ export const lookbookTools: ToolDef[] = [
   },
   {
     name: 'preview_lookbook_campaign',
+    operation: 'createLookbookCampaignPreview',
     description: 'Preview emailing a lookbook without sending: how many of the audience can receive it (and why the rest cannot: no consent, unsubscribed, no email) plus the rendered email HTML and text.',
     inputSchema: { type: 'object', properties: CAMPAIGN_PROPS, required: ['collectionId', 'subject', 'footerAddress', 'audience'], additionalProperties: false },
     handler: (args) => apiPost('/v1/lookbook-campaigns/preview', args),
   },
   {
     name: 'send_lookbook_campaign',
+    operation: 'createLookbookCampaign',
     description: 'Email a lookbook to customers now or at scheduledAt, through the seller\'s own email provider. Every email carries a one-click unsubscribe; opens and clicks are tracked.',
     inputSchema: { type: 'object', properties: { ...CAMPAIGN_PROPS, ...IDEMPOTENCY_PROP }, required: ['collectionId', 'subject', 'footerAddress', 'audience'], additionalProperties: false },
     handler: (args) => {
@@ -138,18 +147,21 @@ export const lookbookTools: ToolDef[] = [
   },
   {
     name: 'list_lookbook_campaigns',
+    operation: 'listLookbookCampaigns',
     description: 'Lookbook email campaigns, newest first, with status and sent / failed / skipped / opened / clicked / bounced / unsubscribed counts.',
     inputSchema: { type: 'object', properties: { collectionId: { type: 'string', description: 'Only campaigns for this lookbook (uuid).' } }, additionalProperties: false },
     handler: (args) => apiGet('/v1/lookbook-campaigns', args),
   },
   {
     name: 'get_lookbook_campaign',
+    operation: 'getLookbookCampaign',
     description: 'One lookbook campaign with its counts.',
     inputSchema: { type: 'object', properties: { id: CAMPAIGN_ID }, required: ['id'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/lookbook-campaigns/${encodeURIComponent(String(args.id))}`),
   },
   {
     name: 'list_lookbook_campaign_recipients',
+    operation: 'listLookbookCampaignRecipients',
     description: 'Per-recipient results of a campaign: status (queued, sent, failed, skipped with the reason), opens, clicks, bounce and unsubscribe times.',
     inputSchema: {
       type: 'object',
@@ -169,18 +181,21 @@ export const lookbookTools: ToolDef[] = [
   },
   {
     name: 'cancel_lookbook_campaign',
+    operation: 'createLookbookCampaignCancel',
     description: 'Cancel a scheduled lookbook campaign, or stop one that is sending (emails already sent stay sent).',
     inputSchema: { type: 'object', properties: { id: CAMPAIGN_ID }, required: ['id'], additionalProperties: false },
     handler: (args) => apiPost(`/v1/lookbook-campaigns/${encodeURIComponent(String(args.id))}/cancel`, {}),
   },
   {
     name: 'list_print_mail_jobs',
+    operation: 'listPrintMailJobs',
     description: 'Print-and-mail jobs (beta): provider (Lob or PostGrid), format, pieces, estimated cost in cents, status and per-piece results.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/print-mail/jobs'),
   },
   {
     name: 'draft_print_mail_job',
+    operation: 'createPrintMailJob',
     description: 'Draft a printed lookbook mailing (beta): renders the print-ready PDF with bleed and estimates the cost from the seller\'s per-piece price. Mails nothing — confirm_print_mail_job is the billed step. Only buyers of the seller\'s own store, or addresses the seller attests to, can be mailed.',
     inputSchema: {
       type: 'object',
@@ -199,6 +214,7 @@ export const lookbookTools: ToolDef[] = [
   },
   {
     name: 'confirm_print_mail_job',
+    operation: 'createPrintMailJobConfirm',
     description: 'Confirm (send to print) a drafted print-and-mail job. The seller\'s Lob or PostGrid account is billed. Only call this after the seller has explicitly approved the piece count and estimated cost.',
     inputSchema: {
       type: 'object',

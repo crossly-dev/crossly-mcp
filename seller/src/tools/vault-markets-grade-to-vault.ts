@@ -27,6 +27,7 @@ const missMode = {
 export const vaultMarketsGradeToVaultTools: ToolDef[] = [
   {
     name: 'list_vault_grade_to_vault',
+    operation: 'listVaultMarketGradeToVault',
     description:
       'Your Grade to Vault flows, newest first, each brought up to date: step (picked, grading, in_vault, listed, ended), what to do next, the grading submission, the unit and its grade, the market for it (mark and best bid, from the book), and the ask once listed.',
     inputSchema: {
@@ -44,6 +45,7 @@ export const vaultMarketsGradeToVaultTools: ToolDef[] = [
   },
   {
     name: 'list_vault_grade_to_vault_candidates',
+    operation: 'getVaultMarketGradeToVaultCandidate',
     description:
       'What Grade to Vault can start on: raw inventory items matched to a catalogue item, and raw vault units on the grading hub shelf. Also says whether Grading Runs are open (and which env is missing when not).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -51,6 +53,7 @@ export const vaultMarketsGradeToVaultTools: ToolDef[] = [
   },
   {
     name: 'start_vault_grade_to_vault',
+    operation: 'createVaultMarketGradeToVault',
     description:
       'Start Grade to Vault on one raw card. With runId the grading slot is booked at once (free; the saved card is charged only if the run locks). Nothing is listed until the user confirms a price after the grade. Returns the flow.',
     inputSchema: {
@@ -132,6 +135,7 @@ export const vaultMarketsGradeToVaultTools: ToolDef[] = [
   },
   {
     name: 'get_vault_grade_to_vault',
+    operation: 'getVaultMarketGradeToVault',
     description: 'One Grade to Vault flow, brought up to date with its grading submission and vault unit.',
     inputSchema: {
       type: 'object',
@@ -146,6 +150,7 @@ export const vaultMarketsGradeToVaultTools: ToolDef[] = [
   },
   {
     name: 'book_vault_grade_to_vault',
+    operation: 'createVaultMarketGradeToVaultBook',
     description:
       'Book (or re-book after a failure) the grading slot of a flow still at "picked". The slot is free; the saved card is charged only if the run locks. Answers 503 naming GRADING_HUB_ADDRESS when runs are not open.',
     inputSchema: {
@@ -193,6 +198,7 @@ export const vaultMarketsGradeToVaultTools: ToolDef[] = [
   },
   {
     name: 'mark_vault_grade_to_vault_shipped',
+    operation: 'createVaultMarketGradeToVaultShipped',
     description:
       'The user mailed the card to the grading hub (an inventory card, once its run locked and the label was issued).',
     inputSchema: {
@@ -219,6 +225,7 @@ export const vaultMarketsGradeToVaultTools: ToolDef[] = [
   },
   {
     name: 'confirm_vault_grade_to_vault_list',
+    operation: 'createVaultMarketGradeToVaultList',
     description:
       'The user explicitly confirms an asking price for the grade the unit came back with; one shelf ask is then placed on the Crossly order book. Pre-trade risk, the price band and the ID line apply. Only call this after the user has seen the grade and stated and agreed to the price.',
     inputSchema: {
@@ -264,6 +271,7 @@ export const vaultMarketsGradeToVaultTools: ToolDef[] = [
   },
   {
     name: 'keep_vault_grade_to_vault',
+    operation: 'createVaultMarketGradeToVaultKeep',
     description:
       'Keep the graded unit in the vault without listing it. The flow ends; it can be listed any time from the vault.',
     inputSchema: {
@@ -279,6 +287,7 @@ export const vaultMarketsGradeToVaultTools: ToolDef[] = [
   },
   {
     name: 'cancel_vault_grade_to_vault',
+    operation: 'createVaultMarketGradeToVaultCancel',
     description:
       'Stop a flow before the card goes to the grader (still picked, or its slot only reserved: nothing was charged).',
     inputSchema: {
@@ -294,6 +303,7 @@ export const vaultMarketsGradeToVaultTools: ToolDef[] = [
   },
   {
     name: 'get_vault_unit_evidence',
+    operation: 'getVaultMarketUnitEvidence',
     description:
       'Evidence on a vault unit: its 3D scans (model, texture, listing photos, measured size) and its grade report (grader, grade, cert number, whether the grader record agrees, hub intake photos), and whether each was linked at intake or added by the owner. No owner identity.',
     inputSchema: {
@@ -309,6 +319,7 @@ export const vaultMarketsGradeToVaultTools: ToolDef[] = [
   },
   {
     name: 'add_vault_unit_scan',
+    operation: 'createVaultMarketUnitEvidenceScan',
     description:
       'Add a finished scan the user made (of the same catalogue item) to their vault unit. It is shown as added by the owner, not as intake evidence.',
     inputSchema: {
@@ -327,6 +338,7 @@ export const vaultMarketsGradeToVaultTools: ToolDef[] = [
   },
   {
     name: 'remove_vault_unit_scan',
+    operation: 'deleteVaultMarketUnitEvidence',
     description: 'Take back a scan the user added to their vault unit. Evidence linked at intake stays.',
     inputSchema: {
       type: 'object',

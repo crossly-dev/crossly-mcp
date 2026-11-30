@@ -15,6 +15,7 @@ const GLB = { type: 'string', description: 'The .glb file, base64 (at most 4 MB 
 export const worldsAssetsTools: ToolDef[] = [
   {
     name: 'list_worlds_assets',
+    operation: 'listWorldExperienceAssets',
     description: 'Meshes imported into an experience, newest first: MeshId and phone LOD paths, bounds, triangles, hull size, budget report, moderation (pending until a reviewed publish uses them) and a URL loadable now.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, limit: { type: 'integer', minimum: 1, maximum: 200, description: 'How many (default 100).' } }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -24,6 +25,7 @@ export const worldsAssetsTools: ToolDef[] = [
   },
   {
     name: 'check_worlds_mesh',
+    operation: 'createWorldExperienceAssetMeshCheck',
     description: 'Check a .glb for import without storing it: per-device budget lines (triangles, draw calls, texture size, file size), plain-English errors with a fix list, whether a phone LOD will be made, its bounds and hull points.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, glbBase64: GLB }, required: ['experienceId', 'glbBase64'], additionalProperties: false },
     handler: (args) => {
@@ -33,6 +35,7 @@ export const worldsAssetsTools: ToolDef[] = [
   },
   {
     name: 'import_worlds_mesh',
+    operation: 'createWorldExperienceAssetMesh',
     description: 'Import a .glb as a MeshPart (true scale, anchored). collision Hull (default) = convex hull of the mesh, Box = its Size box. With placeId it is inserted into that place through its co-editing session (open Studios see it; the activity log names you via MCP); otherwise insert the returned node yourself.',
     inputSchema: {
       type: 'object',

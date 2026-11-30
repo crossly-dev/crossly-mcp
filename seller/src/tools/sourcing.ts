@@ -4,6 +4,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const sourcingTools: ToolDef[] = [
   {
     name: 'list_sourcing_receipts',
+    operation: 'getSourcingReceipt',
     description:
       "List parsed sourcing receipts in this user's ledger (newest first, capped at 200 entries). Each row carries " +
       "{ vendor, dateIso, items: [{ description, priceCents }], sourceImageUrl, loggedAt }. Used by COGS/tax flows " +
@@ -13,6 +14,7 @@ export const sourcingTools: ToolDef[] = [
   },
   {
     name: 'log_sourcing_receipt',
+    operation: 'createSourcingReceipt',
     description:
       "Append a parsed receipt to the sourcing ledger. Typically called after AI receipt extraction (see ai_extract_receipt). " +
       "Vendor, dateIso, and sourceImageUrl may be null; items is required (even if empty). The ledger is capped at " +
@@ -79,6 +81,7 @@ export const sourcingTools: ToolDef[] = [
   },
   {
     name: 'get_my_demand_matches',
+    operation: 'listSourcingDemandMine',
     description:
       'Unmet buyer demand for items THIS seller is holding or has sold before. ' +
       "relation='in_stock' means it is in their inventory right now — money already on " +
@@ -126,6 +129,7 @@ export const sourcingTools: ToolDef[] = [
   },
   {
     name: 'get_unmet_demand',
+    operation: 'listSourcingDemand',
     description:
       'Items buyers looked for on OTHER sites that Crossly did not have, ranked by how ' +
       'often we came up empty. Use this to answer "what should I go source". ' +

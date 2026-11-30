@@ -36,11 +36,12 @@ import { ToolDef } from './types.js';
 export const cbxWalletPaymentTools: ToolDef[] = [
   {
     name: 'quote_cbx_wallet_payment',
+    operation: 'createCbxWalletPaymentQuote',
     description:
       'Build an unsigned transfer for a buyer to sign with their own wallet. '
-      + 'RESERVES NOTHING and RECORDS NOTHING — no row, no hold, no balance change. Do not '
-      + 'tell anyone their order is paid on the strength of a quote; the buyer may never '
-      + 'sign it. '
+      + 'A quote reserves and records nothing (no row, no hold, no balance change), so it is '
+      + 'not a payment: the order is paid only once the buyer signs and confirm_cbx_wallet_payment '
+      + 'records the signature. '
       + '`lastValidBlockHeight` is when it expires: a wallet prompt left open for a couple '
       + 'of minutes yields a transaction the chain rejects, so re-quote rather than retry. '
       + '`payerCanCover` is a courtesy balance read so you can warn before the prompt — null '
@@ -70,6 +71,7 @@ export const cbxWalletPaymentTools: ToolDef[] = [
   },
   {
     name: 'confirm_cbx_wallet_payment',
+    operation: 'createCbxWalletPaymentConfirm',
     description:
       'Present the signature of a transfer the buyer already made, and get a ship / '
       + 'do-not-ship decision. '
@@ -115,6 +117,7 @@ export const cbxWalletPaymentTools: ToolDef[] = [
   },
   {
     name: 'list_cbx_wallet_payments_for_review',
+    operation: 'listCbxWalletPaymentReview',
     description:
       'Payments held for a human — the ops queue. Every row is money taken and goods not '
       + 'shipped, which is not a state to leave a buyer in quietly. '
@@ -128,6 +131,7 @@ export const cbxWalletPaymentTools: ToolDef[] = [
   },
   {
     name: 'resolve_cbx_wallet_payment',
+    operation: 'createCbxWalletPaymentResolve',
     description:
       'Record a human decision on a held payment. RELEASES OR REFUSES MERCHANDISE against a '
       + 'payment somebody flagged — confirm the person actually reviewed it before calling. '

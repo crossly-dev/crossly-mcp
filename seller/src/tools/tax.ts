@@ -1,9 +1,36 @@
 import { apiDelete, apiGet, apiPatch, apiPost } from '../api.js';
+import { mileagePlaceTools } from './mileage-places.js';
 import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 
+/** Round trip, saved places and the sourcing receipt: on log_mileage and update_mileage alike. */
+const TRIP_DEPTH_PROPS = {
+  roundTrip: {
+    type: 'boolean',
+    description:
+      'There and back. When true, `miles` is ONE WAY and the stored (deducted) total is twice it. On update, ' +
+      'toggling it without `miles` keeps the one-way leg and recomputes the total.',
+  },
+  fromPlaceId: {
+    type: 'string',
+    description: 'Optional saved-place UUID (list_mileage_places) the trip starts at; fills startLocation when that is omitted.',
+  },
+  toPlaceId: {
+    type: 'string',
+    description: 'Optional saved-place UUID (list_mileage_places) the trip goes to; fills endLocation when that is omitted.',
+  },
+  sourcingLogRef: {
+    type: 'string',
+    description:
+      'Optional sourcing-receipt ref (`sourcingLogRef` from suggest_mileage_from_sourcing) this trip was driven for. ' +
+      'One trip per receipt: a second is a 409.',
+  },
+} as const;
+
 export const taxTools: ToolDef[] = [
+  ...mileagePlaceTools,
   {
     name: 'list_mileage',
+    operation: 'listMileage',
     description:
       "List the seller's mileage entries (sourcing trips, store runs, etc.). Use this for tax-prep " +
       'questions or to audit a year of driving.',
@@ -49,6 +76,7 @@ export const taxTools: ToolDef[] = [
   },
   {
     name: 'get_mileage_summary',
+    operation: 'getMileageSummary',
     description:
       'Annual mileage summary: total miles + the IRS standard-mileage deduction in USD. Use for "how much ' +
       'can I deduct for driving this year?" Returns `{ year, ratePerMile, rates, totalMiles, deduction, ' +
@@ -73,6 +101,7 @@ export const taxTools: ToolDef[] = [
   },
   {
     name: 'get_schedule_c',
+    operation: 'getTaxScheduleC',
     description:
       "Schedule C summary for the seller's reselling business for a tax year, from the same P&L as get_books: " +
       'line 1 gross receipts (completed sales, before refunds), line 2 returns and allowances (refunds, counted ' +
@@ -100,6 +129,7 @@ export const taxTools: ToolDef[] = [
   },
   {
     name: 'log_mileage',
+    operation: 'createMileage',
     description:
       'Log a business mileage trip — a sourcing run, a post-office drop, a thrift haul. The deduction is ' +
       "computed from the year's IRS rate at read time, so do NOT pass a dollar amount; miles and a purpose " +
@@ -146,6 +176,13 @@ export const taxTools: ToolDef[] = [
             'Optional free-text memo kept with the entry (context, receipts, who was along). Max 2000 ' +
             'characters. Does not affect the deduction.',
         },
+        ...TRIP_DEPTH_PROPS,
+        repeatWeeklyUntil: {
+          type: 'string',
+          description:
+            'Optional YYYY-MM-DD: also log the same trip every 7 days after `date` up to and including this date ' +
+            '(at most 53 trips, never past today). Confirm the count with the user first.',
+        },
         ...IDEMPOTENCY_PROP,
       },
       required: ['date', 'miles', 'purpose'],
@@ -155,6 +192,7 @@ export const taxTools: ToolDef[] = [
   },
   {
     name: 'update_mileage',
+    operation: 'updateMileage',
     description:
       'Amend a logged trip. Only the fields you pass change. Use list_mileage first to get the id — and ' +
       'show the user the current values before editing a tax record.',
@@ -192,6 +230,7 @@ export const taxTools: ToolDef[] = [
           type: 'string',
           description: 'New free-text memo, max 2000 characters. Omit to leave unchanged.',
         },
+        ...TRIP_DEPTH_PROPS,
         ...IDEMPOTENCY_PROP,
       },
       required: ['id'],
@@ -204,6 +243,7 @@ export const taxTools: ToolDef[] = [
   },
   {
     name: 'delete_mileage',
+    operation: 'deleteMileage',
     description:
       'Delete a logged trip. IRREVERSIBLE, and it is a tax record rather than a draft — confirm with the ' +
       'user, quoting the date/miles/purpose, before calling this.',
@@ -226,6 +266,7 @@ export const taxTools: ToolDef[] = [
   },
   {
     name: 'get_crossly_tax_collection',
+    operation: 'listTaxCrosslyCollects',
     description:
       'Where Crossly itself collects and remits sales tax as the marketplace facilitator TODAY, from its active ' +
       'Stripe Tax registrations (US states by code, other countries by ISO code). Anywhere not listed, Crossly ' +
@@ -236,6 +277,7 @@ export const taxTools: ToolDef[] = [
   },
   {
     name: 'get_sales_tax_summary',
+    operation: 'getTaxSalesTax',
     description:
       "The seller's Crossly marketplace sales where Crossly did NOT collect sales tax, grouped by jurisdiction " +
       '(count, gross excl. tax, first/last sale), each with a reason and `mayOwe` (true = the seller may owe it if ' +
@@ -257,6 +299,7 @@ export const taxTools: ToolDef[] = [
   },
   {
     name: 'list_sales_tax_not_collected',
+    operation: 'listTaxSalesTaxNotCollected',
     description:
       'The individual Crossly marketplace sales Crossly did not collect sales tax on, newest first: sold at, ' +
       'order, jurisdiction, sourced at (buyer ship-to, or the seller location for a pickup), reason, mayOwe, ' +
@@ -276,6 +319,7 @@ export const taxTools: ToolDef[] = [
   },
   {
     name: 'get_order_sales_tax',
+    operation: 'getOrderSalesTax',
     description:
       'One Crossly marketplace order: who collected its sales tax (crossly | not_collected), why not, the ' +
       'jurisdiction, the amount Crossly collected, and the exact seller-facing notice. 404 for an order that is ' +

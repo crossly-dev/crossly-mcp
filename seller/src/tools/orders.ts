@@ -1,10 +1,13 @@
 import { orderActions } from './orders/actions.js';
 import { orderBulk } from './orders/bulk.js';
+import { orderCancelRequests } from './orders/cancel-request.js';
 import { orderFulfillment } from './orders/fulfillment.js';
+import { shippingProtectionTools } from './orders/shipping-add-ons.js';
 import { orderChat } from './orders/order-chat.js';
 import { orderPlatformLabel } from './orders/platform-label.js';
 import { orderWhatnot } from './orders/whatnot.js';
 import { orderReads } from './orders/read.js';
+import { orderShipGroups } from './orders/ship-groups.js';
 import { ToolDef } from './types.js';
 
 /**
@@ -32,8 +35,11 @@ import { ToolDef } from './types.js';
 export const ordersTools: ToolDef[] = [
   ...orderReads,
   ...orderActions,
+  ...orderCancelRequests,
   ...orderBulk,
+  ...orderShipGroups,
   ...orderFulfillment,
+  ...shippingProtectionTools,
   ...orderPlatformLabel,
   ...orderWhatnot, // kept aliases of the order_platform_label_* tools
   ...orderChat,

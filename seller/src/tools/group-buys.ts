@@ -42,6 +42,7 @@ const CONFIG = {
 export const groupBuyTools: ToolDef[] = [
   {
     name: 'start_group_buy_full',
+    operation: 'createGroupBuy',
     description: 'Start a group buy with every control: tiers by committed quantity, goal, minimum to proceed, per-buyer max, deadline (endsAt ISO or days), payment mode, goal-miss policy, visibility, placement, share copy. listings:write.',
     inputSchema: {
       type: 'object',
@@ -62,12 +63,14 @@ export const groupBuyTools: ToolDef[] = [
   },
   {
     name: 'get_group_buy',
+    operation: 'getGroupBuy',
     description: 'A group buy status: progress towards each tier, committed buyers (masked), time left, revenue at the current tier, the activity feed. listings:read.',
     inputSchema: { type: 'object', properties: ID, required: ['id'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/group-buys/${enc(String(args.id))}`),
   },
   {
     name: 'update_group_buy',
+    operation: 'updateGroupBuy',
     description: 'Edit a group buy. Copy, visibility, placement and per-buyer max any time; tiers, goal, minimum, payment mode and goal-miss only before anyone commits. listings:write.',
     inputSchema: { type: 'object', properties: { ...ID, ...CONFIG }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -77,24 +80,28 @@ export const groupBuyTools: ToolDef[] = [
   },
   {
     name: 'extend_group_buy',
+    operation: 'createGroupBuyExtend',
     description: 'Move a group buy deadline later by N days (authorize pools at most 6 days from start, pay-now pools 30). listings:write.',
     inputSchema: { type: 'object', properties: { ...ID, days: { type: 'number', description: '1-14 days.' }, ...KEY }, required: ['id', 'days'], additionalProperties: false },
     handler: (args) => apiPost(`/v1/group-buys/${enc(String(args.id))}/extend`, { days: args.days }, args.idempotencyKey as string | undefined),
   },
   {
     name: 'close_group_buy',
+    operation: 'createGroupBuyClose',
     description: 'Close a group buy now: buyers pay the price reached (the minimum and goal-miss policy still apply). listings:write.',
     inputSchema: { type: 'object', properties: { ...ID, ...KEY }, required: ['id'], additionalProperties: false },
     handler: (args) => apiPost(`/v1/group-buys/${enc(String(args.id))}/close`, {}, args.idempotencyKey as string | undefined),
   },
   {
     name: 'cancel_group_buy',
+    operation: 'createGroupBuyCancel',
     description: 'Cancel a group buy: every hold released and every charge refunded. listings:write.',
     inputSchema: { type: 'object', properties: { ...ID, ...KEY }, required: ['id'], additionalProperties: false },
     handler: (args) => apiPost(`/v1/group-buys/${enc(String(args.id))}/cancel`, {}, args.idempotencyKey as string | undefined),
   },
   {
     name: 'message_group_buy',
+    operation: 'createGroupBuyMessage',
     description: 'Send a notification to every buyer committed to a group buy. listings:write.',
     inputSchema: {
       type: 'object',
@@ -106,6 +113,7 @@ export const groupBuyTools: ToolDef[] = [
   },
   {
     name: 'export_group_buy_participants',
+    operation: 'getGroupBuyParticipants.csv',
     description: 'Every participant of a group buy as CSV: quantity, status, amounts and ship-to. orders:read.',
     inputSchema: { type: 'object', properties: ID, required: ['id'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/group-buys/${enc(String(args.id))}/participants.csv`),

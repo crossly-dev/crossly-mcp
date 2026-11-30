@@ -4,6 +4,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const aiTools: ToolDef[] = [
   {
     name: 'ai_enhance_listing',
+    operation: 'createAiEnhanceListing',
     description:
       'Rewrite a listing title + description into SEO-optimized marketplace copy. Returns ' +
       '`{ title, description, tags }`. Pass the seller\'s draft text + optionally brand/condition/category. ' +
@@ -35,6 +36,7 @@ export const aiTools: ToolDef[] = [
   },
   {
     name: 'ai_categorize_from_image',
+    operation: 'createAiCategorizeFromImage',
     description:
       'Given a base64-encoded image, return `{ category, brand, suggestedTitle }`. Use this when starting ' +
       "from a photo with no metadata — you'll get back enough to pre-fill a listing form.",
@@ -56,6 +58,7 @@ export const aiTools: ToolDef[] = [
   },
   {
     name: 'ai_extract_receipt',
+    operation: 'createAiExtractReceipt',
     description:
       'Given a base64-encoded photo of a sourcing receipt (thrift store, estate sale, wholesale ' +
       'supplier), extract every line item. Returns `{ merchant, purchaseDate (YYYY-MM-DD or null), ' +
@@ -83,6 +86,7 @@ export const aiTools: ToolDef[] = [
   // ── BYO-key plumbing ───────────────────────────────────────────────────
   {
     name: 'get_ai_status',
+    operation: 'getAiStatus',
     description:
       "Get the seller's BYO-key state — which providers have keys configured, which is the active provider, capability " +
       'flags (vision / JSON mode), and the customConfig when using a custom provider.',
@@ -91,6 +95,7 @@ export const aiTools: ToolDef[] = [
   },
   {
     name: 'get_ai_providers',
+    operation: 'getAiProvider',
     description:
       'Static catalog of supported AI providers — labels, default model ids, and capability flags. Use this to populate a ' +
       "provider picker in a UI without hardcoding the list.",
@@ -99,6 +104,7 @@ export const aiTools: ToolDef[] = [
   },
   {
     name: 'set_ai_key',
+    operation: 'updateAiKey',
     description:
       'Save an encrypted BYO-key for an AI provider and activate it. provider is one of openai/anthropic/google/xai/' +
       'openrouter/groq/custom. For custom, supply customConfig with baseUrl + textModel (+ optional visionModel / ' +
@@ -178,6 +184,7 @@ export const aiTools: ToolDef[] = [
   },
   {
     name: 'delete_ai_key',
+    operation: 'deleteAiKey',
     description:
       'Remove the BYO-key for a provider. If the deleted provider was active, falls back to any other provider with a key, ' +
       'or disables AI entirely if there are no more keys. Pass an idempotencyKey on retries.',
@@ -208,6 +215,7 @@ export const aiTools: ToolDef[] = [
   },
   {
     name: 'test_ai_key',
+    operation: 'createAiTestKey',
     description:
       "Live-ping a candidate BYO-key without saving it. Returns { valid: boolean }. Use this before set_ai_key to surface " +
       "bad keys to the user.",
@@ -253,6 +261,7 @@ export const aiTools: ToolDef[] = [
   // ── Content generation ────────────────────────────────────────────────
   {
     name: 'enhance_title',
+    operation: 'createAiEnhanceTitle',
     description:
       "SEO-rewrite a listing title. Returns the suggested title text plus optional reasoning. Costs against the seller's " +
       'AI credits. Pass an idempotencyKey on retries.',
@@ -283,6 +292,7 @@ export const aiTools: ToolDef[] = [
   },
   {
     name: 'enhance_description',
+    operation: 'createAiEnhanceDescription',
     description:
       "SEO-rewrite a listing description. Required: title. Optional context fields tighten the prompt. Costs against AI " +
       'credits. Pass an idempotencyKey on retries.',
@@ -315,6 +325,7 @@ export const aiTools: ToolDef[] = [
   },
   {
     name: 'generate_listing',
+    operation: 'createAiGenerateListing',
     description:
       'Generate a full listing payload from up to 4 image URLs. Returns suggested title / description / tags / brand / ' +
       'category. Optional notes/category/condition/brand hints sharpen the prompt. Costs against AI credits + bills the ' +
@@ -358,6 +369,7 @@ export const aiTools: ToolDef[] = [
   },
   {
     name: 'magic_listing',
+    operation: 'createAiMagicListing',
     description:
       'Generate a full listing payload from up to 8 base64-encoded photos. Same response shape as generate_listing. Useful ' +
       'when the agent already has the bytes (e.g. just snapped via a mobile client). Pass an idempotencyKey on retries.',
@@ -393,6 +405,7 @@ export const aiTools: ToolDef[] = [
   },
   {
     name: 'ai_help',
+    operation: 'createAiHelp',
     description:
       'In-app help Q&A grounded in supplied docs (up to 5 docs per call). Each doc carries { title, slug, body }. The ' +
       "model answers ONLY from the supplied context — surface 'docs do not cover this' answers honestly. Pass an " +
@@ -446,6 +459,7 @@ export const aiTools: ToolDef[] = [
   },
   {
     name: 'categorize_with_ai',
+    operation: 'createAiCategorize',
     description:
       'Guess a category from a single image URL (the URL form complements ai_categorize_from_image which takes base64). ' +
       'Returns suggested category + reasoning. Pass an idempotencyKey on retries.',
@@ -482,7 +496,7 @@ export const aiTools: ToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['ads-copy', 'branding-copy', 'policy-wording', 'lookbook-copy'], description: 'Which AI scope writes it.' },
+        action: { type: 'string', enum: ['ads-copy', 'branding-copy', 'policy-wording', 'lookbook-copy', 'email-copy'], description: 'Which AI scope writes it.' },
         kind: { type: 'string', description: 'What is being written, e.g. "headline", "brand story", "return policy", "caption". 1-60 chars.' },
         facts: {
           type: 'object',

@@ -23,6 +23,7 @@ const posPlatformProp = {
 export const sourceSyncTools: ToolDef[] = [
   {
     name: 'list_source_sync',
+    operation: 'listSourceSync',
     description:
       "List every store that can be a continuous-sync source (Shopify, WooCommerce, BigCommerce, Wix, Squarespace) with " +
       'whether it is connected, its sync settings (on/off, which fields the store owns, deletion handling, auto-export ' +
@@ -32,6 +33,7 @@ export const sourceSyncTools: ToolDef[] = [
   },
   {
     name: 'list_source_sync_events',
+    operation: 'listSourceSyncEvents',
     description:
       'Recent source-sync activity, newest first: each webhook delivery and each change a reconcile applied, with its ' +
       'outcome (created / updated / unchanged / deleted / skipped / failed), the fields written and the Crossly listing.',
@@ -47,6 +49,7 @@ export const sourceSyncTools: ToolDef[] = [
   },
   {
     name: 'update_source_sync',
+    operation: 'updateSourceSync',
     description:
       "Update one store's continuous-sync settings. Turning `enabled` on (store must be connected) registers the " +
       "store's product webhooks and starts a first full reconcile. Fields the store owns follow it on every change; " +
@@ -90,6 +93,7 @@ export const sourceSyncTools: ToolDef[] = [
   },
   {
     name: 'sync_source_now',
+    operation: 'createSourceSyncSync',
     description:
       'Reconcile a source store now: re-read its whole catalogue and apply every new product, edit, stock change and ' +
       'removal (runs in the background; returns 202). Sync must be enabled for the store.',
@@ -104,6 +108,7 @@ export const sourceSyncTools: ToolDef[] = [
   },
   {
     name: 'list_pos_locations',
+    operation: 'getSourceSyncLocation',
     description:
       'In-store POS only (Lightspeed R-Series = lightspeed_r, X-Series = lightspeed_x): list the shops (R) / outlets (X) on ' +
       'the connected account and which one Crossly syncs with. Stock and in-store sales are read from, and online sales ' +
@@ -118,6 +123,7 @@ export const sourceSyncTools: ToolDef[] = [
   },
   {
     name: 'set_pos_location',
+    operation: 'updateSourceSyncLocation',
     description:
       'In-store POS only: choose the Lightspeed shop/outlet whose stock and sales Crossly syncs. The id must be one ' +
       'list_pos_locations returns. Changing it re-bases stock tracking on the new location (no stock is moved).',

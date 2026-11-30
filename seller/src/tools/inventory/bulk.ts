@@ -5,6 +5,7 @@ import { IDEMPOTENCY_PROP, type ToolDef } from '../types.js';
 export const inventoryBulkToolDefs: ToolDef[] = [
   {
     name: 'inventory_bulk_archive',
+    operation: 'createInventoryBulkArchive',
     description:
       'Bulk archive inventory items (soft delete — status=archived). Items disappear from active rollups but are preserved ' +
       'for analytics. Pass an idempotencyKey on retries.',
@@ -33,6 +34,7 @@ export const inventoryBulkToolDefs: ToolDef[] = [
   },
   {
     name: 'inventory_bulk_delete',
+    operation: 'createInventoryBulkDelete',
     description:
       'Bulk delete inventory items. Returns 409 when items are still linked to listings unless force=true; its details ' +
       'carry cascadeByPlatform/cascadeTotal — the LIVE marketplace listings deleteListings=true would END (e.g. 2,786 on ' +
@@ -72,6 +74,7 @@ export const inventoryBulkToolDefs: ToolDef[] = [
   },
   {
     name: 'list_inventory_facets',
+    operation: 'getInventoryFacet',
     description:
       "Distinct brands + main categories across this user's inventory. Drives the filter chips on the inventory page.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -79,6 +82,7 @@ export const inventoryBulkToolDefs: ToolDef[] = [
   },
   {
     name: 'list_inventory_ids',
+    operation: 'listInventoryIds',
     description:
       'Filter inventory → return the matching id list. Canonical pattern for bulk actions: materialize the id set ' +
       'here, then dispatch to inventory_bulk_* tools. Filters: status / search (title or brand ilike) / category / ' +
@@ -123,6 +127,7 @@ export const inventoryBulkToolDefs: ToolDef[] = [
   },
   {
     name: 'inventory_sku_exists',
+    operation: 'getInventorySkuExist',
     description:
       "Check whether a SKU is already in use on this user's inventory. Returns { exists: boolean }. Use during " +
       'import flows or before create_inventory_item to dedupe.',
@@ -143,6 +148,7 @@ export const inventoryBulkToolDefs: ToolDef[] = [
   },
   {
     name: 'import_inventory_csv',
+    operation: 'createInventoryCsvImport',
     description:
       "Import a CSV into the seller's inventory. Rows whose `sku` matches an item they already have UPDATE " +
       'that item; rows without a usable SKU are ADDED as new items. That is the whole round-trip: export, edit, ' +
@@ -181,6 +187,7 @@ export const inventoryBulkToolDefs: ToolDef[] = [
   },
   {
     name: 'export_inventory_csv',
+    operation: 'createInventoryCsvExport',
     description:
       "Export the seller's inventory as CSV text. Emits exactly the columns import_inventory_csv reads, so the " +
       'output can be edited and imported straight back. Pass itemIds to export a subset; omit for everything. ' +
@@ -203,6 +210,7 @@ export const inventoryBulkToolDefs: ToolDef[] = [
   },
   {
     name: 'bulk_set_inventory_quantity',
+    operation: 'createInventoryBulkQuantity',
     description:
       'Set, add to, or subtract from the stock on many inventory items at once, OR set a different stock on each ' +
       'item in one call. ' +

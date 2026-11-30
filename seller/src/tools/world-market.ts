@@ -18,6 +18,7 @@ const PAY_PROPS = {
 export const worldMarketTools: ToolDef[] = [
   {
     name: 'list_world_promoted_places',
+    operation: 'listWorldPromoted',
     description: 'Promoted places in Crossly World: boosted showrooms and conventions (sponsored), with their walk-in slug and, for a convention, its dates.',
     inputSchema: {
       type: 'object',
@@ -31,6 +32,7 @@ export const worldMarketTools: ToolDef[] = [
   },
   {
     name: 'search_world_market',
+    operation: 'listWorldMarket',
     description: 'Search the Worlds Market: plots and streets for sale or rent, with price (CENTS), foot traffic and street theme.',
     inputSchema: {
       type: 'object',
@@ -53,6 +55,7 @@ export const worldMarketTools: ToolDef[] = [
   },
   {
     name: 'get_world_market_item',
+    operation: 'getWorldMarket',
     description: 'One plot or street in the Worlds Market: price, neighbours, foot traffic and price history.',
     inputSchema: { type: 'object', properties: { kind: { type: 'string', enum: ['plot', 'street'], description: "Which asset: 'plot' (one building lot on a street) or 'street' (a whole street)." }, id: { ...uuid, description: 'The plot or street id (from search_world_market).' } }, required: ['kind', 'id'], additionalProperties: false },
     handler: (args) => {
@@ -62,6 +65,7 @@ export const worldMarketTools: ToolDef[] = [
   },
   {
     name: 'list_world_market_listing',
+    operation: 'createWorldMarketListing',
     description: 'List a plot your store owns for sale or for rent (weekly), or a street you own for sale. Price in CENTS.',
     inputSchema: {
       type: 'object',
@@ -78,6 +82,7 @@ export const worldMarketTools: ToolDef[] = [
   },
   {
     name: 'withdraw_world_market_listing',
+    operation: 'deleteWorldMarketListing',
     description: 'Take a plot or street of yours off the Worlds Market.',
     inputSchema: { type: 'object', properties: {
         kind: { type: 'string', enum: ['plot', 'street'], description: "Which asset: 'plot' (one building lot on a street) or 'street' (a whole street)." },
@@ -92,6 +97,7 @@ export const worldMarketTools: ToolDef[] = [
   },
   {
     name: 'buy_world_market_item',
+    operation: 'createWorldMarketBuy',
     description: 'Buy a plot or a street on the Worlds Market at its listed price, for the store. SPENDS MONEY: confirm the item and price (get_world_market_item) with the seller first. A card that needs 3-D Secure answers { requiresAction, paymentId, clientSecret }: send the seller to crossly.net to finish.',
     inputSchema: {
       type: 'object',
@@ -110,6 +116,7 @@ export const worldMarketTools: ToolDef[] = [
   },
   {
     name: 'rent_world_plot',
+    operation: 'createWorldMarketPlotRent',
     description: "Rent a plot offered for lease on the Worlds Market: the first week's rent is charged now, then weekly. SPENDS MONEY: confirm the plot and weekly rent with the seller first. autopay true charges each week to the saved card. A card that needs 3-D Secure answers { requiresAction }: send the seller to crossly.net to finish.",
     inputSchema: {
       type: 'object',
@@ -128,6 +135,7 @@ export const worldMarketTools: ToolDef[] = [
   },
   {
     name: 'pay_owned_world_street_upkeep',
+    operation: 'createWorldStreetOwnedUpkeepPay',
     description: "Pay a street you own's upkeep forward, 1 to 12 weeks, by card or CBX. SPENDS MONEY: confirm the weeks and amount (get_owned_world_street) with the seller first.",
     inputSchema: {
       type: 'object',
@@ -146,24 +154,28 @@ export const worldMarketTools: ToolDef[] = [
   },
   {
     name: 'get_world_street_signs',
+    operation: 'listWorldMarketStreetSigns',
     description: "A street's for-sale and for-rent boards in the Worlds Market: which of its plots (and the street itself) are on offer, at what price in CENTS.",
     inputSchema: { type: 'object', properties: { slug: { type: 'string', minLength: 3, maxLength: 40, description: 'The street slug (from search_world_market or get_world_market_item).' } }, required: ['slug'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/world/market/streets/${encodeURIComponent((args as { slug: string }).slug)}/signs`, {}),
   },
   {
     name: 'get_world_billing_rails',
+    operation: 'getWorldBillingRail',
     description: 'Which rails can pay in Crossly World right now for this seller: cash (card), CBX, or both, and whether CBX is live yet.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet(`/v1/world/billing/rails`, {}),
   },
   {
     name: 'get_world_trespass_barriers',
+    operation: 'getWorldStreetTrespassBarrier',
     description: "The plot numbers on a street that this seller is trespassed from (banned by the plot's owner), so a walk or a showroom placement can avoid them.",
     inputSchema: { type: 'object', properties: { slug: { type: 'string', minLength: 3, maxLength: 40, description: 'The street slug.' } }, required: ['slug'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/world/streets/${encodeURIComponent((args as { slug: string }).slug)}/trespass-barriers`, {}),
   },
   {
     name: 'get_my_world_plot',
+    operation: 'getWorldPropertyPlot',
     description: 'One plot your store owns or rents: the showroom standing on it, its rental, value and upkeep.',
     inputSchema: { type: 'object', properties: { plotId: { ...uuid, description: 'The plot (from list_my_world_plots).' } }, required: ['plotId'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/world/property/plots/${encodeURIComponent((args as { plotId: string }).plotId)}`, {}),
@@ -188,6 +200,7 @@ export const worldMarketTools: ToolDef[] = [
   },
   {
     name: 'set_world_rental_autopay',
+    operation: 'updateWorldPropertyRenting',
     description: 'Turn weekly autopay on or off for a plot your store rents (card leases): on, each week\'s rent is charged to the saved card; off, the tenant pays each week themselves. Charges nothing now.',
     inputSchema: {
       type: 'object',
@@ -205,12 +218,14 @@ export const worldMarketTools: ToolDef[] = [
   },
   {
     name: 'get_owned_world_street',
+    operation: 'getWorldStreetOwned',
     description: 'A street your store owns, in one read: its tenants, plot applications, upkeep due and paid-through date, theme and look, and the street fund.',
     inputSchema: { type: 'object', properties: { id: { ...uuid, description: 'The street id (a street you own).' } }, required: ['id'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/world/streets/owned/${encodeURIComponent((args as { id: string }).id)}`, {}),
   },
   {
     name: 'set_owned_world_street_theme',
+    operation: 'updateWorldStreetOwnedTheme',
     description: "Set the theme of a street you own (the look every plot on it shares), or null to go back to the default.",
     inputSchema: {
       type: 'object',
@@ -228,12 +243,14 @@ export const worldMarketTools: ToolDef[] = [
   },
   {
     name: 'list_my_world_plots',
+    operation: 'listWorldPropertyPlots',
     description: 'Plots your store owns or rents in Crossly World, with the showroom standing on each.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet(`/v1/world/property/plots`, {}),
   },
   {
     name: 'assign_world_showroom',
+    operation: 'createWorldPropertyPlotShowroom',
     description: 'Stand one of your showrooms on a plot your store owns or rents.',
     inputSchema: { type: 'object', properties: { plotId: { ...uuid, description: 'The plot your store owns or rents (from list_my_world_plots).' }, showroomId: { ...uuid, description: 'The showroom to stand on it (from list_showrooms).' } }, required: ['plotId', 'showroomId'], additionalProperties: false },
     handler: (args) => {
@@ -243,12 +260,14 @@ export const worldMarketTools: ToolDef[] = [
   },
   {
     name: 'unassign_world_showroom',
+    operation: 'deleteWorldPropertyPlotShowroom',
     description: 'Take the showroom off one of your plots.',
     inputSchema: { type: 'object', properties: { plotId: { ...uuid, description: 'The plot whose showroom to take off (the plot stays yours).' } }, required: ['plotId'], additionalProperties: false },
     handler: (args) => apiDelete(`/v1/world/property/plots/${encodeURIComponent((args as { plotId: string }).plotId)}/showroom`),
   },
   {
     name: 'get_world_plot_photo_upload_url',
+    operation: 'createWorldPropertyPlotPhotoUploadUrl',
     description: "A presigned upload for a plot's photo (WebP/PNG/JPEG, up to 4 MB): PUT the image to uploadUrl with the same Content-Type and exact Content-Length, then call set_world_plot_photo with publicUrl and buildKey.",
     inputSchema: {
       type: 'object',
@@ -267,6 +286,7 @@ export const worldMarketTools: ToolDef[] = [
   },
   {
     name: 'set_world_plot_photo',
+    operation: 'updateWorldPropertyPlotPhoto',
     description: "Store a plot's photo (the picture on the Market and My plots): an image of its frontage uploaded through get_world_plot_photo_upload_url. source 'render' needs the plot's current buildKey; 'capture' is an in-world screenshot.",
     inputSchema: {
       type: 'object',
@@ -292,12 +312,14 @@ export const worldMarketTools: ToolDef[] = [
   },
   {
     name: 'list_world_trespassed',
+    operation: 'listWorldPropertyTrespassed',
     description: 'People your store has banned in Crossly World, owner-wide or from one showroom.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet(`/v1/world/property/trespassed`, {}),
   },
   {
     name: 'trespass_world_visitor',
+    operation: 'createWorldPropertyTrespassed',
     description: 'Ban someone from your store in Crossly World: scope "owner" (every showroom, plot frontage and stall) or "place" (one showroom).',
     inputSchema: {
       type: 'object',
@@ -315,6 +337,7 @@ export const worldMarketTools: ToolDef[] = [
   },
   {
     name: 'lift_world_trespass',
+    operation: 'deleteWorldPropertyTrespassed',
     description: 'Lift a Crossly World ban. `place` is the ban\'s placeSlug from list_world_trespassed.',
     inputSchema: { type: 'object', properties: {
         userId: { ...uuid, description: "The banned person's user id (from list_world_trespassed)." },

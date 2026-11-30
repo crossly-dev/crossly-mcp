@@ -9,7 +9,10 @@ import { ANALYTICS_FILTER_PROPS, analyticsQuery, METRIC_DEFINITIONS, READING_NOT
 
 const enc = encodeURIComponent;
 
-const SEGMENT_DIMS = ['category', 'subcategory', 'brand', 'condition', 'size', 'source', 'department', 'priceBand', 'ageBand'];
+const SEGMENT_DIMS = [
+  'category', 'subcategory', 'brand', 'condition', 'size', 'source', 'department', 'priceBand', 'ageBand', 'label', 'tag',
+  'buyer_region',
+];
 // The sort keys the /v1 routes accept (the service's own lists); anything else is a 400.
 const MARKETPLACE_SORTS = [
   'netSales', 'netProfit', 'unitsSold', 'asp', 'takeRate', 'marginRate', 'shippingSubsidy', 'medianDaysToSell',
@@ -22,12 +25,16 @@ const SEGMENT_SORTS = [
 ];
 const DIM_DESCRIPTION =
   'The dimension: category = main category; subcategory = main > sub; brand; condition; size; source = where the ' +
-  'item was acquired; department; priceBand = the ask in <$10, $10-25, $25-50, $50-100, $100-250, $250+; ageBand = days ' +
-  'live at sale (or now): <7, 7-30, 30-90, 90+.';
+  'item was acquired (else the vendor of its sourcing-log receipt); department; priceBand = the ask in <$10, $10-25, ' +
+  '$25-50, $50-100, $100-250, $250+; ageBand = days live at sale (or now): <7, 7-30, 30-90, 90+; label = inventory ' +
+  'label and tag = listing or item tag (a sale counts under EACH one it carries, so shares can add past 100%); ' +
+  'buyer_region = where the sale shipped: US-XX for a US state, US when the state is unknown, else the country code. ' +
+  'buyer_region rows have sales figures and avgShippingCostCents but no listed counts or sell-through.';
 
 export const ANALYTICS_DEPTH_TOOL_DEFS: ToolDef[] = [
   {
     name: 'get_analytics_overview',
+    operation: 'getAnalyticOverview',
     description:
       'The analytics Overview: start here for "how is my business doing". KPIs with deltas vs the comparison window ' +
       '(netSales, netProfit, unitsSold, asp, marginRate, sellThroughRate, medianDaysToSell, activeListings, takeRate), ' +
@@ -47,12 +54,14 @@ export const ANALYTICS_DEPTH_TOOL_DEFS: ToolDef[] = [
   },
   {
     name: 'list_item_performance',
+    operation: 'getAnalyticPerformance',
     description:
       'Listing-level performance, one row per listing that was active in the period or sold in it (grouped listings ' +
       'roll up to the parent): channels and their status, views and favorites (summed over channels that report ' +
       'them; null when none do), offers received and conversations started IN the period, units sold, net sales and profit, margin, days to sell, ' +
       'whether cost is known, and a 0-100 healthScore (35 engagement vs your own category median, 25 freshness falling ' +
-      'to 0 at 120 days live, 20 price vs your own comps, 20 listing quality; sold = 100). Paged. Use for "what is not ' +
+      'to 0 at 120 days live, 20 price vs your own comps, 20 listing quality; sold = 100) and sellProbability, the ' +
+      '0-1 chance a live listing sells in the next 30 days (null when sold, ended or live nowhere). Paged. Use for "what is not ' +
       'selling", "best margin listings", "stale stock to relist"; then get_item_analytics on a row. Sales with no ' +
       `listing are counted in unlinkedSales. ${READING_NOTES} analytics:read.`,
     inputSchema: {
@@ -82,13 +91,16 @@ export const ANALYTICS_DEPTH_TOOL_DEFS: ToolDef[] = [
   },
   {
     name: 'get_item_analytics',
+    operation: 'getAnalyticItemByListingId',
     description:
       'Everything about ONE listing: each channel with status, price gap to the master price, views, favorites, ' +
       'impressions and CTR where the marketplace reports them (viewsSemantics says how: lifetime, rolling7d, rolling30d, clicks or ' +
       'none), offers and conversations; the merged timeline (newest first, up to 300 events); engagement over time; ' +
       'price history and drops; own and market comps; the money waterfall (actual when sold, projected at the current ' +
       'ask on the cheapest-fee channel when unsold); days on market vs the category median; offers; messages; ' +
-      'experiments it is in; and suggestions. Use after list_item_performance. Money in CENTS. A listing that is not ' +
+      'experiments it is in; suggestions (item.markdown-suggested and item.low-probability among them); and prediction: ' +
+      'sellProbability30d, its basis, your markdown curve for the category (price band vs the sold median -> chance ' +
+      'to sell in 30 days) and a suggested markdown. Use after list_item_performance. Money in CENTS. A listing that is not ' +
       'yours is not found. analytics:read.',
     inputSchema: {
       type: 'object',
@@ -103,6 +115,7 @@ export const ANALYTICS_DEPTH_TOOL_DEFS: ToolDef[] = [
   },
   {
     name: 'compare_listings',
+    operation: 'getAnalyticCompare',
     description:
       'Compare 2-4 of your listings side by side: price, photo count, title and description length, quality score, ' +
       'channels, days listed, views, favorites, offers, favoriteRate (favorites / views), viewToOfferRate (offers / ' +
@@ -135,6 +148,7 @@ export const ANALYTICS_DEPTH_TOOL_DEFS: ToolDef[] = [
   },
   {
     name: 'compare_marketplaces',
+    operation: 'getAnalyticMarketplace',
     description:
       'Every marketplace side by side for "where should I list / which channel earns most": per platform the ' +
       'connected flag, active and stale (live over 90 days) listings, and metrics netSales, netProfit, unitsSold, asp, ' +
@@ -157,6 +171,7 @@ export const ANALYTICS_DEPTH_TOOL_DEFS: ToolDef[] = [
   },
   {
     name: 'get_marketplace_analytics',
+    operation: 'getAnalyticMarketplaceByPlatform',
     description:
       'ONE marketplace in depth: its compare_marketplaces row, the money series (net sales, profit, units, fees), the ' +
       'fee breakdown (fees, shipping cost and charged, refunds, COGS), the days-to-sell histogram, price realization ' +
@@ -175,7 +190,31 @@ export const ANALYTICS_DEPTH_TOOL_DEFS: ToolDef[] = [
     handler: (args) => apiGet(`/v1/analytics/marketplaces/${enc(String(args.platform))}`, analyticsQuery(args)),
   },
   {
+    name: 'analytics_offers',
+    description:
+      'Offers analytics for "are my offers working / what discount should I take": offers received (from buyers) ' +
+      'and sent (to likers, watchers and buyers in a conversation, one per listing and marketplace), accepted, ' +
+      'declined, countered, expired and open; offerAcceptRate (accepted / answered or expired), avgOfferPctOfAsk, ' +
+      'offerConvertRate (offers that became a completed sale of the same listing on the same marketplace within 14 ' +
+      'days / offers received), offerGrossSales and offerNetProfit (those sales, net by the Books formula) and ' +
+      'offerDiscountGiven (how far below the ask they closed), each with a delta; a series; the split by marketplace ' +
+      '(with median response minutes); bySource = who answered: manual (the seller), workflow (one row per ' +
+      'workflowId), rule, detected_event, marketplace (answered on the marketplace or before Crossly recorded who), ' +
+      'expired, open; discountBands by discount from ask (0-5%, 5-10%, 10-15%, 15-20%, 20-30%, 30%+) and bestBand, ' +
+      `the band earning the most net per offer with at least 5 answered offers. ${READING_NOTES} analytics:read.`,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ...ANALYTICS_FILTER_PROPS,
+        platform: { type: 'string', description: 'Only this marketplace: a platform id, e.g. ebay, poshmark, mercari.' },
+      },
+      additionalProperties: false,
+    },
+    handler: (args) => apiGet('/v1/analytics/offers', analyticsQuery(args, ['platform'])),
+  },
+  {
     name: 'get_niche_analytics',
+    operation: 'getAnalyticSegment',
     description:
       'Niches: your sales split along one dimension (category, brand, size, price band, age band and more) to answer ' +
       '"what should I source more of / stop buying". Per segment: listed and active counts, units sold, the sell-through ' +
@@ -204,6 +243,7 @@ export const ANALYTICS_DEPTH_TOOL_DEFS: ToolDef[] = [
   },
   {
     name: 'get_niche_detail',
+    operation: 'getAnalyticSegmentByKey',
     description:
       'ONE niche in depth (a row from get_niche_analytics): its row, the series, the split by marketplace, the ' +
       'days-to-sell histogram, sell-through by price band, top items and the 10 oldest unsold listings in it. Money in ' +
@@ -224,6 +264,7 @@ export const ANALYTICS_DEPTH_TOOL_DEFS: ToolDef[] = [
   },
   {
     name: 'get_inventory_analytics',
+    operation: 'getAnalyticInventory',
     description:
       'Unsold stock for "what is sitting / how much cash is tied up": aging buckets by days since first listed ' +
       '(unlisted, under 7, 7-30, 30-90, over 90) with items, units, known cost (items without a cost counted ' +

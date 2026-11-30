@@ -13,6 +13,7 @@ const DEFAULT_COURSE = 'commons-loop';
 export const worldTrialsTools: ToolDef[] = [
   {
     name: 'get_my_trial_bests',
+    operation: 'getWorldTrialMine',
     description:
       'Your Hoverboard Time Trials bests in Crossly World, per course: this week (best lap in ms, your place on the weekly board, laps ' +
       'finished, the split at each ring) and all time (best lap, your place, when). Weeks start Monday, UTC. Laps are timed by riding ' +
@@ -22,6 +23,7 @@ export const worldTrialsTools: ToolDef[] = [
   },
   {
     name: 'get_trials_leaderboard',
+    operation: 'getWorldTrialLeaderboard',
     description:
       'A Hoverboard Time Trials course\'s boards, as the board beside it in the Commons shows them: this week\'s ten fastest laps and the ' +
       'ten fastest ever (each person once), with rank, name, time in ms and when. A name shows only for somebody who chose to be seen ' +

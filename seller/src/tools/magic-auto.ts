@@ -14,12 +14,14 @@ const MODE = {
 export const magicAutoTools: ToolDef[] = [
   {
     name: 'magic_auto_get_settings',
+    operation: 'getMagicAutoSetting',
     description: "The seller's Magic List automated-matching mode ({ mode }). Default review_all.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/magic/auto/settings'),
   },
   {
     name: 'magic_auto_set_settings',
+    operation: 'updateMagicAutoSetting',
     description: "Set the seller's default Magic List automated-matching mode. Pass an idempotencyKey on retries.",
     inputSchema: {
       type: 'object',
@@ -34,6 +36,7 @@ export const magicAutoTools: ToolDef[] = [
   },
   {
     name: 'magic_auto_match_run',
+    operation: 'createMagicAutoRun',
     description:
       'Score a prior magic_scan run automatically. Returns { verdict: accepted | review | none, draftId, ' +
       'suggestedKeys, decisionIds, confidence }. In auto mode a confident match becomes a DRAFT (never published); ' +
@@ -59,6 +62,7 @@ export const magicAutoTools: ToolDef[] = [
   },
   {
     name: 'magic_auto_match_item',
+    operation: 'createMagicAutoItem',
     description:
       'Scan one item from its photos and match it automatically in one call (magic_scan + magic_auto_match_run). ' +
       "Costs against the seller's scan budget. itemRef makes retries idempotent. Pass an idempotencyKey on retries.",
@@ -93,6 +97,7 @@ export const magicAutoTools: ToolDef[] = [
   },
   {
     name: 'magic_auto_list_decisions',
+    operation: 'listMagicAutoRunDecisions',
     description:
       'Every match decision round for a Magic List run, oldest first: automated verdicts (actor auto: score, ' +
       'accepted keys, draftId, undoneAt) and seller swipe sessions (actor seller: accepted AND rejected keys).',
@@ -106,6 +111,7 @@ export const magicAutoTools: ToolDef[] = [
   },
   {
     name: 'magic_auto_record_swipes',
+    operation: 'createMagicAutoRunSwipe',
     description:
       "Store a seller's match review for a run: the keys they kept and the keys they rejected. Pass an " +
       'idempotencyKey on retries.',
@@ -143,6 +149,7 @@ export const magicAutoTools: ToolDef[] = [
   },
   {
     name: 'magic_auto_undo',
+    operation: 'createMagicAutoDecisionUndo',
     description:
       'Undo an automated Magic List decision (a decisionId from magic_auto_match_run). Deletes the draft it created ' +
       'unless that draft was already published (then 409). Returns suggestedKeys to review by hand.',

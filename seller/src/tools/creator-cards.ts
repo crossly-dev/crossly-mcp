@@ -35,12 +35,14 @@ const gameFields = {
 export const creatorCardsTools: ToolDef[] = [
   {
     name: 'creator_cards_list_sets',
+    operation: 'listCreatorCardSets',
     description: 'Your card set drafts, each with its progress: live on COSM, the mint threshold toward NFTs, and the print-run cost against what NFT sales have banked.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/creator/cards/sets', {}),
   },
   {
     name: 'creator_cards_create_set',
+    operation: 'createCreatorCardSet',
     description: 'Start a card set. Answers a starter draft (seven cards, COSM prices, a print plan) that already passes conformance. Needs a paid seller plan.',
     inputSchema: {
       type: 'object',
@@ -56,12 +58,14 @@ export const creatorCardsTools: ToolDef[] = [
   },
   {
     name: 'creator_cards_get_set',
+    operation: 'getCreatorCardSet',
     description: 'One set draft with its check: draft issues by field and tcgStaticConformance problems.',
     inputSchema: { type: 'object', properties: { id }, required: ['id'], additionalProperties: false },
     handler: (args) => { const { id: sid } = args as { id: string }; return apiGet(`/v1/creator/cards/sets/${sid}`, {}); },
   },
   {
     name: 'creator_cards_save_set',
+    operation: 'updateCreatorCardSet',
     description: 'Save the whole draft. Every word is text-filtered; answers the check. Prices (cosm.pack, cosm.singles) are whole COSM, never cash.',
     inputSchema: {
       type: 'object',
@@ -79,12 +83,14 @@ export const creatorCardsTools: ToolDef[] = [
   },
   {
     name: 'creator_cards_delete_set',
+    operation: 'deleteCreatorCardSet',
     description: 'Delete a set draft that was never published.',
     inputSchema: { type: 'object', properties: { id }, required: ['id'], additionalProperties: false },
     handler: (args) => { const { id: sid } = args as { id: string }; return apiDelete(`/v1/creator/cards/sets/${sid}`); },
   },
   {
     name: 'creator_cards_upload_art',
+    operation: 'createCreatorCardSetArt',
     description: "Upload one card's art: a PNG (at most 1 MB and 2048 px), scanned and stored until the version is approved.",
     inputSchema: {
       type: 'object',
@@ -96,30 +102,35 @@ export const creatorCardsTools: ToolDef[] = [
   },
   {
     name: 'creator_cards_check_set',
+    operation: 'createCreatorCardSetCheck',
     description: 'The full check publish runs: draft issues, tcgStaticConformance and bot-vs-bot games.',
     inputSchema: { type: 'object', properties: { id }, required: ['id'], additionalProperties: false },
     handler: (args) => { const { id: sid } = args as { id: string }; return apiPost(`/v1/creator/cards/sets/${sid}/check`, {}); },
   },
   {
     name: 'creator_cards_publish_set',
+    operation: 'createCreatorCardSetPublish',
     description: 'Publish the set as a new immutable version for review (it must pass its check). Through review it goes on sale for COSM.',
     inputSchema: { type: 'object', properties: { id }, required: ['id'], additionalProperties: false },
     handler: (args) => { const { id: sid } = args as { id: string }; return apiPost(`/v1/creator/cards/sets/${sid}/publish`, {}); },
   },
   {
     name: 'creator_cards_progress',
+    operation: 'getCreatorCardSetProgress',
     description: "A set's three steps: live on COSM, the mint threshold toward NFTs, and the print-run cost against production funding banked.",
     inputSchema: { type: 'object', properties: { id }, required: ['id'], additionalProperties: false },
     handler: (args) => { const { id: sid } = args as { id: string }; return apiGet(`/v1/creator/cards/sets/${sid}/progress`, {}); },
   },
   {
     name: 'creator_card_games_list',
+    operation: 'listCreatorCardGames',
     description: 'Your card games composed from several of your card sets: the sets, deck size, copies per card, win condition and cover, each with its check.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/creator/cards/games', {}),
   },
   {
     name: 'creator_card_games_create',
+    operation: 'createCreatorCardGame',
     description: 'Compose a card game from your card sets (creator_cards_list_sets ids). It gets its own game id and set code; deck size, copies, win and cover default to the designer rules and a colour cover. Needs a paid seller plan.',
     inputSchema: {
       type: 'object',
@@ -137,12 +148,14 @@ export const creatorCardsTools: ToolDef[] = [
   },
   {
     name: 'creator_card_games_get',
+    operation: 'getCreatorCardGame',
     description: 'One composed card game with its check: issues by field and conformance problems.',
     inputSchema: { type: 'object', properties: { id: gameId }, required: ['id'], additionalProperties: false },
     handler: (args) => { const { id: gid } = args as { id: string }; return apiGet(`/v1/creator/cards/games/${gid}`, {}); },
   },
   {
     name: 'creator_card_games_save',
+    operation: 'updateCreatorCardGame',
     description: 'Save the whole composition (every field; text filtered). Answers the check.',
     inputSchema: {
       type: 'object',
@@ -159,18 +172,21 @@ export const creatorCardsTools: ToolDef[] = [
   },
   {
     name: 'creator_card_games_delete',
+    operation: 'deleteCreatorCardGame',
     description: 'Delete a composed card game that was never published.',
     inputSchema: { type: 'object', properties: { id: gameId }, required: ['id'], additionalProperties: false },
     handler: (args) => { const { id: gid } = args as { id: string }; return apiDelete(`/v1/creator/cards/games/${gid}`); },
   },
   {
     name: 'creator_card_games_check',
+    operation: 'createCreatorCardGameCheck',
     description: 'The full check publish runs on a composed card game: issues, tcgStaticConformance and bot-vs-bot games.',
     inputSchema: { type: 'object', properties: { id: gameId }, required: ['id'], additionalProperties: false },
     handler: (args) => { const { id: gid } = args as { id: string }; return apiPost(`/v1/creator/cards/games/${gid}/check`, {}); },
   },
   {
     name: 'creator_card_games_publish',
+    operation: 'createCreatorCardGamePublish',
     description: 'Package the composed card game and submit a new immutable version for review (it must pass its check), through the same intake as every card game.',
     inputSchema: { type: 'object', properties: { id: gameId }, required: ['id'], additionalProperties: false },
     handler: (args) => { const { id: gid } = args as { id: string }; return apiPost(`/v1/creator/cards/games/${gid}/publish`, {}); },

@@ -1,0 +1,23 @@
+{
+  // The composite "types" project for @crossly/mcp, for the one in-repo consumer that imports its SOURCE: the api's
+  // hosted MCP endpoint (packages/api-v1 routes/mcp.ts imports `@crossly/mcp/hosted`). A composite project may only
+  // contain files of projects it references, so api-v1 references this one and reads the declarations it emits into
+  // .cache/tsc/types (gitignored), exactly as every api package does with shared/core/db.
+  //
+  // Separate from tsconfig.json (whose `build` emits dist/ for npm, the CLI and the stdio binary), with its own
+  // .tsbuildinfo beside its own output. generated/operations.ts is in: the tools themselves read the operation table
+  // (api.ts, tools/operation.ts), so the hosted path imports it. It re-exports `@crossly/sdk/operations`, whose
+  // declarations exist after an SDK build; api-v1 typechecks after this package's typecheck, which runs after
+  // `^build` (turbo.json here), so they are there.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "declaration": true,
+    "sourceMap": false,
+    "outDir": "./.cache/tsc/types",
+    "tsBuildInfoFile": "./.cache/tsc/types.tsbuildinfo"
+  },
+  "exclude": ["src/**/__tests__/**", "src/**/*.test.ts"]
+}

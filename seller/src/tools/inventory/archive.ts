@@ -9,6 +9,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from '../types.js';
 export const inventoryArchiveToolDefs: ToolDef[] = [
   {
     name: 'inventory_bulk_restore',
+    operation: 'createInventoryBulkRestore',
     description:
       'Restore archived inventory items — the undo of inventory_bulk_archive. Each item comes back as ' +
       '"active" when it has units available, or "sold_out" when it has none. Ids that are not archived, or ' +

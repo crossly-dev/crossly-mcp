@@ -11,6 +11,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const templatesTools: ToolDef[] = [
   {
     name: 'list_templates',
+    operation: 'listMeTemplates',
     description:
       "List the seller's templates. Every row has a `scope` ('listing' or 'description') and typed fields " +
       '(title, description, brand, condition, color, size, category, weight, dimensions, tags, ' +
@@ -38,6 +39,7 @@ export const templatesTools: ToolDef[] = [
   },
   {
     name: 'get_template',
+    operation: 'getMeTemplate',
     description:
       "Full row for one template by ID. Includes every typed field + free-form extras. Use this to hydrate " +
       "a listing form after picking a template.",
@@ -58,22 +60,27 @@ export const templatesTools: ToolDef[] = [
   },
   {
     name: 'suggest_template',
+    operation: 'getMeTemplateSuggest',
     description:
       "Return the seller's default template for a category (`null` when none set). Use this when the seller " +
-      "picks a category so the form auto-hydrates without a picker.",
+      "picks a category so the form auto-hydrates without a picker. Omit category to get the template every new " +
+      'listing starts from (the one with defaultForAll), or null.',
     inputSchema: {
       type: 'object',
       properties: {
-        category: { type: 'string', description: 'Category to look up (matches defaultForCategory).' },
+        category: {
+          type: 'string',
+          description: 'Category to look up (matches defaultForCategory). Omit for the default for all new listings.',
+        },
       },
-      required: ['category'],
       additionalProperties: false,
     },
     handler: (args) =>
-      apiGet('/v1/me/templates/suggest', { category: args.category as string }),
+      apiGet('/v1/me/templates/suggest', { category: args.category as string | undefined }),
   },
   {
     name: 'create_template',
+    operation: 'createMeTemplate',
     description:
       "Create a template. Required: scope ('listing' or 'description') + name. Every other field is optional; " +
       "only the ones you set populate the corresponding form field on apply. Set defaultForCategory + isDefault " +
@@ -209,6 +216,12 @@ export const templatesTools: ToolDef[] = [
             'true clears isDefault on the seller\'s other templates for that same category — there is ' +
             'only ever one. Has no effect unless defaultForCategory is also set.',
         },
+        defaultForAll: {
+          type: 'boolean',
+          description:
+            "Make this the template every NEW listing starts from (its empty fields only). One per seller: setting " +
+            "true clears it on the seller's other templates. Listing-scope templates only; ignored on a description.",
+        },
         extras: {
           type: 'object',
           description:
@@ -233,6 +246,7 @@ export const templatesTools: ToolDef[] = [
   },
   {
     name: 'update_template',
+    operation: 'updateMeTemplate',
     description:
       "Patch a template by ID. Pass only the fields you want to change; anything you send as null clears the " +
       "field, anything you omit is left alone.",
@@ -300,6 +314,12 @@ export const templatesTools: ToolDef[] = [
             "defaultForCategory. Promoting demotes the seller's other templates in that category — " +
             'there is only ever one. No effect unless defaultForCategory is set on the row.',
         },
+        defaultForAll: {
+          type: 'boolean',
+          description:
+            'Make (true) or stop (false) this being the template every new listing starts from. One per seller: ' +
+            "promoting demotes the previous one. Listing-scope templates only.",
+        },
         extras: {
           type: 'object',
           description:
@@ -318,6 +338,7 @@ export const templatesTools: ToolDef[] = [
   },
   {
     name: 'delete_template',
+    operation: 'deleteMeTemplate',
     description: 'Permanently delete a template by ID.',
     inputSchema: {
       type: 'object',
@@ -338,6 +359,7 @@ export const templatesTools: ToolDef[] = [
   },
   {
     name: 'share_template',
+    operation: 'createMeTemplateShare',
     description:
       "Mint (or return existing) a read-only share token for a template. Response has `token`; construct the " +
       "public URL as `https://crossly.net/share/templates/${token}`. Idempotent — same call returns the same token.",
@@ -362,6 +384,7 @@ export const templatesTools: ToolDef[] = [
   },
   {
     name: 'revoke_template_share',
+    operation: 'deleteMeTemplateShare',
     description: 'Revoke a template share token — future GETs to /public/templates/:token return 404.',
     inputSchema: {
       type: 'object',
@@ -383,6 +406,7 @@ export const templatesTools: ToolDef[] = [
   },
   {
     name: 'import_templates',
+    operation: 'createMeTemplateImport',
     description:
       "Bulk import templates from a JSON blob or an array of them. Each item must have scope + name; " +
       "everything else optional. Never inherits isDefault — the seller opts in explicitly after import. " +
@@ -412,7 +436,53 @@ export const templatesTools: ToolDef[] = [
     },
   },
   {
+    name: 'apply_template_bulk',
+    description:
+      "Apply a template to many of the seller's listings at once (up to 500). " +
+      'mode "fill_empty" (the default) ' +
+      'fills only the fields a listing has no value for; "overwrite" replaces every field the template fills. ' +
+      'Title and description render against each listing ({brand}, {size}…) and are pushed to the marketplaces ' +
+      'the listing is live on through a bulk job; brand, condition, size, category, weight and the rest land on the ' +
+      'listing and go out with its next publish or sync. Returns { matched, updated, unchanged, bulkJobId }. ' +
+      'Prefer fill_empty unless the seller asked to replace values: overwrite discards their edits.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'Template UUID (from list_templates).' },
+        ids: {
+          type: 'array',
+          items: { type: 'string' },
+          minItems: 1,
+          maxItems: 500,
+          description: "Listing UUIDs to apply it to. Ids that are not the seller's are ignored (not counted in matched).",
+        },
+        mode: {
+          type: 'string',
+          enum: ['fill_empty', 'overwrite'],
+          description: 'fill_empty (default): only empty fields. overwrite: replace every field the template fills.',
+        },
+        ...IDEMPOTENCY_PROP,
+      },
+      required: ['id', 'ids'],
+      additionalProperties: false,
+    },
+    handler: (args) => {
+      const { id, ids, mode, idempotencyKey } = args as {
+        id: string;
+        ids: string[];
+        mode?: 'fill_empty' | 'overwrite';
+        idempotencyKey?: string;
+      };
+      return apiPost(
+        `/v1/me/templates/${encodeURIComponent(id)}/apply-bulk`,
+        { ids, ...(mode ? { mode } : {}) },
+        idempotencyKey,
+      );
+    },
+  },
+  {
     name: 'render_template',
+    operation: 'createMeTemplateRender',
     description:
       "Render a template's title and description against an item's data, WITHOUT applying it. " +
       "Do this before applying a template to a listing: the response's `missingTokens` tells you the template " +

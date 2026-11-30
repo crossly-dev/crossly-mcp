@@ -11,6 +11,7 @@ import { ToolDef } from './types.js';
 export const worldKitesTools: ToolDef[] = [
   {
     name: 'get_world_kites',
+    operation: 'getWorldKite',
     description:
       'Kites on the Commons lawn of Crossly World: today\'s date (UTC), how many kites everyone has flown today, and yours -- ' +
       'how many you flew today (perDay a day) and on how many days you have flown one (the Kite flyer pin comes at 5). ' +

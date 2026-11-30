@@ -13,12 +13,14 @@ const PLAY = 'Play money only: never real money, never convertible. ';
 export const vaultMarketsPaperTools: ToolDef[] = [
   {
     name: 'get_vault_markets_paper_account',
+    operation: 'getVaultMarketPaper',
     description: `${PLAY}The user paper trading account (opened at $10,000 of play money the first time): cashCents, buyingPowerCents, equityCents, pnlCents and returnBps (cents of play US dollars and basis points), paper positions valued at the real marks, working paper orders with their queue estimate, recent paper fills and this week on the leaderboard.`,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/paper', {}),
   },
   {
     name: 'list_vault_markets_paper_orders',
+    operation: 'listVaultMarketPaperOrders',
     description: `${PLAY}The user paper orders since their last reset, newest first.`,
     inputSchema: {
       type: 'object',
@@ -32,6 +34,7 @@ export const vaultMarketsPaperTools: ToolDef[] = [
   },
   {
     name: 'list_vault_markets_paper_fills',
+    operation: 'listVaultMarketPaperFills',
     description: `${PLAY}The user paper fills since their last reset, newest first: priceCents and feeCents (cents of play US dollars; the fee is simulated at retail rates, never charged), liquidity "taker" or "maker", and source "book" (a visible real order) or "tape" (a real trade).`,
     inputSchema: {
       type: 'object',
@@ -44,6 +47,7 @@ export const vaultMarketsPaperTools: ToolDef[] = [
   },
   {
     name: 'quote_vault_markets_paper_order',
+    operation: 'getVaultMarketPaperQuote',
     description: `${PLAY}What a paper order would fill against the real book right now, without placing anything: fillableUnits inside the limit, avgPriceCents, notionalCents and feeCents (cents of play US dollars), restingUnits and the queueAhead estimate for the rest.`,
     inputSchema: {
       type: 'object',
@@ -60,6 +64,7 @@ export const vaultMarketsPaperTools: ToolDef[] = [
   },
   {
     name: 'place_vault_markets_paper_order',
+    operation: 'createVaultMarketPaperOrder',
     description: `${PLAY}Place a paper order. It takes visible real liquidity now at book prices (taker fee simulated); what is left of a GTC limit rests on paper with a queue-position estimate and fills as the real tape reaches it. Sells only paper units the user holds (no paper shorts). It never touches the real book and spends no real money.`,
     inputSchema: {
       type: 'object',
@@ -79,6 +84,7 @@ export const vaultMarketsPaperTools: ToolDef[] = [
   },
   {
     name: 'cancel_vault_markets_paper_order',
+    operation: 'createVaultMarketPaperOrderCancel',
     description: `${PLAY}Cancel a working paper order; the play cash or paper units it held come back.`,
     inputSchema: {
       type: 'object',
@@ -95,12 +101,14 @@ export const vaultMarketsPaperTools: ToolDef[] = [
   },
   {
     name: 'reset_vault_markets_paper_account',
+    operation: 'createVaultMarketPaperReset',
     description: `${PLAY}Reset the paper account to $10,000 of play money: working paper orders are cancelled, paper positions cleared, and the leaderboard week starts again. Allowed once a day. Ask the user before calling.`,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiPost('/v1/vault-markets/paper/reset', {}),
   },
   {
     name: 'get_vault_markets_paper_leaderboard',
+    operation: 'listVaultMarketPaperLeaderboard',
     description: `${PLAY}The weekly paper trading leaderboard: opted-in players by display name, ranked by returnBps (basis points) on play equity, with the user own line in meta.you. Nothing is won or paid.`,
     inputSchema: {
       type: 'object',
@@ -113,6 +121,7 @@ export const vaultMarketsPaperTools: ToolDef[] = [
   },
   {
     name: 'set_vault_markets_paper_leaderboard',
+    operation: 'updateVaultMarketPaperLeaderboard',
     description: `${PLAY}Join or leave the weekly paper leaderboard. Joining needs a display name the user picks (2 to 24 letters, numbers, spaces, dots, dashes or underscores), never their real name. Ask the user before calling.`,
     inputSchema: {
       type: 'object',

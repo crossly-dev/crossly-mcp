@@ -4,6 +4,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const patTools: ToolDef[] = [
   {
     name: 'list_pat_scopes',
+    operation: 'getPatScope',
     description:
       'List the canonical PAT scope catalog — each entry has { id, label, description }. Use this before create_pat to ' +
       'show the user which scopes are available and what they unlock. Scopes follow the resource:action pattern (e.g. ' +
@@ -13,6 +14,7 @@ export const patTools: ToolDef[] = [
   },
   {
     name: 'list_pats',
+    operation: 'listPat',
     description:
       "List the seller's Personal Access Tokens. Returns the preview only (id, name, prefix, scopes, environment, " +
       'lastUsedAt, expiresAt, revokedAt, createdAt) — NEVER the full token. Use this to show "active sessions" in a UI. ' +
@@ -45,6 +47,7 @@ export const patTools: ToolDef[] = [
   },
   {
     name: 'create_pat',
+    operation: 'createPat',
     description:
       'Mint a new PAT. The response includes the FULL token exactly ONCE — surface it to the user with a "copy this now" ' +
       'warning. Subsequent list_pats calls only return the preview. scopes must be a non-empty subset of the catalog ids ' +
@@ -115,6 +118,7 @@ export const patTools: ToolDef[] = [
   },
   {
     name: 'delete_pat',
+    operation: 'deletePat',
     description:
       'Revoke a PAT by id. Sets revokedAt = now() — the token immediately stops working. Cannot be undone (the seller must ' +
       'mint a fresh one). Pass an idempotencyKey on retries.',

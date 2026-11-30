@@ -39,6 +39,7 @@ const PRODUCT_FIELDS = {
 export const worldsMoneyTools: ToolDef[] = [
   {
     name: 'list_worlds_products',
+    operation: 'listWorldExperienceProducts',
     description:
       'What an experience sells: passes, developer products, subscriptions, private servers and paid access.',
     inputSchema: {
@@ -60,6 +61,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'create_worlds_product',
+    operation: 'createWorldExperienceProduct',
     description:
       'Create a product. Creators get 70% of net. A paid random item is kind "product" with paidRandom true and an approved dropTableId; it is never tradeable. A private server names its placeId. Needs a Starter plan or higher.',
     inputSchema: {
@@ -98,6 +100,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'update_worlds_product',
+    operation: 'updateWorldExperienceProduct',
     description:
       'Edit a product: name, description, icon, price, regional prices, hourly limit, on/off sale. Kind and place never change.',
     inputSchema: {
@@ -116,6 +119,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'archive_worlds_product',
+    operation: 'createWorldExperienceProductArchive',
     description: 'Take a product off sale for good. Owned passes and running subscriptions keep working.',
     inputSchema: {
       type: 'object',
@@ -130,6 +134,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'list_worlds_drop_tables',
+    operation: 'listWorldExperienceDropTables',
     description: 'Declared drop tables of an experience with their odds, 10^6-draw simulation result and hash.',
     inputSchema: {
       type: 'object',
@@ -144,6 +149,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'create_worlds_drop_table',
+    operation: 'createWorldExperienceDropTable',
     description:
       "Declare a paid random item's table: 2-100 outcomes, each cosmetic or in_experience (never cash, CBX, COSM or real goods), with integer weights. Crossly pre-simulates and hashes it; odds are shown to players before purchase.",
     inputSchema: {
@@ -185,6 +191,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'list_worlds_receipts',
+    operation: 'listWorldExperienceReceipts',
     description:
       'Every purchase in an experience, newest first: orderId, player sub (never an account), product, price, net, state (paid/delivered/granted/refunded/revoked). Cursor-paged.',
     inputSchema: {
@@ -205,6 +212,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'ack_worlds_receipt',
+    operation: 'createWorldExperienceReceiptAck',
     description:
       'Acknowledge a grant your back-end made off-server (by order id). Idempotent: a second ack reports duplicate.',
     inputSchema: {
@@ -223,6 +231,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'get_worlds_revenue',
+    operation: 'getWorldExperienceRevenue',
     description:
       'Revenue of an experience: gross, tax, refunds, chargebacks, net and your share per product, plus pending / available / paid and commerce affiliate.',
     inputSchema: {
@@ -238,6 +247,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'get_worlds_earnings',
+    operation: 'getWorldEarning',
     description:
       'Your Crossly Carnival earnings: pending (30-day window), available, held, paid; next payout (15th, $25 minimum, carries forward); what cashing out still needs (18+, ID, payout account).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -245,6 +255,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'list_worlds_ledger',
+    operation: 'listWorldEarningLedger',
     description:
       'Your Crossly Carnival creator ledger, newest first: every earning, reversal and affiliate credit. Cursor-paged.',
     inputSchema: {
@@ -259,12 +270,14 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'list_worlds_payouts',
+    operation: 'listWorldEarningPayouts',
     description: 'Your monthly Crossly Carnival payouts.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/worlds/earnings/payouts', {}),
   },
   {
     name: 'get_creator_payout_account',
+    operation: 'getWorldEarningPayoutAccount',
     description:
       'Your creator payout account: your own Stripe account for creator earnings, separate from any store payout account. Status not_started, pending, restricted, active or payouts_unavailable. Until it is active, payouts go to your own store Stripe account.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -272,6 +285,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'start_creator_payout_onboarding',
+    operation: 'createWorldEarningPayoutAccountOnboard',
     description:
       'Start or resume Stripe onboarding for your creator payout account. Returns a one-time Stripe URL to open. The country is fixed once the account exists.',
     inputSchema: {
@@ -288,6 +302,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'list_worlds_affiliate',
+    operation: 'listWorldEarningAffiliate',
     description:
       "Real-goods orders attributed to your worlds (shown, tried on or sold in-world within 60 days): Crossly's fee, your 20% share, posted or void and why.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -295,6 +310,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'get_worlds_economy',
+    operation: 'getWorldEconomy',
     description:
       "The published payout formula: every split, threshold and window, scheduled changes (always 90+ days' notice) and the creator guarantees.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -302,6 +318,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'get_worlds_store',
+    operation: 'getWorldExperienceStore',
     description:
       "An experience's store as you see it: your regional price, odds for paid random items, what you already own.",
     inputSchema: {
@@ -317,6 +334,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'open_worlds_purchase',
+    operation: 'createWorldExperiencePurchase',
     description:
       'Open a purchase sheet for a product (paid access, a pass…). Returns checkoutPath on crossly.net: the player completes payment there, in the Crossly checkout. Nothing is charged by this tool.',
     inputSchema: {
@@ -332,6 +350,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'get_worlds_purchase',
+    operation: 'getWorldPurchase',
     description: 'A purchase sheet: item, price, tax, total, odds, status.',
     inputSchema: {
       type: 'object',
@@ -348,6 +367,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'cancel_worlds_purchase',
+    operation: 'createWorldPurchaseCancel',
     description: 'Cancel an unpaid purchase sheet.',
     inputSchema: {
       type: 'object',
@@ -364,12 +384,14 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'list_worlds_subscriptions',
+    operation: 'listWorldMeSubscriptions',
     description: 'Your experience subscriptions and private servers.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/worlds/me/subscriptions', {}),
   },
   {
     name: 'cancel_worlds_subscription',
+    operation: 'createWorldMeSubscriptionCancel',
     description:
       'Cancel a subscription or private server: no more charges; the benefit lasts to the end of the paid month.',
     inputSchema: {
@@ -387,6 +409,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'get_worlds_private_server_code',
+    operation: 'createWorldMeSubscriptionPrivateServerCode',
     description:
       'A fresh access code for your private server (the previous one stops working). Join with it as reservedCode.',
     inputSchema: {
@@ -404,6 +427,7 @@ export const worldsMoneyTools: ToolDef[] = [
   },
   {
     name: 'refund_worlds_purchase',
+    operation: 'createWorldMeReceiptRefund',
     description:
       'Refund a developer product bought by mistake: within the self-refund window and before the experience granted it.',
     inputSchema: {

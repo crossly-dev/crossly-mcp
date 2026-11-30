@@ -14,6 +14,7 @@ const SLUG = { type: 'string', enum: ['sneaker-row', 'card-district', 'vintage-a
 export const neighbourhoodsTools: ToolDef[] = [
   {
     name: 'list_neighbourhoods',
+    operation: 'listNeighbourhoods',
     description:
       'Every Crossly World neighbourhood street: whether it is open or "Opening soon - N of 6 shops", its shop count, ' +
       'stalls today, the next Night Market / Swap Meet, its anchor (authentication desk, grading desk, fitting rooms, ' +
@@ -23,6 +24,7 @@ export const neighbourhoodsTools: ToolDef[] = [
   },
   {
     name: 'get_neighbourhood',
+    operation: 'getNeighbourhood',
     description: 'One Crossly World neighbourhood street by slug: open state, shops, stalls today, next street event.',
     inputSchema: { type: 'object', properties: { slug: SLUG }, required: ['slug'], additionalProperties: false },
     handler: (args) => {

@@ -11,6 +11,7 @@ import { ToolDef } from './types.js';
 export const vaultMarketsVaultSuggestTools: ToolDef[] = [
   {
     name: 'list_vault_suggestions',
+    operation: 'listVaultMarketVaultSuggestions',
     description: 'What to send to the vault: the user inventory items whose book key has a liquid vault market (liquidity tier A, B or C), best first. Each has a score from 0 to 100 with its reasons, the market (tier, mark and its quality, best bid, best vault ask, spread in basis points), Instant Exit now, the list price, days listed without selling, and the vault fee. Prices are from the Crossly order book; money is in cents of US dollars. Inform only, never advice: send with send_inventory_to_vault only when the user asks.',
     inputSchema: {
       type: 'object',
@@ -24,6 +25,7 @@ export const vaultMarketsVaultSuggestTools: ToolDef[] = [
   },
   {
     name: 'get_vault_suggestion_for_item',
+    operation: 'getVaultMarketVaultSuggestionItem',
     description: 'One inventory item: its vault suggestion, or in plain words why there is none. status is one of: suggested, not_found, no_stock, not_matched (no catalogue match), in_vault (already sent) or no_market (no liquid vault market for its key).',
     inputSchema: {
       type: 'object',

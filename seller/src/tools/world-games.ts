@@ -28,12 +28,14 @@ async function readPackageFolder(folder: string): Promise<Array<{ path: string; 
 export const worldGameTools: ToolDef[] = [
   {
     name: 'list_world_games',
+    operation: 'listWorldGames',
     description: 'The Crossly World Game Directory: every live, reviewed game with its players, places, rewards and contests.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/world/games', {}),
   },
   {
     name: 'get_world_game',
+    operation: 'getWorldGame',
     description: 'One live game: its manifest, its store items (items and passes) and which you own.',
     inputSchema: { type: 'object', properties: { id: ID_ARG }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -43,12 +45,14 @@ export const worldGameTools: ToolDef[] = [
   },
   {
     name: 'list_my_world_game_packages',
+    operation: 'listWorldGamePackages',
     description: 'Your game packages, each with its latest version and review state.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/world/games/packages', {}),
   },
   {
     name: 'get_my_world_game_package',
+    operation: 'getWorldGamePackage',
     description: 'One of your game packages with every version, its review state and the reviewer note.',
     inputSchema: { type: 'object', properties: { id: ID_ARG }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -58,6 +62,7 @@ export const worldGameTools: ToolDef[] = [
   },
   {
     name: 'scaffold_world_game',
+    operation: 'getWorldGameTemplate',
     description: "Start a Crossly World game (or an NFT collection's capability declaration) in a new folder from a template: table (2 players), arena (1-8), object (one piece), collection (capabilities.json). The same files as world-kit init. Then edit it, validate_world_game_package, and submit_world_game_package.",
     inputSchema: {
       type: 'object',
@@ -114,6 +119,7 @@ export const worldGameTools: ToolDef[] = [
   },
   {
     name: 'checkout_world_game_store_item',
+    operation: 'createWorldGameStoreCheckout',
     description: 'Buy an item or pass from a game store: answers a client secret for the payment; the item is yours once it succeeds.',
     inputSchema: { type: 'object', properties: { id: ID_ARG, itemId: { type: 'string', description: 'The store item id from game.json.' } }, required: ['id', 'itemId'], additionalProperties: false },
     handler: (args) => {
@@ -123,12 +129,14 @@ export const worldGameTools: ToolDef[] = [
   },
   {
     name: 'get_my_world_game_rewards',
+    operation: 'listWorldGameRewards',
     description: 'Rewards you won in games: granted, or recorded as unfunded for COSM and CBX.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/world/games/rewards', {}),
   },
   {
     name: 'get_world_game_leaderboard',
+    operation: 'getWorldGameLeaderboard',
     description: 'A live game leaderboard, this week and all time, by its manifest scoring (wins, best points or best time). scoring is null when the game keeps no board.',
     inputSchema: { type: 'object', properties: { id: ID_ARG }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -138,12 +146,14 @@ export const worldGameTools: ToolDef[] = [
   },
   {
     name: 'rate_world_game',
+    operation: 'createWorldGameRating',
     description: 'Rate a game you played, 1 to 5 stars (again replaces it). Only players the server recorded in the game can rate it.',
     inputSchema: { type: 'object', properties: { id: ID_ARG, stars: { type: 'integer', minimum: 1, maximum: 5, description: 'Stars, 1 to 5.' } }, required: ['id', 'stars'], additionalProperties: false },
     handler: (args) => { const { id, stars } = args as { id: string; stars: number }; return apiPost(`/v1/world/games/${encodeURIComponent(id)}/rating`, { stars }); },
   },
   {
     name: 'report_world_game',
+    operation: 'createWorldGameReport',
     description: 'Report a game to Crossly staff. The creator is told the reason, never who reported.',
     inputSchema: { type: 'object', properties: { id: ID_ARG, reason: { type: 'string', enum: ['broken', 'unfair', 'offensive', 'scam', 'other'], description: 'Why.' }, detail: { type: 'string', maxLength: 500, description: 'What happened, optional.' } }, required: ['id', 'reason'], additionalProperties: false },
     handler: (args) => { const { id, ...rest } = args as { id: string } & Record<string, unknown>; return apiPost(`/v1/world/games/${encodeURIComponent(id)}/report`, rest); },

@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from '../api.js';
+import { apiGet, apiPost, STOREFRONT_ID_PROP, storeGet } from '../api.js';
 import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 
 /**
@@ -10,6 +10,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const unitsTools: ToolDef[] = [
   {
     name: 'list_inventory_units',
+    operation: 'listInventoryUnits',
     description:
       'List the individually identified units of an inventory item (serials, IMEIs, licence keys). Each identifier ' +
       'carries a `strength`: `strong` = recorded before the item sold, `good` = recorded at packing, `weak` = first ' +
@@ -33,7 +34,63 @@ export const unitsTools: ToolDef[] = [
       apiGet(`/v1/inventory/${encodeURIComponent(args.inventoryItemId as string)}/units`),
   },
   {
+    name: 'search_units',
+    operation: 'searchInventoryUnits',
+    description:
+      'Search every identified unit of the store across all items: "which console has serial X", "what is in bin ' +
+      'A-3", "every returned unit". Each row names its item, status, location, the order it shipped on and its ' +
+      'identifiers with their `strength`. Read-only. To retire units use adjust_stock with `unitIds` and a ' +
+      'write-off reason; to move them use move_items with `unitIds`. `meta.total` is the match count and ' +
+      '`meta.nextOffset` the next page (absent on the last page).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        q: {
+          type: 'string',
+          maxLength: 120,
+          description:
+            'A serial / IMEI / licence key, or part of one, matched anywhere in an identifier after normalisation ' +
+            '(uppercase, spaces and dashes ignored, so "sn-12 34" finds "SN1234"); also matches the item title or ' +
+            'SKU, case-insensitive. Omit to list every unit.',
+        },
+        status: {
+          type: 'string',
+          enum: ['available', 'reserved', 'sold', 'returned', 'written_off'],
+          description:
+            'Only units in this status. `available` = on the shelf, `reserved` = held for an order, `sold` = ' +
+            'shipped on an order, `returned` = came back and awaits a decision, `written_off` = retired (damaged, ' +
+            'lost). Omit for every status.',
+        },
+        locationId: {
+          type: 'string',
+          description:
+            "UUID of an inventory location (a warehouse, shelf or bin from list_locations): only units placed there. " +
+            'This is the unit\'s own placement, not its item\'s.',
+        },
+        itemId: {
+          type: 'string',
+          description: 'UUID of an inventory item (`inventory_items.id`): only that item\'s units.',
+        },
+        limit: {
+          type: 'integer',
+          minimum: 1,
+          maximum: 100,
+          description: 'Rows per page, 1-100. Default 50.',
+        },
+        offset: {
+          type: 'integer',
+          minimum: 0,
+          description: 'Rows to skip: pass the previous page\'s `meta.nextOffset`. Default 0.',
+        },
+        ...STOREFRONT_ID_PROP,
+      },
+      additionalProperties: false,
+    },
+    handler: (args) => storeGet('/v1/inventory/units', args),
+  },
+  {
     name: 'list_order_units',
+    operation: 'listOrderUnits',
     description:
       'List the identified units that physically shipped on an order — the read to make when a buyer disputes or ' +
       'returns something. Compare the serial on the returned item against this list. An empty list means no identity ' +
@@ -56,6 +113,7 @@ export const unitsTools: ToolDef[] = [
   },
   {
     name: 'record_unit_identifier',
+    operation: 'createInventoryUnitIdentifier',
     description:
       'Record a serial / IMEI / licence key against an inventory item, creating the unit if no unitId is given. ' +
       'Record at INTAKE, before the item sells: an identifier that predates the sale cannot have been chosen to fit a ' +
@@ -141,10 +199,13 @@ export const unitsTools: ToolDef[] = [
   },
   {
     name: 'lookup_unit_by_identifier',
+    operation: 'createInventoryUnitLookup',
     description:
       '"Have I ever seen this serial?" — resolve an identifier to a unit and the order it shipped on. Use when ' +
       'something arrives back with no paperwork: a hit on a DIFFERENT order usually means a mixed-up return rather ' +
-      'than fraud. Scoped to the caller, so it cannot be used to probe another account.',
+      'than fraud. Scoped to the caller, so it cannot be used to probe another account. Send `value` (+ `namespace`) ' +
+      'for one namespace, or `code` alone with whatever a scanner read: a product passport code or passport URL, ' +
+      'else an identifier in any namespace (the answer then carries status, serial and passportCode).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -169,8 +230,15 @@ export const unitsTools: ToolDef[] = [
             '`licence_key` = software/product key, `gtin` = UPC/EAN (identifies the model, so it can match several ' +
             'units), `custom` = your own scheme.',
         },
+        code: {
+          type: 'string',
+          maxLength: 300,
+          description:
+            'Instead of value + namespace: a scanned code, resolved as a product passport code (or the ' +
+            '/shop/passport/<code> URL off its QR), else as an identifier in ANY namespace. Send it alone.',
+        },
       },
-      required: ['value'],
+      required: [],
       additionalProperties: false,
     },
     handler: (args) => apiPost('/v1/inventory/units/lookup', args),

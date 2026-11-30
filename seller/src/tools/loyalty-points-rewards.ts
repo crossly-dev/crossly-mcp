@@ -20,30 +20,35 @@ const REWARD_PROPS = {
 export const loyaltyPointsRewardsTools: ToolDef[] = [
   {
     name: 'list_loyalty_member_points',
+    operation: 'listLoyaltyProgramMemberPoints',
     description: 'A loyalty member’s points history, newest first: purchases, scavenger-hunt prizes, event check-ins, photo reviews, group buys, manual grants and rewards redeemed (negative). customers:read.',
     inputSchema: { type: 'object', properties: { id: str('The member id (from list_loyalty_members).') }, required: ['id'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/loyalty/program/members/${enc(String(args.id))}/points`),
   },
   {
     name: 'grant_loyalty_points',
+    operation: 'createLoyaltyProgramMemberPoint',
     description: 'Give a loyalty member points by hand (1-100,000). The idempotency key makes a retry award once. Raises their balance and lifetime points (a points tier may move), tells them, fires loyalty.points_awarded. customers:write.',
     inputSchema: { type: 'object', properties: { id: str('The member id.'), points: int('Points to give, 1-100000.'), idempotency: str('A unique key for this grant (required): the same key never awards twice.') }, required: ['id', 'points', 'idempotency'], additionalProperties: false },
     handler: ({ id, points, idempotency }) => apiPost(`/v1/loyalty/program/members/${enc(String(id))}/points`, { points }, String(idempotency)),
   },
   {
     name: 'list_loyalty_rewards',
+    operation: 'listLoyaltyRewards',
     description: 'Your loyalty rewards shelf: each reward’s typed perk, points cost, stock left, per-member limit, active flag and how many were redeemed. customers:read.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/loyalty/rewards'),
   },
   {
     name: 'save_loyalty_reward',
+    operation: 'updateLoyaltyRewardByRewardId',
     description: 'Add a reward to the shelf, or replace the one with this rewardId (lowercase letters, digits, - and _). Perks already redeemed stay with their buyers. customers:write.',
     inputSchema: { type: 'object', properties: { rewardId: str('The reward id, e.g. "ten-off".'), ...REWARD_PROPS }, required: ['rewardId', 'perk', 'pointsCost'], additionalProperties: false },
     handler: ({ rewardId, ...body }) => apiPut(`/v1/loyalty/rewards/${enc(String(rewardId))}`, body),
   },
   {
     name: 'delete_loyalty_reward',
+    operation: 'deleteLoyaltyReward',
     description: 'Take a reward off the shelf. Members who redeemed it keep what they got. customers:write.',
     inputSchema: { type: 'object', properties: { rewardId: str('The reward id.') }, required: ['rewardId'], additionalProperties: false },
     handler: (args) => apiDelete(`/v1/loyalty/rewards/${enc(String(args.rewardId))}`),

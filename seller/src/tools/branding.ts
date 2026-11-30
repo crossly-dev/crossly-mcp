@@ -16,7 +16,8 @@ const CONFIG = {
     'format {kind timed|limited_stock|limited_time|first_come|raffle|auction|waitlist|preorder|dutch|waves, raffle {entryOpensAt, entryClosesAt, drawAt, winners}, dutch, waves[], units}; ' +
     'access {modes public|followers|loyalty_tier|token_holders|invite|wholesale_buyers|verified_buyers, regionsAllowed, ageGate, earlyAccess}; ' +
     'limits {perBuyer, perHousehold, perPaymentMethod, cartHoldMinutes}; pricing {priceCents, memberPriceCents}; schedule {timezone, announceAt, countdownAt, goLiveAt (required), endsAt, leftovers close|relist|waitlist_next}; ' +
-    'promotion {notify, featuredRequest, adsCampaignId}; fulfilment. Rule problems come back with their path.',
+    'promotion {notify, featuredRequest, adsCampaignId}; fulfilment; ' +
+    'release {platforms (other marketplaces the drop also publishes to, connected and schedulable; never for raffle, auction, World or wholesale drops), crosslyLeadMinutes (Crossly gets the drop alone this long first), endRule delist|keep|reprice, repriceCents}. Rule problems come back with their path.',
 };
 
 const withKey = (args: Record<string, unknown>) => {
@@ -28,6 +29,7 @@ const enc = (v: unknown) => encodeURIComponent(String(v));
 export const brandingTools: ToolDef[] = [
   {
     name: 'list_branding_drops',
+    operation: 'listBrandingDrops',
     description: "List the seller's drops with phase (announced, countdown, live, paused, over), placements, waves and counts (entries, holding, sold, buyers).",
     inputSchema: {
       type: 'object',
@@ -41,18 +43,27 @@ export const brandingTools: ToolDef[] = [
   },
   {
     name: 'get_branding_drop',
+    operation: 'getBrandingDrop',
     description: 'One drop with its full config, waves and counts.',
     inputSchema: { type: 'object', properties: { id: DROP_ID }, required: ['id'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/branding/drops/${enc(args.id)}`),
   },
   {
     name: 'list_branding_drop_buyers',
+    operation: 'listBrandingDropBuyers',
     description: "A drop's buyers, oldest first: public username, units claimed, order id and when they claimed.",
     inputSchema: { type: 'object', properties: { id: DROP_ID }, required: ['id'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/branding/drops/${enc(args.id)}/buyers`),
   },
   {
+    name: 'list_branding_drop_vault_fulfilment',
+    description: "A vault-held drop's sales the Crossly vault ships (the seller never packs them), oldest first: each order, its state (vault_ships = the vault is shipping it, awaiting_payment = its ship fee is due, shipped) and the tracking.",
+    inputSchema: { type: 'object', properties: { id: DROP_ID }, required: ['id'], additionalProperties: false },
+    handler: (args) => apiGet(`/v1/branding/drops/${enc(args.id)}/vault-fulfilment`),
+  },
+  {
     name: 'create_branding_drop',
+    operation: 'createBrandingDrop',
     description: 'Create a drop as a draft. Returns the drop and any rule problems to fix before publishing.',
     inputSchema: {
       type: 'object',
@@ -73,6 +84,7 @@ export const brandingTools: ToolDef[] = [
   },
   {
     name: 'update_branding_drop',
+    operation: 'updateBrandingDrop',
     description: 'Edit a drop that is not live yet (name, description, cover, config). A published drop refuses rule problems.',
     inputSchema: {
       type: 'object',
@@ -95,6 +107,7 @@ export const brandingTools: ToolDef[] = [
   },
   {
     name: 'publish_branding_drop',
+    operation: 'createBrandingDropPublish',
     description: 'Publish a drop: scheduled, or sent for review for a brand partner without self-publish. Brand partners need a verified business on Stripe (403 business_verification_required).',
     inputSchema: { type: 'object', properties: { id: DROP_ID, ...IDEMPOTENCY_PROP }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -104,6 +117,7 @@ export const brandingTools: ToolDef[] = [
   },
   {
     name: 'control_branding_drop',
+    operation: 'createBrandingDropControl',
     description: 'Live controls on a drop: pause, resume, extend (with endsAt), release-wave, end, draw (raffle).',
     inputSchema: {
       type: 'object',
@@ -123,15 +137,32 @@ export const brandingTools: ToolDef[] = [
     handler: (args) => apiPost(`/v1/branding/drops/${enc(args.id)}/controls/${enc(args.control)}`, args.endsAt ? { endsAt: args.endsAt } : {}),
   },
   {
+    name: 'retry_branding_drop_release',
+    operation: 'createBrandingDropReleaseRetry',
+    description:
+      "Drop everywhere: resend one marketplace's failed publishes of a released drop (one of its config.release.platforms). Only listings not already selling there are sent. " +
+      'get_branding_drop shows each marketplace in releases (scheduled, publishing, published, failed, delisted). 409 before the marketplaces have had their turn or once the drop is over.',
+    inputSchema: {
+      type: 'object',
+      properties: { id: DROP_ID, platform: { type: 'string', maxLength: 40, description: 'The marketplace id, e.g. ebay (one of the drop releasePlatforms).' }, ...IDEMPOTENCY_PROP },
+      required: ['id', 'platform'],
+      additionalProperties: false,
+    },
+    handler: (args) => {
+      const { idempotencyKey, rest } = withKey(args);
+      return apiPost(`/v1/branding/drops/${enc(rest.id)}/releases/${enc(rest.platform)}/retry`, {}, idempotencyKey);
+    },
+  },
+  {
     name: 'get_share_image',
     description:
-      'The share card (1200x630 og:image) of one of your group buys, drops or events, for posts and messages: { kind, imageUrl, pageUrl, bucket, title, description }. ' +
+      'The share card (1200x630 og:image) of one of your group buys, drops, events or live shows, for posts and messages (and Instagram / TikTok): { kind, imageUrl, pageUrl, bucket, title, description }. ' +
       'The image changes only when its state bucket does (progress in tenths, tier reached, time left, sold out). Any visibility, drafts too.',
     inputSchema: {
       type: 'object',
       properties: {
-        kind: { type: 'string', enum: ['group-buys', 'drops', 'events'], description: 'What the card is of: a group buy, a drop or an event.' },
-        ref: { type: 'string', description: 'The group buy or drop id, or the event slug.' },
+        kind: { type: 'string', enum: ['group-buys', 'drops', 'events', 'live-shows'], description: 'What the card is of: a group buy, a drop, an event or a live show.' },
+        ref: { type: 'string', description: 'The group buy, drop or live show id, or the event slug.' },
       },
       required: ['kind', 'ref'],
       additionalProperties: false,
@@ -144,10 +175,13 @@ export const brandingTools: ToolDef[] = [
           ? apiGet(`/v1/share-images/drops/${enc(args.ref)}`)
           : args.kind === 'events'
             ? apiGet(`/v1/share-images/events/${enc(args.ref)}`)
-            : Promise.reject(new Error('kind must be group-buys, drops or events')),
+            : args.kind === 'live-shows'
+              ? apiGet(`/v1/share-images/live-shows/${enc(args.ref)}`)
+              : Promise.reject(new Error('kind must be group-buys, drops, events or live-shows')),
   },
   {
     name: 'start_restock_run',
+    operation: 'createBrandingDropRestockRun',
     description:
       'Start a restock run on one of your drops that sold out or ended: a link-only group buy on one of its restocked listings (2 or more in stock). ' +
       'Its waitlisted, raffle-losing and notify entrants are told and may join first for priorityHours; then anyone with the link. One run per drop. ' +
@@ -188,18 +222,21 @@ export const brandingTools: ToolDef[] = [
   },
   {
     name: 'delete_branding_drop',
+    operation: 'deleteBrandingDrop',
     description: 'Delete a draft drop, or cancel a scheduled one. A live drop is ended with control_branding_drop end.',
     inputSchema: { type: 'object', properties: { id: DROP_ID }, required: ['id'], additionalProperties: false },
     handler: (args) => apiDelete(`/v1/branding/drops/${enc(args.id)}`),
   },
   {
     name: 'list_branding_events',
+    operation: 'getBrandingEvent',
     description: "The seller's events: upcoming grouped by date (today, this_week, later), or past.",
     inputSchema: { type: 'object', properties: { scope: { type: 'string', enum: ['upcoming', 'past'], default: 'upcoming', description: 'upcoming = events not over yet, grouped today / this_week / later; past = events that have ended.' } }, additionalProperties: false },
     handler: (args) => apiGet('/v1/branding/events', args),
   },
   {
     name: 'save_branding_event_settings',
+    operation: 'updateBrandingEventSetting',
     description: "Save an event's full settings (where online|live|world|in_person, access, reminders, check-in, recording, linked drops) and up to 10 ticket tiers.",
     inputSchema: {
       type: 'object',
@@ -225,12 +262,14 @@ export const brandingTools: ToolDef[] = [
   },
   {
     name: 'check_in_branding_ticket',
+    operation: 'createBrandingEventCheckIn',
     description: 'Check a ticket in at the door by its QR token.',
     inputSchema: { type: 'object', properties: { id: EVENT_ID, qrToken: { type: 'string', description: "The token encoded in the attendee's ticket QR code, as scanned at the door." } }, required: ['id', 'qrToken'], additionalProperties: false },
     handler: (args) => apiPost(`/v1/branding/events/${enc(args.id)}/check-in`, { qrToken: args.qrToken }),
   },
   {
     name: 'message_branding_event_attendees',
+    operation: 'createBrandingEventMessage',
     description: "Message an event's attendees (all, going, or ticketed). One message per 10 minutes.",
     inputSchema: {
       type: 'object',
@@ -246,18 +285,21 @@ export const brandingTools: ToolDef[] = [
   },
   {
     name: 'cancel_branding_event',
+    operation: 'createBrandingEventCancel',
     description: 'Cancel a published event with the reason attendees see.',
     inputSchema: { type: 'object', properties: { id: EVENT_ID, reason: { type: 'string', maxLength: 500, description: 'Why the event is cancelled, shown to attendees, up to 500 characters.' } }, required: ['id', 'reason'], additionalProperties: false },
     handler: (args) => apiPost(`/v1/branding/events/${enc(args.id)}/cancel`, { reason: args.reason }),
   },
   {
     name: 'get_brand_profile',
+    operation: 'getBrandingBrand',
     description: "The approved brand partner's profile: name, logo, banner, story, links, verified badge.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/branding/brand'),
   },
   {
     name: 'update_brand_profile',
+    operation: 'updateBrandingBrand',
     description: 'Edit the brand profile: logoUrl, bannerUrl, story, links (label + https url, up to 12).',
     inputSchema: {
       type: 'object',
@@ -273,18 +315,21 @@ export const brandingTools: ToolDef[] = [
   },
   {
     name: 'list_brand_authorised_sellers',
+    operation: 'listBrandingBrandSellers',
     description: 'The stores authorised to sell your brand (approved brand partners), with store name and status (active or revoked).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/branding/brand/sellers'),
   },
   {
     name: 'search_brand_seller_stores',
+    operation: 'listBrandingBrandSellerSearch',
     description: 'Find a store to authorise by its store name or slug; returns sellerUserId, store name and slug.',
     inputSchema: { type: 'object', properties: { q: { type: 'string', minLength: 2, maxLength: 80, description: 'Part of the store name or slug, at least 2 characters.' } }, required: ['q'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/branding/brand/sellers/search?q=${enc(args.q)}`),
   },
   {
     name: 'set_brand_authorised_seller',
+    operation: 'updateBrandingBrandSeller',
     description: 'Authorise a seller (status active) to sell your brand with the authorised badge, or revoke them (status revoked).',
     inputSchema: {
       type: 'object',
@@ -300,24 +345,28 @@ export const brandingTools: ToolDef[] = [
   },
   {
     name: 'get_brand_terms',
+    operation: 'getBrandingBrandTerm',
     description: "Your brand partner terms (fee, drops per month, units per drop, self-publish, pre-bids, promotion tier), this month's drop usage and the terms history.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/branding/brand/terms'),
   },
   {
     name: 'get_business_verification',
+    operation: 'getBrandingBusinessVerification',
     description: "Whether the seller's Stripe account is a verified business (company, EIN / tax id verified, payouts on), with the reasons and the page to fix it. Every drop publish and the brand application need it.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/branding/business-verification'),
   },
   {
     name: 'get_branding_settings',
+    operation: 'getBrandingSetting',
     description: "The store's Branding defaults new drops start from: timezone, notifyFollowers, botQueue, botCaptcha, cartHoldMinutes, leftovers (close|relist|waitlist_next).",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/branding/settings'),
   },
   {
     name: 'update_branding_settings',
+    operation: 'updateBrandingSetting',
     description: "Change the store's Branding defaults (any subset).",
     inputSchema: {
       type: 'object',

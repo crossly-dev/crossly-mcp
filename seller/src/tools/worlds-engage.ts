@@ -23,6 +23,7 @@ const WHEN = { type: 'string', format: 'date-time', description: 'ISO 8601 date-
 export const worldsEngageTools: ToolDef[] = [
   {
     name: 'list_worlds_notification_templates',
+    operation: 'listWorldExperienceNotificationTemplates',
     description: 'An experience\'s notification templates with their review status (approved ones can be sent).',
     inputSchema: { type: 'object', properties: { experienceId: EXP }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -32,6 +33,7 @@ export const worldsEngageTools: ToolDef[] = [
   },
   {
     name: 'save_worlds_notification_template',
+    operation: 'updateWorldExperienceNotificationTemplate',
     description: 'Create or reword a notification template. Title ≤ 60, body ≤ 180 characters, up to 5 {placeholders}, no links. Clean words are approved at once; flagged words wait for Crossly review. Rewording re-reviews.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, key: KEY, title: { type: 'string', maxLength: 60, description: 'Notification title; may use {placeholders}.' }, body: { type: 'string', maxLength: 180, description: 'Notification text; may use {placeholders}. Links send it to human review.' } }, required: ['experienceId', 'key', 'title', 'body'], additionalProperties: false },
     handler: (args) => {
@@ -41,6 +43,7 @@ export const worldsEngageTools: ToolDef[] = [
   },
   {
     name: 'retire_worlds_notification_template',
+    operation: 'createWorldExperienceNotificationTemplateRetire',
     description: 'Retire a notification template: sends by its key stop.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, key: KEY }, required: ['experienceId', 'key'], additionalProperties: false },
     handler: (args) => {
@@ -50,6 +53,7 @@ export const worldsEngageTools: ToolDef[] = [
   },
   {
     name: 'send_worlds_notification',
+    operation: 'createWorldExperienceNotification',
     description: 'Send an approved template to players by their per-experience id (sub; up to 100). Returns per player sent or suppressed with the reason (not_opted_in, player_daily_limit, quiet_hours, under_13, …).',
     inputSchema: { type: 'object', properties: { experienceId: EXP, subs: { type: 'array', items: { type: 'string', maxLength: 64 }, minItems: 1, maxItems: 100, description: 'Player subject ids (the pairwise ids your experience sees), 1–100.' }, templateKey: KEY, vars: VARS }, required: ['experienceId', 'subs', 'templateKey'], additionalProperties: false },
     handler: (args) => {
@@ -59,6 +63,7 @@ export const worldsEngageTools: ToolDef[] = [
   },
   {
     name: 'worlds_notification_report',
+    operation: 'getWorldExperienceNotificationReport',
     description: 'Notification sends over the last N days (1–90, default 7): delivered, suppressed by reason, per template, and how many players turned notifications on.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, days: { type: 'integer', minimum: 1, maximum: 90, description: 'How many days back the report covers (default 7).' } }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -68,6 +73,7 @@ export const worldsEngageTools: ToolDef[] = [
   },
   {
     name: 'list_worlds_experience_events',
+    operation: 'listWorldExperienceExperienceEvents',
     description: 'An experience\'s scheduled Experience Events (upcoming, live, last 30 days) with RSVP counts.',
     inputSchema: { type: 'object', properties: { experienceId: EXP }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -77,6 +83,7 @@ export const worldsEngageTools: ToolDef[] = [
   },
   {
     name: 'schedule_worlds_experience_event',
+    operation: 'createWorldExperienceExperienceEvent',
     description: 'Schedule an Experience Event shown on the game\'s card and the Carnival Plaza\'s "Coming up" board (5 min–14 days long, ≤ 180 days ahead). With liveEventId it follows that live-ops event\'s schedule (omit startsAt/endsAt).',
     inputSchema: {
       type: 'object',
@@ -94,6 +101,7 @@ export const worldsEngageTools: ToolDef[] = [
   },
   {
     name: 'update_worlds_experience_event',
+    operation: 'updateWorldExperienceExperienceEvent',
     description: 'Change an Experience Event. A started event keeps its start; a new start time earns RSVPs a new reminder.',
     inputSchema: {
       type: 'object',
@@ -108,6 +116,7 @@ export const worldsEngageTools: ToolDef[] = [
   },
   {
     name: 'cancel_worlds_experience_event',
+    operation: 'createWorldExperienceExperienceEventCancel',
     description: 'Cancel an Experience Event (it leaves the game\'s card; no reminder goes out).',
     inputSchema: { type: 'object', properties: { experienceId: EXP, eventId: EVENT }, required: ['experienceId', 'eventId'], additionalProperties: false },
     handler: (args) => {
@@ -117,6 +126,7 @@ export const worldsEngageTools: ToolDef[] = [
   },
   {
     name: 'upcoming_worlds_experience_events',
+    operation: 'listWorldExperienceEventUpcoming',
     description: 'Events across public Crossly Carnival experiences in the next 7 days (and live now), soonest first.',
     inputSchema: { type: 'object', properties: { limit: { type: 'integer', minimum: 1, maximum: 50, description: 'How many upcoming events (default 20).' } }, additionalProperties: false },
     handler: (args) => {
@@ -126,6 +136,7 @@ export const worldsEngageTools: ToolDef[] = [
   },
   {
     name: 'rsvp_worlds_experience_event',
+    operation: 'createWorldExperienceExperienceEventRsvp',
     description: 'RSVP to an Experience Event (going: true) or take it back. remind: true also turns the experience\'s notifications on for the 15-minute reminder.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, eventId: EVENT, going: { type: 'boolean', description: 'true = going, false = withdraw the RSVP.' }, remind: { type: 'boolean', description: 'Send a reminder push 15 minutes before (also turns the experience notifications on).' } }, required: ['experienceId', 'eventId', 'going'], additionalProperties: false },
     handler: (args) => {
@@ -135,6 +146,7 @@ export const worldsEngageTools: ToolDef[] = [
   },
   {
     name: 'set_worlds_notification_opt_in',
+    operation: 'updateWorldExperienceNotificationOptIn',
     description: 'Turn an experience\'s notifications on or off for you.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, optedIn: { type: 'boolean', description: 'true = receive this experience notifications, false = stop them.' } }, required: ['experienceId', 'optedIn'], additionalProperties: false },
     handler: (args) => {
@@ -144,6 +156,7 @@ export const worldsEngageTools: ToolDef[] = [
   },
   {
     name: 'get_worlds_notification_opt_in',
+    operation: 'getWorldExperienceNotificationOptIn',
     description: 'Whether you turned the notifications of an experience on.',
     inputSchema: { type: 'object', properties: { experienceId: EXP }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -153,18 +166,21 @@ export const worldsEngageTools: ToolDef[] = [
   },
   {
     name: 'list_my_worlds_notification_opt_ins',
+    operation: 'listWorldMeNotificationOptIns',
     description: 'Every Crossly Carnival experience whose notifications you turned on.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet(`/v1/worlds/me/notification-opt-ins`, {}),
   },
   {
     name: 'list_my_worlds_experience_events',
+    operation: 'listWorldMeExperienceEvents',
     description: 'Experience Events you RSVPed to that have not ended.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet(`/v1/worlds/me/experience-events`, {}),
   },
   {
     name: 'upcoming_worlds_experience_events_for',
+    operation: 'listWorldExperienceExperienceEventUpcoming',
     description: 'The upcoming and live Experience Events of one experience as players see them, with whether you are going.',
     inputSchema: { type: 'object', properties: { experienceId: EXP }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {

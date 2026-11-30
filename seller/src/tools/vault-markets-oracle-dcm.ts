@@ -11,12 +11,14 @@ import { ToolDef } from './types.js';
 export const vaultMarketsOracleDcmTools: ToolDef[] = [
   {
     name: 'get_vault_markets_oracle',
+    operation: 'getVaultMarketOracle',
     description: 'Crossly as an oracle publisher: whether it is configured (open, missing env names), the network ("pyth" or "switchboard"), the ed25519 signer key, each published index feed with its latest attempt (status "published", "skipped" with a reason, or "failed"), and 24 hour counts. Only built-in indexes priced from A/B marks are published.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/oracle', {}),
   },
   {
     name: 'get_vault_markets_oracle_value',
+    operation: 'getVaultMarketOracleBySlug',
     description: 'The latest published oracle value for a Crossly index: level, fixed-point price and confidence at the feed exponent, confidenceBps (basis points), stalenessSec, coverageBps, the exact signed message with its ed25519 signature (base64) and signer key, ageSec and fresh.',
     inputSchema: {
       type: 'object',
@@ -33,6 +35,7 @@ export const vaultMarketsOracleDcmTools: ToolDef[] = [
   },
   {
     name: 'list_vault_markets_oracle_history',
+    operation: 'listVaultMarketOracleHistory',
     description: 'Recent oracle publish attempts for a Crossly index over 30 days, newest first: "published", "skipped" (with reasonText, for example too few items priced today or marks too old) or "failed" (with the error).',
     inputSchema: {
       type: 'object',
@@ -51,12 +54,14 @@ export const vaultMarketsOracleDcmTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_dcm',
+    operation: 'getVaultMarketDcm',
     description: 'The partner exchange (DCM) that lists and clears futures and options on Crossly indexes, whether it is configured (open, missing env names), and its contracts as last read: kind ("perp", "future" or "option"), the index each settles on, multiplier (dollars per index point), tick, expiry, strike. Read-only: Crossly is the index licensor and data provider, never the venue.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/dcm', {}),
   },
   {
     name: 'get_vault_markets_dcm_contract',
+    operation: 'getVaultMarketDcmContract',
     description: 'One partner exchange contract: its spec, its funding prints newest first (rateBps per period; positive means longs pay shorts; the partner settles funding), annualisedBps over the last 21 prints, and the Crossly index level it settles on.',
     inputSchema: {
       type: 'object',
@@ -73,6 +78,7 @@ export const vaultMarketsOracleDcmTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_dcm_book',
+    operation: 'getVaultMarketDcmContractBook',
     description: 'The partner exchange live order book for a contract (cached 5 seconds): bids and asks as price (index points) and size (contracts), markPrice, indexPrice, lastPrice, openInterest, volume24h, spreadBps and basisBps (mark over the Crossly index, basis points). Read-only.',
     inputSchema: {
       type: 'object',
@@ -89,6 +95,7 @@ export const vaultMarketsOracleDcmTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_dcm_options_inputs',
+    operation: 'getVaultMarketDcmOptionsInput',
     description: 'Options inputs for a Crossly index (indexes only, never a single item): realised volatility from weekly returns (volBps, raw and Geltner-desmoothed, basis points a year), the forward (the partner future mark, else the Crossly close), and Black-76 price, delta, gamma, vega (per vol point) and theta (per day) on a strike x expiry grid and for each option the partner lists. Model inputs, not quotes.',
     inputSchema: {
       type: 'object',
@@ -105,6 +112,7 @@ export const vaultMarketsOracleDcmTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_dcm_positions',
+    operation: 'getVaultMarketDcmPosition',
     description: 'The partner exchange account linked to your account (or to a firm sub-account) and its positions, read-only: symbol, side ("long" or "short"), contracts, entry and mark price (index points), unrealizedPnlCents, marginCents and notionalCents (cents of US dollars), liquidation price. Futures on category indexes count as portfolio-margin hedges for that account. linked is false until you link with link_vault_markets_dcm_account.',
     inputSchema: {
       type: 'object',
@@ -120,6 +128,7 @@ export const vaultMarketsOracleDcmTools: ToolDef[] = [
   },
   {
     name: 'link_vault_markets_dcm_account',
+    operation: 'createVaultMarketDcmLink',
     description: 'Link your partner exchange account so Crossly can show its positions. The partner must confirm the one-time code it gave you; the code is never stored. Read-only: Crossly never trades on the account.',
     inputSchema: {
       type: 'object',
@@ -138,6 +147,7 @@ export const vaultMarketsOracleDcmTools: ToolDef[] = [
   },
   {
     name: 'unlink_vault_markets_dcm_account',
+    operation: 'createVaultMarketDcmUnlink',
     description: 'Unlink the partner exchange account from your account (or a firm sub-account you manage): Crossly stops reading its positions and its hedges leave portfolio margin.',
     inputSchema: {
       type: 'object',

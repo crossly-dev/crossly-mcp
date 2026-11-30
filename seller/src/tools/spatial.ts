@@ -15,6 +15,7 @@ const withStore = (args: unknown, body: Record<string, unknown> = {}): Record<st
 export const spatialTools: ToolDef[] = [
   {
     name: 'list_spatial_scenes',
+    operation: 'listSpatialScenes',
     description:
       'The rooms on this account: one per market category the seller holds catalog-resolved '
       + 'stock in (cards, sneakers, vinyl, watches, and so on), plus a warehouse. '
@@ -31,6 +32,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'create_spatial_scene',
+    operation: 'createSpatialScene',
     description: 'Start a Crossly World room of your own: kind collection (items on shelves) or warehouse (racks you arrange). Private until you make it public.',
     inputSchema: {
       type: 'object',
@@ -46,6 +48,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'rename_spatial_scene',
+    operation: 'createSpatialSceneRename',
     description: 'Rename one of your Crossly World rooms.',
     inputSchema: {
       type: 'object',
@@ -60,6 +63,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'set_spatial_scene_visibility',
+    operation: 'createSpatialSceneVisibility',
     description: 'Make one of your Crossly World rooms private, unlisted (anyone with the link) or public (in the lobby).',
     inputSchema: {
       type: 'object',
@@ -74,6 +78,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'update_spatial_scene_settings',
+    operation: 'updateSpatialSceneSetting',
     description: 'How one of your Crossly World rooms is laid out: groupBy and sortBy keys (up to 4 each), theme, overlay, and the arrival camera.',
     inputSchema: {
       type: 'object',
@@ -94,6 +99,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'list_public_spatial_scenes',
+    operation: 'listSpatialPublic',
     description:
       'Public collection rooms on this Crossly instance that anyone can open — the directory '
       + 'behind world-hopping between collectors. A room is listed once its owner '
@@ -113,6 +119,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'get_spatial_scene',
+    operation: 'getSpatialScene',
     description:
       'One solved room: the container geometry, where every item sits, and the items themselves. '
       + 'HOW TO READ IT: all dimensions are METRES and match the real physical object, so they '
@@ -144,6 +151,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'get_public_spatial_scene',
+    operation: 'getSpatialPublic',
     description:
       'A shared room opened by its public slug — somebody else\'s collection, as a visitor '
       + 'sees it. Take the slug from list_public_spatial_scenes, or from a share link. '
@@ -178,6 +186,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'get_public_spatial_scene_offers',
+    operation: 'listSpatialPublicOffers',
     description:
       'What is actually for sale in a shared room: price, remaining stock, condition and '
       + 'grade, one entry per buyable object. '
@@ -215,6 +224,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'get_spatial_movements',
+    operation: 'listSpatialSceneMovements',
     description:
       'Stock MOVEMENTS in one of the seller\'s rooms over a time window — where things went, '
       + 'as opposed to where they currently sit. One row per physical transition: the item, '
@@ -271,6 +281,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'get_spatial_warehouse',
+    operation: 'getSpatialSceneWarehouse',
     description:
       'The seller\'s WAREHOUSE room as it stands: every rack (pallet rack, shelving, garment '
       + 'rail, floor tote), its location `code`, where it stands on the floor in metres, its '
@@ -296,6 +307,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'list_spatial_streets',
+    operation: 'listSpatialStreets',
     description:
       'Every street in the world: `slug`, `name`, `plotCount` and how many plots are `occupied`. '
       + '`platform: true` is Crossly\'s own Main Street, where every public shop has a plot.',
@@ -304,6 +316,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'get_spatial_street',
+    operation: 'getSpatialStreet',
     description:
       'One street, plot by plot from the entrance: each plot\'s `address` (`<street>/<number>`, '
       + 'stable while the shop stands there), human `label` ("12 Main Street"), and `shop` — the '
@@ -325,6 +338,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'resolve_spatial_address',
+    operation: 'getSpatialAddress',
     description:
       'The shop at a street address: `publicSlug` (use it with get_public_spatial_scene) and `name`. '
       + '404 when the plot is vacant or its shop is not public.',
@@ -344,12 +358,14 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'get_spatial_shop_addresses',
+    operation: 'listSpatialShopAddresses',
     description: 'The addresses of the seller\'s own shop — one per street it stands on, Main Street first.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/spatial/shop/addresses'),
   },
   {
     name: 'claim_spatial_street_plot',
+    operation: 'createSpatialStreetClaim',
     description:
       'Put the seller\'s shop on an OPEN street: it takes the lowest vacant plot and the reply is its '
       + '`index` and `address`; calling again returns the plot it already has. The shop must be '
@@ -367,6 +383,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'leave_spatial_street',
+    operation: 'deleteSpatialStreetPlot',
     description:
       'Take the seller\'s shop off a street. The plot goes vacant and its address may be taken by '
       + 'another shop — tell the seller that before doing it.',
@@ -383,6 +400,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'get_spatial_plot_quote',
+    operation: 'getSpatialStreetPlotQuote',
     description: 'What a street plot costs: `priceCents` (paid in CBX at spot), `maintenanceWeeklyCents`, weeks included with a purchase, and whether it is `buyable` now. Plots 1-2 on every street are newcomer plots and are never sold.',
     inputSchema: { type: 'object', properties: { street: { type: 'string', description: 'Street slug, e.g. main-street.' }, number: { type: 'integer', description: 'House number (1 is the first plot).' } }, required: ['street', 'number'], additionalProperties: false },
     handler: (args) => {
@@ -392,24 +410,28 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'get_spatial_street_founding',
+    operation: 'getSpatialStreetFounding',
     description: 'What founding a street costs: `priceCents` (the premium, paid in CBX at spot), `maintenanceWeeklyCents` upkeep, `includedWeeks`, `plots`, `maxPerOwner`, `admissions` (open | apply | invite), `cbx` {open, reason} -- closed until CBX is minted -- and `refusal`: why the seller cannot ask yet, or null.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/spatial/streets/founding'),
   },
   {
     name: 'get_my_spatial_streets',
+    operation: 'listSpatialStreetMine',
     description: 'The streets a store holds (a street is a STORE\'s; `storefrontId`, else the default store): `status` (pending review, approved, founding, active, dormant, rejected, released), `upkeep` (active / grace / delinquent -- a delinquent owner collects no stall rent; three weeks late it is foreclosed), `paidThrough`, `admission`, `occupied` of `plotCount`, `pendingApplications`, `reviewNote`.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP }, additionalProperties: false },
     handler: (args) => storeGet('/v1/spatial/streets/mine', args as Record<string, unknown>),
   },
   {
     name: 'request_spatial_street',
+    operation: 'createSpatialStreetRequest',
     description: 'Ask to found a street. Free: Crossly reviews the name first; nothing is paid until found_spatial_street. Needs a public shop; one street per store, and the street is that store\'s. Crossly\'s own streets are never available.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP, name: { type: 'string', description: 'Street name, 3-32 characters.' }, slug: { type: 'string', description: 'Web address, e.g. arcade-row (derived from the name when omitted).' }, admission: { type: 'string', enum: ['open', 'apply', 'invite'], description: 'How shops get a plot.' } }, required: ['name'], additionalProperties: false },
     handler: (args) => storeSend('POST', '/v1/spatial/streets/requests', args as Record<string, unknown>),
   },
   {
     name: 'found_spatial_street',
+    operation: 'createSpatialStreetRequestFound',
     description: 'Found an approved street: pays the premium from the seller\'s EARNED CBX at spot and opens it. SPENDS MONEY: confirm the price with the seller first (get_spatial_street_founding). Refused until CBX is minted.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP, id: { type: 'string', description: 'Street id from get_my_spatial_streets.' } }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -419,6 +441,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'pay_spatial_street_upkeep',
+    operation: 'createSpatialStreetOwnedUpkeep',
     description: 'Pay a founded street\'s upkeep forward, 1-12 weeks, in CBX. SPENDS MONEY: confirm with the seller.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP, id: { type: 'string', description: 'Street id from get_my_spatial_streets.' }, weeks: { type: 'integer', description: 'Weeks to pay, 1-12.' } }, required: ['id', 'weeks'], additionalProperties: false },
     handler: (args) => {
@@ -428,12 +451,14 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'get_spatial_property',
+    operation: 'getSpatialProperty',
     description: 'The seller\'s plots (address, price, weekly maintenance, `paidThrough`, `status`: active / grace / delinquent) with any lease, and the leases they rent as a tenant. A delinquent owner cannot collect rent; three weeks late a deed is foreclosed.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP }, required: [], additionalProperties: false },
     handler: (args) => storeGet('/v1/spatial/property', withStore(args)),
   },
   {
     name: 'buy_spatial_plot',
+    operation: 'createSpatialStreetPlotBuy',
     description: 'Buy a vacant plot from Crossly with the seller\'s EARNED CBX at spot; their shop moves onto it and the first weeks of maintenance are included. SPENDS MONEY: confirm the quoted price with the seller first (get_spatial_plot_quote).',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP, street: { type: 'string', description: 'Street slug.' }, number: { type: 'integer', description: 'House number.' } }, required: ['street', 'number'], additionalProperties: false },
     handler: (args) => {
@@ -443,6 +468,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'pay_spatial_plot_maintenance',
+    operation: 'createSpatialPropertyDeedMaintenance',
     description: 'Pay a plot\'s maintenance forward, 1-12 weeks, in CBX. SPENDS MONEY: confirm with the seller.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP, deedId: { type: 'string', description: 'Deed id from get_spatial_property.' }, weeks: { type: 'integer', description: 'Weeks to pay, 1-12.' } }, required: ['deedId', 'weeks'], additionalProperties: false },
     handler: (args) => {
@@ -452,6 +478,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'offer_spatial_plot_lease',
+    operation: 'createSpatialPropertyDeedLease',
     description: 'Offer a vacant plot the seller owns for lease at a weekly rent in cents ($1-$5,000). Terms freeze when a tenant accepts.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP, deedId: { type: 'string', description: 'Deed id.' }, rentWeeklyCents: { type: 'integer', description: 'Weekly rent in cents.' } }, required: ['deedId', 'rentWeeklyCents'], additionalProperties: false },
     handler: (args) => {
@@ -461,6 +488,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'accept_spatial_plot_lease',
+    operation: 'createSpatialPropertyLeaseAccept',
     description: 'Take a plot on lease: pays the first week to the owner in EARNED CBX and moves the seller\'s public shop onto it. SPENDS MONEY: confirm with the seller.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP, leaseId: { type: 'string', description: 'Lease id (an offered lease on the street).' } }, required: ['leaseId'], additionalProperties: false },
     handler: (args) => {
@@ -470,6 +498,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'pay_spatial_plot_rent',
+    operation: 'createSpatialPropertyLeaseRent',
     description: 'Pay rent forward, 1-12 weeks. While the owner is delinquent the rent is waived, never collected. SPENDS MONEY: confirm with the seller.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP, leaseId: { type: 'string', description: 'Lease id.' }, weeks: { type: 'integer', description: 'Weeks, 1-12.' } }, required: ['leaseId', 'weeks'], additionalProperties: false },
     handler: (args) => {
@@ -479,6 +508,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'end_spatial_plot_lease',
+    operation: 'createSpatialPropertyLeaseEnd',
     description: 'End a lease as owner or tenant. The tenant\'s showroom leaves the plot (it stays findable by search and on its profile).',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP, leaseId: { type: 'string', description: 'Lease id.' } }, required: ['leaseId'], additionalProperties: false },
     handler: (args) => {
@@ -488,6 +518,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'get_spatial_shop_staff',
+    operation: 'getSpatialShopStaff',
     description: 'The seller\'s shop staff: people holding a `staff` grant, who may arrange the shop and move its stock and nothing else. Each has `grantId`, `name`, `wageWeeklyCents` (paid by the seller in CBX), `wagePaidThrough`, and `pending` for an invite not yet accepted.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP }, required: [], additionalProperties: false },
     handler: (args) => {
@@ -496,6 +527,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'list_spatial_staffing',
+    operation: 'listSpatialStaffing',
     description: 'Shops the seller works in as staff, with their wage.',
     inputSchema: { type: 'object', properties: {  }, required: [], additionalProperties: false },
     handler: () => {
@@ -504,6 +536,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'set_spatial_staff_wage',
+    operation: 'updateSpatialShopStaffWage',
     description: 'Set a staff member\'s weekly wage in cents ($1-$2,000), or null to clear it. Setting a wage does not pay it.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP, grantId: { type: 'string', description: 'Staff grant id from get_spatial_shop_staff.' }, wageWeeklyCents: { type: 'integer', description: 'Weekly wage in cents, or null to clear.' } }, required: ['grantId', 'wageWeeklyCents'], additionalProperties: false },
     handler: (args) => {
@@ -513,6 +546,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'pay_spatial_staff',
+    operation: 'createSpatialShopStaffPay',
     description: 'Pay a staff member\'s wage forward, 1-4 weeks, from the seller\'s EARNED CBX. SPENDS MONEY: confirm the amount with the seller first.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP, grantId: { type: 'string', description: 'Staff grant id.' }, weeks: { type: 'integer', description: 'Weeks to pay, 1-4.' } }, required: ['grantId', 'weeks'], additionalProperties: false },
     handler: (args) => {
@@ -522,6 +556,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'list_spatial_deed_listings',
+    operation: 'listSpatialDeedListings',
     description: 'Plots for resale, cheapest first: address, priceCents (paid in CBX at spot), Crossly\'s feeCents (the 2% CBX skim), weekly maintenance, and the deed\'s status and paidThrough (a buyer inherits the maintenance clock).',
     inputSchema: { type: 'object', properties: { street: { type: 'string', description: 'Optional street slug to narrow to.' } }, required: [], additionalProperties: false },
     handler: (args) => {
@@ -531,6 +566,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'list_spatial_deed_for_sale',
+    operation: 'createSpatialPropertyDeedList',
     description: 'List a plot the seller owns for resale at an asking price in cents ($1-$100,000). Maintenance must be current; a lease on it carries on with the buyer.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP, deedId: { type: 'string', description: 'Deed id from get_spatial_property.' }, priceCents: { type: 'integer', description: 'Asking price in cents.' } }, required: ['deedId', 'priceCents'], additionalProperties: false },
     handler: (args) => {
@@ -540,6 +576,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'cancel_spatial_deed_listing',
+    operation: 'createSpatialPropertyListingCancel',
     description: 'Take the seller\'s plot off the resale market.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP, listingId: { type: 'string', description: 'Listing id.' } }, required: ['listingId'], additionalProperties: false },
     handler: (args) => {
@@ -549,6 +586,7 @@ export const spatialTools: ToolDef[] = [
   },
   {
     name: 'buy_spatial_deed',
+    operation: 'createSpatialPropertyListingBuy',
     description: 'Buy a plot on the resale market with the seller\'s EARNED CBX; the deed, its maintenance clock and any lease pass to them, and their shop moves on if the plot is vacant. SPENDS MONEY: confirm the price with the seller first.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP, listingId: { type: 'string', description: 'Listing id from list_spatial_deed_listings.' } }, required: ['listingId'], additionalProperties: false },
     handler: (args) => {

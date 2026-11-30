@@ -45,7 +45,7 @@ beforeEach(() => {
 });
 
 describe('funding tools', () => {
-  it('are the twelve named tools', () => {
+  it('are the thirteen named tools', () => {
     expect(fundingTools.map((t) => t.name).sort()).toEqual([
       'apply_for_funding',
       'create_funding_invoice_upload',
@@ -54,6 +54,7 @@ describe('funding tools', () => {
       'get_funding_invoice_advance',
       'get_funding_line',
       'get_funding_offer',
+      'join_funding_waitlist',
       'list_funding_draws',
       'list_funding_repayments',
       'list_funding_statements',

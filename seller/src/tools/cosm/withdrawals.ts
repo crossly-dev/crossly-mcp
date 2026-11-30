@@ -4,6 +4,7 @@ import { ToolDef } from '../types.js';
 export const cosmWithdrawals: ToolDef[] = [
   {
     name: 'get_cosm_withdrawals',
+    operation: 'listCosmWithdrawals',
     description:
       'A subject\'s COSM withdrawal history, and whether withdrawals are open at all. '
       + 'THEY ARE NOT OPEN TODAY: `meta.open` is false and `meta.outstanding` lists the '
@@ -29,6 +30,7 @@ export const cosmWithdrawals: ToolDef[] = [
   },
   {
     name: 'request_cosm_withdrawal',
+    operation: 'createCosmWithdrawal',
     description:
       'Request a COSM withdrawal to the subject\'s own proven wallet. '
       + 'THIS REFUSES TODAY with a 409 listing the outstanding preconditions — check '

@@ -4,6 +4,7 @@ import { ToolDef } from '../types.js';
 export const cbxRewardBalances: ToolDef[] = [
   {
     name: 'get_cbx_balances',
+    operation: 'getCbxSubjectBalanceBySubjectId',
     description:
       'All three balances a subject holds — earned, granted, and connected. '
       + 'EARNED is cashback, withdrawable once matured. GRANTED is ad credit, wholesale draws '
@@ -26,6 +27,7 @@ export const cbxRewardBalances: ToolDef[] = [
   },
   {
     name: 'plan_cbx_spend',
+    operation: 'createCbxSubjectSpendPlan',
     description:
       'Which balances would pay for a spend, and in what order. The order is '
       + 'granted -> earned -> connected and it is not configurable — granted first is a '
@@ -55,6 +57,7 @@ export const cbxRewardBalances: ToolDef[] = [
   },
   {
     name: 'list_cbx_grants',
+    operation: 'listCbxSubjectGrants',
     description:
       'A subject\'s live grants, soonest-expiring first. That ordering is the allocation order: '
       + 'a spend consumes the grant closest to lapsing, so value about to expire is used before '
@@ -74,6 +77,7 @@ export const cbxRewardBalances: ToolDef[] = [
   },
   {
     name: 'grant_cbx',
+    operation: 'createCbxSubjectGrant',
     description:
       'Issue grant credit — in-platform, non-withdrawable. SPENDS REAL VALUE out of the '
       + 'reserve. '

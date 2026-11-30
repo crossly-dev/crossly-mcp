@@ -1,19 +1,24 @@
 import { apiGet } from '../api.js';
+import { ANALYTICS_BENCHMARK_TOOL_DEFS } from './analytics/benchmarks.js';
 import { ANALYTICS_DEPTH_TOOL_DEFS } from './analytics/depth.js';
 import { ANALYTICS_EXPERIMENT_TOOL_DEFS } from './analytics/experiments.js';
+import { ANALYTICS_GOAL_TOOL_DEFS } from './analytics/goals.js';
 import { ToolDef } from './types.js';
 
 /**
  * Seller analytics. The overhaul's page tools (overview, item performance, item deep-dive, compare, marketplaces,
- * niches, inventory) live in analytics/depth.ts and the A/B experiment tools in analytics/experiments.ts; both are
+ * niches, inventory) live in analytics/depth.ts and the A/B experiment tools in analytics/experiments.ts and the goal tools in analytics/goals.ts; all are
  * spread in here so registry.ts keeps one `analyticsTools` entry. The rolling-window tools below read the same
  * overview service (docs/ANALYTICS-API.md §9, B49), so every analytics tool reports one set of numbers.
  */
 export const analyticsTools: ToolDef[] = [
   ...ANALYTICS_DEPTH_TOOL_DEFS,
   ...ANALYTICS_EXPERIMENT_TOOL_DEFS,
+  ...ANALYTICS_GOAL_TOOL_DEFS,
+  ...ANALYTICS_BENCHMARK_TOOL_DEFS,
   {
     name: 'get_analytics_summary',
+    operation: 'getAnalyticSummary',
     description:
       'Headline KPIs for the last N calendar days (today included, default 30, max 365), the same numbers as ' +
       'get_analytics_overview: sales = completed sales plus sales whose details are pending (pendingDetailsCount, no ' +
@@ -38,6 +43,7 @@ export const analyticsTools: ToolDef[] = [
   },
   {
     name: 'get_analytics_by_platform',
+    operation: 'getAnalyticByPlatform',
     description:
       'Completed sales, revenue (net sales), fees and net profit by platform for the last N calendar days (DOLLARS, ' +
       'plus *Cents twins and share). fees are the real marketplace fees of the completed sales; pendingDetailsCount is ' +
@@ -63,6 +69,7 @@ export const analyticsTools: ToolDef[] = [
   },
   {
     name: 'get_analytics_timeseries',
+    operation: 'getAnalyticTimesery',
     description:
       'Completed sales and revenue (net sales, DOLLARS) over the last N calendar days, one zero-filled row per ' +
       'calendar day (even for 365 days): { day (YYYY-MM-DD in tz), sales, revenue, netSalesCents, netProfitCents }; ' +
@@ -87,6 +94,7 @@ export const analyticsTools: ToolDef[] = [
   },
   {
     name: 'get_analytics_dashboard',
+    operation: 'getAnalyticDashboard',
     description:
       "Composite dashboard payload — 20+ aggregates rolled into one response: revenue/profit/soldCount/avgPrice " +
       "(current + previous + pctChange), sellThroughRate, avgDaysToSell, salesByPlatform, avgSalePriceByPlatform, " +
@@ -140,6 +148,7 @@ export const analyticsTools: ToolDef[] = [
   },
   {
     name: 'get_analytics_today',
+    operation: 'getAnalyticToday',
     description:
       "Today's seller checklist + 14-day activity streak: { checklist: { ordersToShip, unreadMessages, " +
       "listingsStaleEnoughToRelist, draftsWaiting }, streak: { current, longest, lastActiveDate }, " +
@@ -149,6 +158,7 @@ export const analyticsTools: ToolDef[] = [
   },
   {
     name: 'get_analytics_items',
+    operation: 'getAnalyticItem',
     description:
       "Per-item P&L for sold inventory — paginated, sortable. Each row carries { saleId, platform, itemTitle, " +
       "itemBrand, itemSku, salePrice, platformFee, shippingCost, costOfGoods, netProfit, marginPct, daysToSell, " +
@@ -204,6 +214,7 @@ export const analyticsTools: ToolDef[] = [
   },
   {
     name: 'get_analytics_bookkeeping',
+    operation: 'getAnalyticBookkeeping',
     description:
       "Monthly P&L + per-platform breakdown for a calendar year. Returns { year, monthlyPL: [{ month, revenue, " +
       "cogs, platformFees, shippingCosts, netProfit }] x12, annualTotals: {...}, platformBreakdown: [{ platform, " +
@@ -219,6 +230,7 @@ export const analyticsTools: ToolDef[] = [
   },
   {
     name: 'get_insights_by_platform',
+    operation: 'listInsightByPlatform',
     description:
       "Platform velocity + margin over the last 90 calendar days, from the Marketplaces service. Returns { data: " +
       "[{ platform, sales (completed units), gross_cents (net sales, CENTS), avg_days_to_sale (the MEDIAN days from " +
@@ -232,5 +244,27 @@ export const analyticsTools: ToolDef[] = [
       additionalProperties: false,
     },
     handler: (args) => apiGet('/v1/insights/by-platform', { tz: args.tz }),
+  },
+  {
+    name: 'analytics_automation_impact',
+    description:
+      "What each workflow (automation) EARNED over the last `days` (7, 30, 90 or 365; default 30). Returns { window, " +
+      "workflows: [{ workflowId, name, active, templateId, runs, touches, touchesByAction, attributedOrders, " +
+      "directOrders, attributedRevenueCents, attributedNetProfitCents, offersAccepted, cost: { adSpendCents, credits } }], " +
+      "totals }, best earners first. A completed sale is credited to the workflow whose share / relist / bump / price " +
+      "change / offer / crosspost / boost touched its listing last within 7 days before the sale; an offer the workflow " +
+      "accepted wins (direct). Money is CENTS. Pass workflowId for that workflow alone plus a daily series.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        days: { type: 'integer', enum: [7, 30, 90, 365], description: 'Look-back window in days. Default 30.' },
+        workflowId: { type: 'string', description: "One workflow's impact plus its daily series." },
+      },
+      additionalProperties: false,
+    },
+    handler: (args) =>
+      typeof args.workflowId === 'string' && args.workflowId
+        ? apiGet(`/v1/analytics/automation/${encodeURIComponent(args.workflowId)}`, { days: args.days })
+        : apiGet('/v1/analytics/automation', { days: args.days }),
   },
 ];

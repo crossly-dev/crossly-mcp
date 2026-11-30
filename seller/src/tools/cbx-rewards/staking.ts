@@ -4,6 +4,7 @@ import { ToolDef } from '../types.js';
 export const cbxRewardStaking: ToolDef[] = [
   {
     name: 'list_cbx_stake_tiers',
+    operation: 'listCbxStakeTiers',
     description:
       'Staking tiers and what locking tokens buys. Staking pays NOTHING — it confers a lower '
       + 'withdrawal fee and a higher earn rate on FUTURE purchases. That is a discount for '
@@ -14,6 +15,7 @@ export const cbxRewardStaking: ToolDef[] = [
   },
   {
     name: 'get_cbx_stake',
+    operation: 'getCbxSubjectStake',
     description:
       'A subject\'s staking state and SPENDABLE balance. Use `availableBaseUnits` for any '
       + 'checkout — it is the balance minus anything locked. Reading the plain balance instead '
@@ -35,6 +37,7 @@ export const cbxRewardStaking: ToolDef[] = [
   },
   {
     name: 'stake_cbx',
+    operation: 'createCbxSubjectStake',
     description:
       'Lock a subject\'s tokens for a tier. MAKES THEIR BALANCE UNSPENDABLE — it stays their '
       + 'money and stays backed, but they cannot use it until they unstake and wait out the '
@@ -61,6 +64,7 @@ export const cbxRewardStaking: ToolDef[] = [
   },
   {
     name: 'unstake_cbx',
+    operation: 'createCbxSubjectStakeUnstake',
     description:
       'Start the unstake cooldown. The earn boost stops immediately; the tokens stay locked '
       + 'until `unlocksAt`. Tell the user the date — the cooldown is what makes the discount '

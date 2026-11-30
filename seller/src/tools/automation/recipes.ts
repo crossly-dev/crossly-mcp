@@ -12,6 +12,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from '../types.js';
 export const automationRecipes: ToolDef[] = [
   {
     name: 'export_automation_rules',
+    operation: 'getAutomationRuleExport',
     description:
       "Export the seller's full automation rule library as a portable recipe bundle (JSON). Suitable for backup, sharing, " +
       'or migrating between accounts. The response is the bundle body itself — { schemaVersion: 1, exportedAt, recipes: [...] } ' +
@@ -21,6 +22,7 @@ export const automationRecipes: ToolDef[] = [
   },
   {
     name: 'export_automation_rule',
+    operation: 'getAutomationRuleExportById',
     description: 'Export a single automation rule as a portable recipe JSON object.',
     inputSchema: {
       type: 'object',
@@ -40,6 +42,7 @@ export const automationRecipes: ToolDef[] = [
   },
   {
     name: 'import_automation_recipes',
+    operation: 'createAutomationRuleImport',
     description:
       'Import one or more rules from recipe JSON (single recipe or a bundle of recipes). Pass activate=true to leave the ' +
       'imported rules enabled (default is paused so the seller can review first). The body must match the recipe schema. ' +
@@ -72,6 +75,7 @@ export const automationRecipes: ToolDef[] = [
   },
   {
     name: 'validate_automation_recipe',
+    operation: 'createAutomationRuleValidateRecipe',
     description:
       'Dry-run validate one or more recipes against the live catalog WITHOUT importing. Returns per-recipe valid/errors. Use ' +
       'this before import_automation_recipes to surface issues to the user.',

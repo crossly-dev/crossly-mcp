@@ -26,12 +26,14 @@ const kindsQuery = (k: unknown) => (Array.isArray(k) && k.length > 0 ? k.join(',
 export const vaultMarketsFollowsTools: ToolDef[] = [
   {
     name: 'get_vault_sharing',
+    operation: 'getVaultMarketFollowSharing',
     description: 'The user sharing switches for collectors to follow: public vault profile, new buys, units sent in, sales, Hall loans, bids and asks for copy-watchers, and the leaderboards. Each is off until turned on, with when it went on.',
     inputSchema: NONE,
     handler: () => apiGet('/v1/vault-markets/follows/sharing'),
   },
   {
     name: 'update_vault_sharing',
+    operation: 'updateVaultMarketFollowSharing',
     description: 'Turn the user sharing switches on or off. A switch shows only what happens after it goes on, and every switch but isPublic needs the public vault profile. Only change what the user asked for.',
     inputSchema: {
       type: 'object',
@@ -50,12 +52,14 @@ export const vaultMarketsFollowsTools: ToolDef[] = [
   },
   {
     name: 'list_vault_following',
+    operation: 'listVaultMarketFollowFollowing',
     description: 'The collectors the user follows who have a public vault: what each shares and whether the user copy-watches them.',
     inputSchema: NONE,
     handler: () => apiGet('/v1/vault-markets/follows/following'),
   },
   {
     name: 'get_vault_follow_feed',
+    operation: 'listVaultMarketFollowFeed',
     description: 'Public vault activity of the collectors the user follows (buys, units sent in, sales, Hall loans), newest first, with each market mark and a link to buy that market normally. Never a price of their activity.',
     inputSchema: { type: 'object', properties: { kinds: KINDS, before: BEFORE, limit: FEED_LIMIT }, additionalProperties: false },
     handler: (args) => {
@@ -65,6 +69,7 @@ export const vaultMarketsFollowsTools: ToolDef[] = [
   },
   {
     name: 'get_vault_collector_activity',
+    operation: 'listVaultMarketFollowProfileActivity',
     description: 'One collector public vault activity, newest first. Not found when their vault is not public.',
     inputSchema: { type: 'object', properties: { handle: HANDLE, kinds: KINDS, before: BEFORE, limit: FEED_LIMIT }, required: ['handle'], additionalProperties: false },
     handler: (args) => {
@@ -74,6 +79,7 @@ export const vaultMarketsFollowsTools: ToolDef[] = [
   },
   {
     name: 'get_vault_leaderboard',
+    operation: 'listVaultMarketFollowLeaderboards',
     description: 'An opt-in return leaderboard ranked by risk-adjusted return (annualised return over annualised volatility, floored) from the order book A/B marks, with return, volatility and worst drawdown in basis points, the categories with boards, and where the user stands. No dollars, no volume, no prizes.',
     inputSchema: {
       type: 'object',
@@ -90,12 +96,14 @@ export const vaultMarketsFollowsTools: ToolDef[] = [
   },
   {
     name: 'list_vault_copy_watches',
+    operation: 'listVaultMarketFollowCopyWatch',
     description: 'The collectors the user copy-watches and whether each still shares bids and asks.',
     inputSchema: NONE,
     handler: () => apiGet('/v1/vault-markets/follows/copy-watch'),
   },
   {
     name: 'start_vault_copy_watch',
+    operation: 'updateVaultMarketFollowCopyWatch',
     description: 'Copy-watch a collector who shares bids and asks: the user gets an alert when they rest a new one. It only alerts; it never places an order for the user.',
     inputSchema: { type: 'object', properties: { handle: HANDLE }, required: ['handle'], additionalProperties: false },
     handler: (args) => {
@@ -105,6 +113,7 @@ export const vaultMarketsFollowsTools: ToolDef[] = [
   },
   {
     name: 'stop_vault_copy_watch',
+    operation: 'deleteVaultMarketFollowCopyWatch',
     description: 'Stop copy-watching a collector.',
     inputSchema: { type: 'object', properties: { handle: HANDLE }, required: ['handle'], additionalProperties: false },
     handler: (args) => {
@@ -114,6 +123,7 @@ export const vaultMarketsFollowsTools: ToolDef[] = [
   },
   {
     name: 'list_vault_copy_watch_alerts',
+    operation: 'listVaultMarketFollowCopyWatchAlerts',
     description: 'The user copy-watch alerts, newest first: who, bid or ask, quantity, limit price in cents of US dollars, market, and whether the order still rests. Acting on one is a normal order the user places themselves.',
     inputSchema: {
       type: 'object',
@@ -130,6 +140,7 @@ export const vaultMarketsFollowsTools: ToolDef[] = [
   },
   {
     name: 'mark_vault_copy_watch_alerts_read',
+    operation: 'createVaultMarketFollowCopyWatchAlertRead',
     description: 'Mark every copy-watch alert read.',
     inputSchema: NONE,
     handler: () => apiPost('/v1/vault-markets/follows/copy-watch/alerts/read', {}),

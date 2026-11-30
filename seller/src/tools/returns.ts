@@ -1,9 +1,34 @@
 import { apiGet, apiPatch, apiPost } from '../api.js';
 import { IDEMPOTENCY_PROP, PAGINATION_PROPS, ToolDef } from './types.js';
 
+/** The 1718 return-record fields create_return and update_return share. */
+const DEPTH_PROPS = {
+  reasonCode: {
+    type: ['string', 'null'],
+    enum: ['not_as_described', 'wrong_size', 'changed_mind', 'damaged_in_transit', 'counterfeit_claim', 'other', null],
+    description:
+      'Why it came back, as a code the reports group by (the free-text reason stays as written). null clears it.',
+  },
+  restockingFeeCents: {
+    type: ['integer', 'null'],
+    minimum: 0,
+    description:
+      'CENTS the seller keeps from the refund (750 = $7.50). On create_return, omit it to take the store return ' +
+      "policy's restocking fee; null = no fee. get_return_refund_quote shows what the refund comes to.",
+  },
+  refundOnReceipt: {
+    type: 'boolean',
+    description:
+      "Refund the buyer through the order's marketplace, less the restocking fee, when the return label's tracking " +
+      'shows it delivered to the seller, or when the return is marked inspected. Once only. Confirm with the user: ' +
+      'it moves money.',
+  },
+};
+
 export const returnsTools: ToolDef[] = [
   {
     name: 'list_returns',
+    operation: 'listReturns',
     description:
       "List the seller's physical-return records. Each return tracks the inventory side of a return " +
       "(requested → in_transit → received → inspected → restocked OR damaged), parallel to refunds (which " +
@@ -35,6 +60,7 @@ export const returnsTools: ToolDef[] = [
   },
   {
     name: 'get_return',
+    operation: 'getReturn',
     description:
       'Fetch one return record by UUID. Use this before update_return so you can show the seller the ' +
       "current status, reason, and which order it's tied to.",
@@ -49,7 +75,26 @@ export const returnsTools: ToolDef[] = [
     handler: (args) => apiGet(`/v1/returns/${encodeURIComponent(args.id as string)}`),
   },
   {
+    name: 'get_return_back_to_selling',
+    operation: 'getReturnBackToSelling',
+    description:
+      'What an inspected or restocked return can do next ("Back to selling"). choices lists what applies now: ' +
+      "'relist' (restockPrompt names the marketplaces it came off; republish with republish_restock_prompt), " +
+      "'condition' (downgrades lists the conditions below the listing's current one; apply with the listing bulk " +
+      "update), 'grade' (worth $100 or more: grading / the vault), 'rent' and 'wholesale'. Read-only.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'Return UUID from list_returns.' },
+      },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    handler: (args) => apiGet(`/v1/returns/${encodeURIComponent(args.id as string)}/back-to-selling`),
+  },
+  {
     name: 'create_return',
+    operation: 'createReturn',
     description:
       'Open a return on an order. The order must belong to the authenticated seller. If another return on ' +
       'the same order is still in a non-terminal state, this rejects with 409 (open_return_exists). ' +
@@ -60,6 +105,7 @@ export const returnsTools: ToolDef[] = [
       properties: {
         orderId: { type: 'string', description: 'Order UUID.' },
         reason: { type: 'string', maxLength: 2000, description: 'Free-text reason from the buyer.' },
+        ...DEPTH_PROPS,
         ...IDEMPOTENCY_PROP,
       },
       required: ['orderId'],
@@ -72,6 +118,7 @@ export const returnsTools: ToolDef[] = [
   },
   {
     name: 'update_return',
+    operation: 'updateReturn',
     description:
       "Advance the return through its workflow: set status to 'in_transit' / 'received' / 'inspected' / " +
       "'restocked' / 'damaged' / 'resold' / 'cancelled'. Setting 'restocked' with restockedToInventoryItemId " +
@@ -127,6 +174,7 @@ export const returnsTools: ToolDef[] = [
           description:
             'Inventory item to restock into. When set with status=restocked, quantityAvailable bumps by 1.',
         },
+        ...DEPTH_PROPS,
         ...IDEMPOTENCY_PROP,
       },
       required: ['id'],
@@ -141,7 +189,63 @@ export const returnsTools: ToolDef[] = [
     },
   },
   {
+    name: 'get_return_refund_quote',
+    description:
+      'What a refund on a return record would send back, in CENTS: what is left on the order (capCents less ' +
+      'refundedCents) less the restocking fee (refundCents), and the fee the store return policy would set ' +
+      '(policy.percent, policy.cents). Read-only.',
+    inputSchema: {
+      type: 'object',
+      properties: { id: { type: 'string', description: 'Return UUID from list_returns.' } },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    handler: (args) => apiGet(`/v1/returns/${encodeURIComponent(args.id as string)}/refund-quote`),
+  },
+  {
+    name: 'buy_return_label',
+    description:
+      "Buy a prepaid return label for a return record on an order from any marketplace: from the buyer's address on " +
+      "the order to the store's return address, paid from the seller's shipping wallet. Returns shareUrl, the link " +
+      'the buyer prints; sendToBuyer=true also posts it to the buyer through the order messages. Confirm with the ' +
+      'user first: the label costs the seller. Safe to repeat (a return that has its label returns it).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'Return UUID from list_returns.' },
+        sendToBuyer: { type: 'boolean', description: 'Also send the label link to the buyer.' },
+        ...IDEMPOTENCY_PROP,
+      },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    handler: (args) => {
+      const { id, idempotencyKey, ...body } = args as Record<string, unknown> & { id: string; idempotencyKey?: string };
+      return apiPost(`/v1/returns/${encodeURIComponent(id)}/label`, body, idempotencyKey);
+    },
+  },
+  {
+    name: 'send_return_label',
+    description:
+      "Send a return record's label link to the buyer through the order messages (buy_return_label first). " +
+      'Marketplaces that cannot be messaged from an order answer unsupported_platform: share the link instead.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'Return UUID.' },
+        ...IDEMPOTENCY_PROP,
+      },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    handler: (args) => {
+      const { id, idempotencyKey } = args as { id: string; idempotencyKey?: string };
+      return apiPost(`/v1/returns/${encodeURIComponent(id)}/label/send`, {}, idempotencyKey);
+    },
+  },
+  {
     name: 'list_return_requests',
+    operation: 'listReturns',
     description:
       'List the OPEN return requests buyers made on the Crossly marketplace (newest first): the reason (snad, damaged, ' +
       'wrong_item, counterfeit, other), the buyer note and photos, whether the seller can still act (actionable) and by ' +
@@ -155,6 +259,7 @@ export const returnsTools: ToolDef[] = [
   },
   {
     name: 'accept_return_request',
+    operation: 'createReturnAccept',
     description:
       'Accept a Crossly-marketplace return request: buys a prepaid return label to the seller\'s return address (the ' +
       'buyer has 14 days to ship) and opens a linked return record. Optionally refund now with refund: { amount? } ' +
@@ -185,6 +290,7 @@ export const returnsTools: ToolDef[] = [
   },
   {
     name: 'decline_return_request',
+    operation: 'createReturnDecline',
     description:
       'Decline a Crossly-marketplace return request with a reason the buyer will read. It does NOT close the request: ' +
       'the buyer can reply or ask Crossly to decide (buyer protection). Not possible once the return label is issued.',

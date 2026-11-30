@@ -1,5 +1,6 @@
 import { apiDelete, apiGet, apiPost, apiPut, storeArgs, STOREFRONT_ID_PROP, storeGet, storeSend } from '../api.js';
 import { ToolDef } from './types.js';
+import { deprecatedAliases } from '../deprecations.js';
 
 /**
  * Vault supply (api routes/v1/write/vault-markets-supply.ts): send inventory
@@ -47,6 +48,7 @@ const slug: ToolDef['inputSchema'] = {
 export const vaultMarketsSupplyTools: ToolDef[] = [
   {
     name: 'send_inventory_to_vault',
+    operation: 'createVaultMarketSupplySend',
     description:
       'Send crosslister inventory items (matched to a catalogue variant) to the Crossly vault as one box. Each becomes an inbound vault unit; the box gets one prepaid inbound label. Crosslisted listings stay live; a sale on any channel ships from the vault. Returns { batchId, created, skipped (with reasons), label, labelError }.',
     inputSchema: {
@@ -91,6 +93,7 @@ export const vaultMarketsSupplyTools: ToolDef[] = [
   },
   {
     name: 'list_vault_deposits',
+    operation: 'listVaultMarketSupplyDeposits',
     description:
       'Your units sent to the vault, each with its state and its key\'s Instant Exit line ("Instant Exit now: $X (N% of mark)" or "No market yet"). meta.lendingGate says whether lending is open.',
     inputSchema: {
@@ -104,14 +107,23 @@ export const vaultMarketsSupplyTools: ToolDef[] = [
     handler: (args) => storeGet('/v1/vault-markets/supply/deposits', args as Record<string, unknown>),
   },
   {
-    name: 'list_my_vault_holdings',
+    name: 'list_my_hub_vault_holdings',
+    operation: 'listVaultMarketHoldings',
     description:
       'Everything you own in the Crossly vault (the seller Hub, Vault → Holdings): each unit with its status (inbound, stored, listed, withdraw_requested…) and situation (lent, pledged, in_grading…), what it is worth (valueCents with valueSource mark | last_sale | declared | none), declared and insured value, storage owed, its open ask, the deposit toggles and what you may do now (actions). past: true = sold or shipped home in the last 90 days. meta.totals has units, value, declared, insured and storage owed; meta.boxes your recent boxes and labels.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP }, additionalProperties: false },
     handler: (args) => storeGet('/v1/vault-markets/holdings', args as Record<string, unknown>),
   },
   {
+    name: 'list_vault_sell_sources',
+    description:
+      'Your vault holdings a live show or a drop can sell straight from the vault (when one sells the vault ships it, you never pack it): each unit with what it is worth (valueCents, valueSource), the Crossly listing of its inventory item (platformListingId, listingId, priceCents) and, when it cannot go on the block yet, why (blocked: not_sent_in | not_on_shelf | no_crossly_listing). Add one with live_show_seller set_lineup fromVault or add_to_next_show.',
+    inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP }, additionalProperties: false },
+    handler: (args) => storeGet('/v1/vault-markets/holdings/sell-sources', args as Record<string, unknown>),
+  },
+  {
     name: 'get_vault_holding_inventory_item',
+    operation: 'getVaultMarketHoldingInventoryItem',
     description:
       'The inventory item of a vault unit you own: the one it was sent in from, or the one it got when you bought it on the vault book (or, for a graded card, the item it was graded from), so its listings and history can be found.',
     inputSchema: {
@@ -124,6 +136,7 @@ export const vaultMarketsSupplyTools: ToolDef[] = [
   },
   {
     name: 'quote_vault_holding_withdrawal',
+    operation: 'getVaultMarketHoldingWithdrawQuote',
     description:
       'What shipping one vault unit you own home would charge now, for standard and expedited: shipping, the storage it owes, the early-withdrawal fee (within 90 days of arriving) and the total. Read-only; nothing is charged.',
     inputSchema: storeId('Vault unit (from list_my_vault_holdings)'),
@@ -139,6 +152,7 @@ export const vaultMarketsSupplyTools: ToolDef[] = [
   },
   {
     name: 'update_vault_deposit',
+    operation: 'updateVaultMarketSupplyDeposit',
     description: "Change a deposit's toggles: autoListBps (null = do not list) and lendWhenIdle.",
     inputSchema: {
       type: 'object',
@@ -173,6 +187,7 @@ export const vaultMarketsSupplyTools: ToolDef[] = [
   },
   {
     name: 'get_vault_batch_label',
+    operation: 'getVaultMarketSupplyBatch',
     description: 'A box sent to the vault: its prepaid label URL and tracking, or why it has none.',
     inputSchema: storeId('Batch'),
     handler: (args) => {
@@ -182,6 +197,7 @@ export const vaultMarketsSupplyTools: ToolDef[] = [
   },
   {
     name: 'rebuy_vault_batch_label',
+    operation: 'createVaultMarketSupplyBatchLabel',
     description:
       'Buy the prepaid inbound label for a box again (after the first purchase failed or the label expired). Returns the batch with its label URL and tracking.',
     inputSchema: storeId('Batch'),
@@ -194,6 +210,7 @@ export const vaultMarketsSupplyTools: ToolDef[] = [
   },
   {
     name: 'get_vault_round_up',
+    operation: 'getVaultMarketSupplyRoundUp',
     description:
       'Your seller round-up: the share of each payout that funds a vault buy, the budget so far and what it is doing (null when none).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -201,6 +218,7 @@ export const vaultMarketsSupplyTools: ToolDef[] = [
   },
   {
     name: 'set_vault_round_up',
+    operation: 'updateVaultMarketSupplyRoundUp',
     description:
       'Set the round-up: shareBps (100-5000) of each payout released to you adds to a budget; when it covers the cheapest vault unit on bookKey, one unit is bought with your saved card, never above the budget. Nothing is taken from the payout itself.',
     inputSchema: {
@@ -222,18 +240,21 @@ export const vaultMarketsSupplyTools: ToolDef[] = [
   },
   {
     name: 'stop_vault_round_up',
+    operation: 'deleteVaultMarketSupplyRoundUp',
     description: 'Stop the round-up (its history stays; an armed buy is cancelled).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiDelete('/v1/vault-markets/supply/round-up'),
   },
   {
     name: 'list_market_open_invites',
+    operation: 'listVaultMarketSupplyInvites',
     description: 'Market Open invites to you as a dealer: keys Crossly is opening and asks you to quote.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/supply/invites'),
   },
   {
     name: 'answer_market_open_invite',
+    operation: 'createVaultMarketSupplyInvite',
     description: 'Accept or decline a Market Open invite.',
     inputSchema: {
       type: 'object',
@@ -251,6 +272,7 @@ export const vaultMarketsSupplyTools: ToolDef[] = [
   },
   {
     name: 'list_vault_openings',
+    operation: 'listVaultMarketOpening',
     description:
       'Keys opening soon on the vault book (and just opened): units on the shelf, dealers quoting, waitlist size, the mark when the book has one, and your place.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -258,6 +280,7 @@ export const vaultMarketsSupplyTools: ToolDef[] = [
   },
   {
     name: 'get_vault_opening',
+    operation: 'getVaultMarketOpening',
     description:
       'One key opening on the vault book: units on the shelf, dealers quoting, waitlist size, the mark when the book has one, and your place.',
     inputSchema: slug,
@@ -268,6 +291,7 @@ export const vaultMarketsSupplyTools: ToolDef[] = [
   },
   {
     name: 'join_vault_opening_waitlist',
+    operation: 'createVaultMarketOpeningWaitlist',
     description:
       "Join a key's waitlist, optionally with a friend's invite code (ref). Inviting moves you up the queue; nobody is paid. Returns your place and your own code.",
     inputSchema: {
@@ -289,6 +313,7 @@ export const vaultMarketsSupplyTools: ToolDef[] = [
   },
   {
     name: 'leave_vault_opening_waitlist',
+    operation: 'deleteVaultMarketOpeningWaitlist',
     description: "Leave a key's waitlist.",
     inputSchema: slug,
     handler: (args) => {
@@ -298,6 +323,7 @@ export const vaultMarketsSupplyTools: ToolDef[] = [
   },
   {
     name: 'get_vault_partnership',
+    operation: 'getVaultMarketPartnerMe',
     description:
       'Your Vault Drop-off Partnership: status, partner code, fee share and cap, totals and batches (null when you never applied).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -305,6 +331,7 @@ export const vaultMarketsSupplyTools: ToolDef[] = [
   },
   {
     name: 'apply_vault_partner',
+    operation: 'createVaultMarketPartnerApply',
     description:
       'Apply as a Vault Drop-off Partner (a card shop that takes walk-ins for the vault). Needs the one-time ID check; ops approve.',
     inputSchema: {
@@ -326,6 +353,7 @@ export const vaultMarketsSupplyTools: ToolDef[] = [
   },
   {
     name: 'send_vault_partner_batch',
+    operation: 'createVaultMarketPartnerBatch',
     description:
       "An approved partner sends walk-ins in under its code: each item (catalogue variantId, condition, gradeKey, photo URLs) becomes an inbound vault unit; the box gets one prepaid label. The partner earns a capped share of Crossly's fee on each unit's first sale.",
     inputSchema: {
@@ -358,9 +386,18 @@ export const vaultMarketsSupplyTools: ToolDef[] = [
   },
   {
     name: 'list_vault_partner_accruals',
+    operation: 'listVaultMarketPartnerAccruals',
     description:
       "Your partner fee shares: accrued on a unit's first sale, paid in Bucks once the sale is final, void if refunded.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/partners/accruals'),
   },
 ];
+
+// Renamed so no tool name here is also a @crossly/buyer-mcp tool on another endpoint; the old names stay one
+// release (src/deprecations.ts).
+vaultMarketsSupplyTools.push(
+  ...deprecatedAliases(vaultMarketsSupplyTools, [
+    { name: 'list_my_vault_holdings', replacedBy: 'list_my_hub_vault_holdings' },
+  ]),
+);

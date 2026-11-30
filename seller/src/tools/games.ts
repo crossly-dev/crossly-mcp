@@ -11,6 +11,7 @@ import { ToolDef } from './types.js';
 export const gamesTools: ToolDef[] = [
   {
     name: 'list_my_game_results',
+    operation: 'listGameResultMine',
     description:
       'Your Crossly World market-game results, newest first: game (price_guess, price_guess_solo, hunt, speed_trade, ' +
       'break_host), score, whether you won and any Crossly Bucks prize in cents (0 while prizes are pins only). ' +
@@ -20,6 +21,7 @@ export const gamesTools: ToolDef[] = [
   },
   {
     name: 'list_live_hunts',
+    operation: 'listGameHunts',
     description:
       'Scavenger hunts running now in Crossly World shops: title, shop, how many tokens, what finishing unlocks ' +
       '("10% off" -- never the code), when it ends and how many people finished. A hunt at a pop-up stall has stall.bookingId '
@@ -36,6 +38,7 @@ export const gamesTools: ToolDef[] = [
   },
   {
     name: 'list_my_hunts',
+    operation: 'listGameHuntMine',
     description:
       'Your scavenger hunts (made from Branding events, built and published in Crossly World): title, place, eventId, ' +
       'your discount code if it rewards one, draft / live / ended, coins and how many people finished.',
@@ -44,6 +47,7 @@ export const gamesTools: ToolDef[] = [
   },
   {
     name: 'get_hunt_build',
+    operation: 'getGameHuntBuild',
     description:
       'One of your scavenger hunts as the in-world builder sees it: place, rules, rewards, the coins and clue signs ' +
       'placed so far, what still blocks publishing, and buildLink (opens the builder in the Worlds app). Read-only.',
@@ -60,6 +64,7 @@ export const gamesTools: ToolDef[] = [
   },
   {
     name: 'get_world_event_summary',
+    operation: 'getGameEventSummary',
     description:
       'The results of one of your metaverse events (a Branding event of type scavenger_hunt or pack_break): players, ' +
       'finishers, winners and rewards paid for a hunt; spots sold, hits and whether it is live for a pack break.',
@@ -76,6 +81,7 @@ export const gamesTools: ToolDef[] = [
   },
   {
     name: 'list_upcoming_breaks',
+    operation: 'listGameBreakUpcoming',
     description:
       'Pack breaks staged on shop stages in Crossly World, live first then soonest: the break, its shop, start time, ' +
       'spots (buyer masked), hits revealed so far, and buyUrl -- the page on crossly.net where spots are bought.',
@@ -84,6 +90,7 @@ export const gamesTools: ToolDef[] = [
   },
   {
     name: 'get_game_leaderboards',
+    operation: 'getGameLeaderboard',
     description:
       'Crossly World game leaderboards: top ten per game -- Price Guess (wins, then points), scavenger hunts (finished), ' +
       'speed trades (won) -- this week (from Monday 00:00 UTC) under week and of all time under all. A name shows only for ' +

@@ -10,6 +10,7 @@ import { ToolDef } from './types.js';
 export const worldWishesTools: ToolDef[] = [
   {
     name: 'get_world_wishes',
+    operation: 'getWorldWish',
     description:
       'The Wishing Fountain in the Commons of Crossly World: today\'s date (UTC), how many wishes everyone has made today, and yours -- ' +
       'whether you made today\'s, how many days you have wished on (the Wishmaker pin comes at 7) and when tomorrow\'s wish opens. ' +

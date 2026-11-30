@@ -9,6 +9,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from '../types.js';
 export const inventoryLabelToolDefs: ToolDef[] = [
   {
     name: 'inventory_bulk_labels',
+    operation: 'createInventoryBulkLabel',
     description:
       'Bulk add/remove labels on inventory items. Pass addLabels and/or removeLabels arrays; at least one of the two must be ' +
       'non-empty. Idempotent — duplicates in the existing array are de-duplicated. Pass an idempotencyKey on retries.',
@@ -51,6 +52,7 @@ export const inventoryLabelToolDefs: ToolDef[] = [
   },
   {
     name: 'inventory_labels_stats',
+    operation: 'getInventoryLabelStat',
     description:
       'List every distinct label the seller has used across their catalog, with item-count and assigned color. Use this to ' +
       "show a 'manage labels' UI or audit which labels actually have items.",
@@ -59,6 +61,7 @@ export const inventoryLabelToolDefs: ToolDef[] = [
   },
   {
     name: 'inventory_labels_rename',
+    operation: 'createInventoryLabelRename',
     description:
       'Rename a label across every inventory item that carries it. Color metadata is migrated atomically. Pass an ' +
       'idempotencyKey on retries.',
@@ -91,6 +94,7 @@ export const inventoryLabelToolDefs: ToolDef[] = [
   // ── Discovery helpers ──────────────────────────────────────────────────
   {
     name: 'list_inventory_labels',
+    operation: 'getInventoryLabel',
     description:
       "List every distinct label across this user's inventory. Drives the labels filter chip in the web/mobile " +
       'inventory page. Pair with inventory_labels_stats for counts + colors.',

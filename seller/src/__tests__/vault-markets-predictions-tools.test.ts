@@ -43,7 +43,7 @@ describe('prediction market tools', () => {
   it('reach their paths', async () => {
     calls.length = 0;
     await tool('get_vault_predictions_home').handler({});
-    await tool('get_vault_prediction_market').handler({ marketId: 'm 1' });
+    await tool('get_hub_vault_prediction_market').handler({ marketId: 'm 1' });
     await tool('place_vault_prediction_order').handler({ marketId: 'm', action: 'buy_yes', priceCents: 60, quantity: 1, venue: 'paper' });
     await tool('cancel_vault_prediction_order').handler({ orderId: 'o/1' });
     await tool('dispute_vault_prediction_settlement').handler({ settlementId: 's1', reason: 'wrong' });

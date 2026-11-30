@@ -19,6 +19,7 @@ const ID = (what: string) => ({ type: 'string', description: `${what} id (uuid).
 export const web3WorldLiveTools: ToolDef[] = [
   {
     name: 'set_world_space_holder_gate',
+    operation: 'updateWorldSpaceHolderGate',
     description: 'Make your Space holders-only: only holders of an NFT collection join it (others can look in but are not seen). Leave out gate to open it again.',
     inputSchema: { type: 'object', properties: { slug: { type: 'string', description: 'Your Space slug.' }, gate: GATE }, required: ['slug'], additionalProperties: false },
     handler: (args) => {
@@ -28,6 +29,7 @@ export const web3WorldLiveTools: ToolDef[] = [
   },
   {
     name: 'set_world_room_holder_gate',
+    operation: 'updateWorldRoomHolderGate',
     description: 'Make your room holders-only (its collection rooms follow). Leave out gate to open it again.',
     inputSchema: { type: 'object', properties: { id: ID('Room'), gate: GATE }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -37,12 +39,14 @@ export const web3WorldLiveTools: ToolDef[] = [
   },
   {
     name: 'get_world_nft_badge',
+    operation: 'getWorldAvatarNftBadge',
     description: 'The NFT you wear on your nameplate in the world, or null.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/world/avatar/nft-badge', {}),
   },
   {
     name: 'set_world_nft_badge',
+    operation: 'updateWorldAvatarNftBadge',
     description: 'Wear an NFT you hold (in a verified, synced wallet) on your nameplate. Leave out every field to take it off.',
     inputSchema: {
       type: 'object',
@@ -60,6 +64,7 @@ export const web3WorldLiveTools: ToolDef[] = [
   },
   {
     name: 'pin_launch_on_live_stream',
+    operation: 'createLiveStreamPinLaunch',
     description: 'Pin one of your live NFT launches on your live show; viewers mint it from the stream.',
     inputSchema: { type: 'object', properties: { id: ID('Live stream'), launchId: ID('Launch') }, required: ['id', 'launchId'], additionalProperties: false },
     handler: (args) => {
@@ -69,6 +74,7 @@ export const web3WorldLiveTools: ToolDef[] = [
   },
   {
     name: 'unpin_launch_on_live_stream',
+    operation: 'deleteLiveStreamPinLaunch',
     description: 'Unpin the launch from your live show.',
     inputSchema: { type: 'object', properties: { id: ID('Live stream') }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -78,6 +84,7 @@ export const web3WorldLiveTools: ToolDef[] = [
   },
   {
     name: 'follow_launch_creator',
+    operation: 'createWeb3LaunchFollowCreator',
     description: "Follow a launch's creator: their launches are announced to you, and again when each opens to mint.",
     inputSchema: { type: 'object', properties: { id: ID('Launch') }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -87,6 +94,7 @@ export const web3WorldLiveTools: ToolDef[] = [
   },
   {
     name: 'unfollow_launch_creator',
+    operation: 'deleteWeb3LaunchFollowCreator',
     description: "Stop following a launch's creator.",
     inputSchema: { type: 'object', properties: { id: ID('Launch') }, required: ['id'], additionalProperties: false },
     handler: (args) => {

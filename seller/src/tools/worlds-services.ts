@@ -23,6 +23,7 @@ const REWARD_IMAGE = { type: 'string', maxLength: 2000, description: 'Image URL 
 export const worldsServicesTools: ToolDef[] = [
   {
     name: 'get_worlds_http_settings',
+    operation: 'getWorldExperienceHttp',
     description: 'Http settings of an experience: declared domains with review state (pending/approved/rejected), secret names (never values), limits and the rules scripts run under.',
     inputSchema: { type: 'object', properties: { experienceId: EXP }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -32,6 +33,7 @@ export const worldsServicesTools: ToolDef[] = [
   },
   {
     name: 'declare_worlds_http_domain',
+    operation: 'createWorldExperienceHttpDomain',
     description: 'Declare a domain the experience\'s server scripts may call over HTTPS (example.com or *.example.com). A person reviews it before it works; IP addresses, internal names and Crossly domains are refused.',
     inputSchema: {
       type: 'object',
@@ -46,6 +48,7 @@ export const worldsServicesTools: ToolDef[] = [
   },
   {
     name: 'remove_worlds_http_domain',
+    operation: 'deleteWorldExperienceHttpDomain',
     description: 'Remove a declared domain: scripts lose access at once.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, domainId: { type: 'string', format: 'uuid', description: 'From get_worlds_http_settings.' } }, required: ['experienceId', 'domainId'], additionalProperties: false },
     handler: (args) => {
@@ -55,6 +58,7 @@ export const worldsServicesTools: ToolDef[] = [
   },
   {
     name: 'set_worlds_http_secret',
+    operation: 'updateWorldExperienceHttpSecret',
     description: 'Create or replace an Http secret (an API key a script sends as HttpService.secret("NAME")). Write-only: the value is never shown again. Optionally limit it to declared domains.',
     inputSchema: {
       type: 'object',
@@ -69,6 +73,7 @@ export const worldsServicesTools: ToolDef[] = [
   },
   {
     name: 'remove_worlds_http_secret',
+    operation: 'deleteWorldExperienceHttpSecret',
     description: 'Delete an Http secret.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, name: SECRET }, required: ['experienceId', 'name'], additionalProperties: false },
     handler: (args) => {
@@ -78,6 +83,7 @@ export const worldsServicesTools: ToolDef[] = [
   },
   {
     name: 'get_worlds_rewards',
+    operation: 'getWorldExperienceReward',
     description: 'The experience\'s funded reward pool: balance, value reserved for players, caps, today\'s grants, the reward catalogue and the published rates (1 COSM = 1 cent).',
     inputSchema: { type: 'object', properties: { experienceId: EXP }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -87,6 +93,7 @@ export const worldsServicesTools: ToolDef[] = [
   },
   {
     name: 'set_worlds_reward_caps',
+    operation: 'updateWorldExperienceRewardPool',
     description: 'Set the reward pool\'s daily caps: total value per day (cents), value per player per day (cents), grants per player per day.',
     inputSchema: {
       type: 'object',
@@ -101,6 +108,7 @@ export const worldsServicesTools: ToolDef[] = [
   },
   {
     name: 'deposit_worlds_reward_pool',
+    operation: 'createWorldExperienceRewardDeposit',
     description: 'Move the user\'s AVAILABLE Crossly Carnival earnings into the experience\'s reward pool ($1-$10,000). Real money: confirm the amount first. The same idempotencyKey never deposits twice.',
     inputSchema: {
       type: 'object',
@@ -115,6 +123,7 @@ export const worldsServicesTools: ToolDef[] = [
   },
   {
     name: 'close_worlds_reward_pool',
+    operation: 'createWorldExperienceRewardClose',
     description: 'Close the reward pool: the unspent balance returns to the user\'s Crossly Carnival earnings; COSM/CBX already granted stays with the players.',
     inputSchema: { type: 'object', properties: { experienceId: EXP }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -124,6 +133,7 @@ export const worldsServicesTools: ToolDef[] = [
   },
   {
     name: 'create_worlds_reward',
+    operation: 'createWorldExperienceRewardDefinition',
     description: 'Define a reward scripts grant with Rewards.grant(player, kind, key): pin, emote, decor, item (one of the user\'s own COSM designs, cosmeticId), cosm or cbx (amount = most per grant).',
     inputSchema: {
       type: 'object',
@@ -148,6 +158,7 @@ export const worldsServicesTools: ToolDef[] = [
   },
   {
     name: 'update_worlds_reward',
+    operation: 'updateWorldExperienceRewardDefinition',
     description: 'Edit a reward: name, description, image, amount, per-player daily cap, active. Key and kind never change.',
     inputSchema: {
       type: 'object',
@@ -165,6 +176,7 @@ export const worldsServicesTools: ToolDef[] = [
   },
   {
     name: 'list_worlds_reward_grants',
+    operation: 'listWorldExperienceRewardGrants',
     description: 'The reward grant log, newest first (cursor-paged): reward, player sub, amount, cost, status. sub filters to one player.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, cursor: CURSOR, limit: LIMIT, sub: { type: 'string', description: 'The subject id of one player (the pairwise id your experience sees).' } }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -174,6 +186,7 @@ export const worldsServicesTools: ToolDef[] = [
   },
   {
     name: 'list_worlds_reward_ledger',
+    operation: 'listWorldExperienceRewardLedger',
     description: 'The reward pool\'s own ledger: deposits, grant draw-downs, refunds (cursor-paged).',
     inputSchema: { type: 'object', properties: { experienceId: EXP, cursor: CURSOR, limit: LIMIT }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {

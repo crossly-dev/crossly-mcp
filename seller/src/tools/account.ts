@@ -5,6 +5,7 @@ export const accountTools: ToolDef[] = [
   // ── Identity ──────────────────────────────────────────────────────
   {
     name: 'get_me',
+    operation: 'getMe',
     description:
       'Identity check — returns { userId, email, displayName, subscriptionTier, subscriptionStatus, patPrefix, ' +
       'scopes }. Use this to confirm the PAT works and see which scopes it carries before calling scoped tools.',
@@ -13,6 +14,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'get_identity_verification',
+    operation: 'getAccountIdentityVerification',
     description:
       "The account's ONE identity verification (photo ID + selfie, Stripe Identity) — the same status payouts, " +
       'precious metals, rentals, Vault Markets and age-restricted checkout read. Returns { status (unverified | ' +
@@ -25,6 +27,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'start_identity_verification',
+    operation: 'createAccountIdentityVerificationStart',
     description:
       'Start the account identity check and get a Stripe-hosted URL. Nothing is verified until the PERSON opens the ' +
       'link and completes it with their own ID — hand them the URL, never open or fill it yourself. Returns ' +
@@ -40,6 +43,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'get_membership',
+    operation: 'getMembership',
     description:
       "The caller's Crossly One membership — returns { tier: 'classic'|'pro'|null, active, startedAt, endsAt, " +
       'benefits }. `benefits` carries the concrete per-tier perks (drop-fee discount, CBX withdrawal-fee discount, ' +
@@ -49,6 +53,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'update_profile',
+    operation: 'updateMe',
     description:
       "Update the authenticated user's profile (currently just displayName). Pass an idempotencyKey on retries.",
     inputSchema: {
@@ -75,6 +80,7 @@ export const accountTools: ToolDef[] = [
   // ── Notifications and sign-in ────────────────────────────────────
   {
     name: 'get_notification_preferences',
+    operation: 'getAccountNotificationPreference',
     description:
       'Which notifications reach the person, per event and channel. Returns { channels: [email, push, inApp], ' +
       'groups: [{ id, label, description, events: [{ id, label, description, defaultOn, channels: { email, push, ' +
@@ -84,6 +90,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'update_notification_preferences',
+    operation: 'updateAccountNotificationPreference',
     description:
       'Turn notifications on or off per event and channel. Pass one change, or every event x channel of a group to ' +
       'turn the whole group on or off. Event ids come from get_notification_preferences. Returns the new view. ' +
@@ -118,6 +125,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'get_sign_in_identity',
+    operation: 'getAccountSignInIdentity',
     description:
       'How the person signs in, read at Atlas: { available, provider: "Atlas", linkedProviders (Google, Apple, …), ' +
       'hasPassword, passkeys, twoStep }. available:false means Atlas could not be asked; say so rather than guess.',
@@ -128,6 +136,7 @@ export const accountTools: ToolDef[] = [
   // ── Deletion lifecycle ───────────────────────────────────────────────────
   {
     name: 'get_account_deletion_status',
+    operation: 'getAccountDeletionStatus',
     description:
       'Get the currently-pending account deletion request, if any. Returns { pending: { id, requestedAt, ' +
       'scheduledFor, pausedAt, pauseReason, listingCount, inventoryCount } | null }. pausedAt set means the deletion ' +
@@ -138,6 +147,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'get_account_closure_checklist',
+    operation: 'getAccountClosureChecklist',
     description:
       'What closing the account will and will not do — read it before request_account_deletion. Returns ' +
       '{ liveListings: { listings, copies, byPlatform, listingIds }, automations: { rules, workflows, ' +
@@ -149,6 +159,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'request_account_deletion',
+    operation: 'createAccountRequestDeletion',
     description:
       'Schedule account deletion after a grace period (default 30 days, configured by the deployment). Returns ' +
       '{ id, scheduledFor, graceDays, subscriptionsEnding }. From that moment every automation rule, workflow and ' +
@@ -179,6 +190,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'reconfirm_account_deletion',
+    operation: 'createAccountReconfirmDeletion',
     description:
       'Confirm again a deletion that was paused because the account was used after the request (pausedAt in ' +
       'get_account_deletion_status). Requires confirmEmail, typed by the person. Reschedules it 7 days out, with ' +
@@ -203,6 +215,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'cancel_account_deletion',
+    operation: 'createAccountCancelDeletion',
     description:
       'Cancel the currently-pending account deletion. 404s if there is none. Pass an idempotencyKey on retries.',
     inputSchema: {
@@ -214,6 +227,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'logout_all_sessions',
+    operation: 'createAccountLogoutAll',
     description:
       'Revoke every active browser auth session for this user. The PAT itself is NOT revoked — only cookie-backed ' +
       'browser sessions. Returns { ok, revokedCount }. Pass an idempotencyKey on retries.',
@@ -228,6 +242,7 @@ export const accountTools: ToolDef[] = [
   // ── Auth sessions ────────────────────────────────────────────────────────
   {
     name: 'list_auth_sessions',
+    operation: 'listAuthSessions',
     description:
       "List, search and filter this user's sign-in sessions (the same list as Settings > Security > All sessions). " +
       'Each row carries { id, device, deviceType, ipAddress, location, createdAt, lastActiveAt, expiresAt, status, ' +
@@ -254,6 +269,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'sign_out_auth_sessions',
+    operation: 'createAuthSessionSignOut',
     description:
       'Sign out several sessions at once: 1-100 ids from list_auth_sessions. Returns { signedOut, notFound, failed }; ' +
       'retry the failed ones. The PAT itself is not revoked. Pass an idempotencyKey on retries.',
@@ -281,6 +297,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'revoke_all_auth_sessions',
+    operation: 'deleteAuthSession',
     description:
       'Mass-revoke every active browser auth session for this user (mirrors logout_all_sessions but expressed as a ' +
       'DELETE on the collection). Pass an idempotencyKey on retries.',
@@ -293,6 +310,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'revoke_auth_session',
+    operation: 'deleteAuthSessionBySessionId',
     description:
       'Revoke a single browser auth session by id. Use list_auth_sessions to find the id. Pass an idempotencyKey on retries.',
     inputSchema: {
@@ -319,6 +337,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'list_plans',
+    operation: 'listBillingPlans',
     description:
       'List the Crossly plans (free, starter, pro, business, scale) with their prices, limits and features. Prices are ' +
       'whole USD and are the Stripe Prices checkout charges (monthlyUsd, yearlyUsd). A null limit means no cap; ' +
@@ -329,6 +348,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'list_app_listing_allowances',
+    operation: 'listBillingAppAllowances',
     description:
       'List the listing allowances the user has through OAuth apps: for each app staff granted one, how many listings they ' +
       "hold through it (used of limit, counted separately from the plan's monthly items) and the platforms it is scoped to " +
@@ -339,6 +359,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'get_billing_usage',
+    operation: 'getBillingUsage',
     description:
       "A store's Crossly plan and its usage against the plan's limits: for each metered limit (items this month, " +
       'crossposts this month, automation rules, AI enhancements, photo scans, marketplace accounts) the used count, ' +
@@ -350,7 +371,45 @@ export const accountTools: ToolDef[] = [
     handler: (args) => storeGet('/v1/billing/usage', args),
   },
   {
+    name: 'get_billing_usage_policy',
+    operation: 'getBillingUsagePolicy',
+    description:
+      "What a store does when a monthly plan limit (items, crossposts, AI enhancements, photo scans) reaches 100%: " +
+      'atLimit=notify (the seller is told at 75%, 90% and 100%; nothing else changes) or pause_low_priority ' +
+      '(workflows tagged low-priority wait until the count resets or the limit goes up). pausedUntil is set while they ' +
+      'are held, with the limit that caused it in pausedBy. Requires inventory:read.',
+    inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP }, additionalProperties: false },
+    handler: (args) => storeGet('/v1/billing/usage-policy', args),
+  },
+  {
+    name: 'set_billing_usage_policy',
+    operation: 'updateBillingUsagePolicy',
+    description:
+      "Set what a store does at 100% of a monthly plan limit, only when the user asked for it: notify (tell them " +
+      'only) or pause_low_priority (hold workflows tagged low-priority until the count resets or the plan raises the ' +
+      'limit). Moves no money. Switching to notify releases a hold at once. Requires billing:write.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        atLimit: {
+          type: 'string',
+          enum: ['notify', 'pause_low_priority'],
+          description: 'notify = tell me only; pause_low_priority = also hold workflows tagged low-priority.',
+        },
+        ...STOREFRONT_ID_PROP,
+      },
+      required: ['atLimit'],
+      additionalProperties: false,
+    },
+    handler: (args) =>
+      storeSend('PUT', '/v1/billing/usage-policy', {
+        atLimit: args.atLimit as string,
+        ...(typeof args.storefrontId === 'string' ? { storefrontId: args.storefrontId } : {}),
+      }),
+  },
+  {
     name: 'list_invoices',
+    operation: 'listBillingInvoices',
     description:
       "List a store's plan invoices, newest first: number, status, amount (integer cents in currency), date and the " +
       "hosted and PDF links. Only that store's plan, never the account's other subscriptions. Filter by status, date " +
@@ -382,6 +441,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'get_shop_selling_limit',
+    operation: 'getShopLimit',
     description:
       "The user's Crossly Shop selling limit: how many live + scheduled Crossly Shop listings they may hold and their " +
       'total listed value (US cents), used of limit, remaining, per store, the level (new, building, established, ' +
@@ -393,6 +453,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'request_shop_limit_increase',
+    operation: 'createShopLimitRequest',
     description:
       'Ask Crossly for a higher Crossly Shop selling limit, on their behalf and only when they asked for it. One ' +
       'pending request at a time. Approved instantly when their last 90 days are clean and each number is at most ' +
@@ -421,6 +482,7 @@ export const accountTools: ToolDef[] = [
   },
   {
     name: 'start_plan_upgrade',
+    operation: 'createBillingUpgrade',
     description:
       "Start an upgrade of a store's Crossly plan to a HIGHER tier. Returns a Stripe Checkout link — this " +
       'charges nothing and the person must complete the payment themselves. Downgrades ' +

@@ -45,7 +45,7 @@ describe('prediction market tools, round 14', () => {
 
   it('reach their paths', async () => {
     calls.length = 0;
-    await tool('get_vault_prediction_event').handler({ eventId: 'e 1', venue: 'paper' });
+    await tool('get_hub_vault_prediction_event').handler({ eventId: 'e 1', venue: 'paper' });
     await tool('convert_vault_prediction_set').handler({ eventId: 'e', kind: 'merge', sets: 1 });
     await tool('quote_vault_prediction_combo').handler({ rfqId: 'r/1', priceCents: 22 });
     await tool('accept_vault_prediction_combo').handler({ rfqId: 'r1', quoteId: 'q1' });
@@ -53,7 +53,7 @@ describe('prediction market tools, round 14', () => {
     await tool('delete_vault_prediction_comment').handler({ commentId: 'k1' });
     await tool('set_my_vault_prediction_forecaster').handler({ public: true, displayName: 'Ana' });
     await tool('unfollow_vault_prediction_forecaster').handler({ forecasterId: 'f1' });
-    await tool('get_vault_prediction_history').handler({ marketId: 'm', range: '1d' });
+    await tool('get_hub_vault_prediction_history').handler({ marketId: 'm', range: '1d' });
     await tool('amend_vault_prediction_order').handler({ orderId: 'o1', quantity: 2 });
     await tool('close_all_vault_prediction_positions').handler({ venue: 'paper' });
     expect(calls.map((c) => `${c.verb} ${c.path}`)).toEqual([

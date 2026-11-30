@@ -30,6 +30,7 @@ vi.mock('../api.js', () => ({
   }),
   requirePat: vi.fn(() => 'crossly_pat_test'),
   configureClient: vi.fn(),
+  STOREFRONT_ID_PROP: { storefrontId: { type: 'string', description: 'store' } },
 }));
 
 const { analyticsTools } = await import('../tools/analytics.js');
@@ -56,6 +57,7 @@ describe('analytics tools', () => {
       'get_niche_analytics',
       'get_niche_detail',
       'get_inventory_analytics',
+      'analytics_offers',
       'list_experiments',
       'get_experiment',
       'create_experiment',
@@ -83,6 +85,7 @@ describe('analytics tools', () => {
     await tool('get_niche_analytics').handler({ dim: 'brand' });
     await tool('get_niche_detail').handler({ dim: 'brand', key: "Levi's" });
     await tool('get_inventory_analytics').handler({ maturity: 60 });
+    await tool('analytics_offers').handler({ platform: 'ebay', range: '90d' });
     expect(calls.map((c) => `${c.verb} ${c.path}`)).toEqual([
       'GET /v1/analytics/overview',
       'GET /v1/analytics/performance',
@@ -93,7 +96,9 @@ describe('analytics tools', () => {
       'GET /v1/analytics/segments',
       `GET /v1/analytics/segments/brand/${encodeURIComponent("Levi's")}`,
       'GET /v1/analytics/inventory',
+      'GET /v1/analytics/offers',
     ]);
+    expect(calls[9]!.query).toEqual({ range: '90d', platform: 'ebay' });
   });
 
   it('list filters are sent as one comma-separated value; empties are dropped', async () => {
@@ -171,6 +176,30 @@ describe('list_mileage', () => {
     await t.handler({ year: 2026, from: '2026-07-01', to: '2026-09-30', page: 2 });
     expect(calls).toEqual([
       { verb: 'GET', path: '/v1/mileage', query: { year: 2026, from: '2026-07-01', to: '2026-09-30', page: 2, limit: undefined } },
+    ]);
+  });
+});
+
+describe('analytics_automation_impact', () => {
+  it('reads the per-workflow list, or one workflow with its series', async () => {
+    await tool('analytics_automation_impact').handler({});
+    await tool('analytics_automation_impact').handler({ days: 90 });
+    await tool('analytics_automation_impact').handler({ workflowId: 'w 1', days: 7 });
+    expect(calls).toEqual([
+      { verb: 'GET', path: '/v1/analytics/automation', query: { days: undefined } },
+      { verb: 'GET', path: '/v1/analytics/automation', query: { days: 90 } },
+      { verb: 'GET', path: '/v1/analytics/automation/w%201', query: { days: 7 } },
+    ]);
+  });
+});
+
+describe('seller benchmarks', () => {
+  it('reads /v1/analytics/benchmarks and PUTs the sharing toggle with its idempotency key', async () => {
+    await tool('get_seller_benchmarks').handler({});
+    await tool('set_benchmark_sharing').handler({ sharing: false, idempotencyKey: 'k1' });
+    expect(calls).toEqual([
+      { verb: 'GET', path: '/v1/analytics/benchmarks', query: undefined },
+      { verb: 'PUT', path: '/v1/analytics/benchmarks/sharing', body: { sharing: false }, key: 'k1' },
     ]);
   });
 });

@@ -43,12 +43,13 @@ beforeEach(() => {
 });
 
 describe('books tools', () => {
-  it('are the ten named tools', () => {
+  it('are the eleven named tools', () => {
     expect(booksTools.map((t) => t.name).sort()).toEqual([
       'add_expense',
       'delete_expense',
       'get_1099k_reconciliation',
       'get_books',
+      'get_sales_tax_nexus',
       'get_tax_profile',
       'list_book_transactions',
       'list_expenses',
@@ -67,6 +68,7 @@ describe('books tools', () => {
     await tool('delete_expense').handler({ id: 'x1', idempotencyKey: 'e3' });
     await tool('get_1099k_reconciliation').handler({ year: 2025 });
     await tool('record_1099k').handler({ year: 2025, platform: 'ebay', grossReportedCents: 2_100_000, idempotencyKey: 'k1' });
+    await tool('get_sales_tax_nexus').handler({});
     await tool('get_tax_profile').handler({});
     await tool('update_tax_profile').handler({ timezone: 'America/Chicago', idempotencyKey: 't1' });
     expect(calls.map((c) => `${c.verb} ${c.path}`)).toEqual([
@@ -78,6 +80,7 @@ describe('books tools', () => {
       'DELETE /v1/books/expenses/x1',
       'GET /v1/books/1099k',
       'PUT /v1/books/1099k',
+      'GET /v1/books/nexus',
       'GET /v1/books/tax-profile',
       'PUT /v1/books/tax-profile',
     ]);

@@ -9,12 +9,14 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const nftMarketTools: ToolDef[] = [
   {
     name: 'list_nft_listings',
+    operation: 'getNftMarketListing',
     description: 'Browse open on-platform NFT listings (Crossly cosmetics up for resale in CBX/SOL).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/nft-market/listings', {}),
   },
   {
     name: 'create_nft_listing',
+    operation: 'createNftMarketListing',
     description: 'List an NFT you own for resale on the Crossly marketplace.',
     inputSchema: {
       type: 'object',
@@ -41,6 +43,7 @@ export const nftMarketTools: ToolDef[] = [
   },
   {
     name: 'cancel_nft_listing',
+    operation: 'createNftMarketListingCancel',
     description: 'Cancel one of your open NFT listings.',
     inputSchema: {
       type: 'object',
@@ -55,6 +58,7 @@ export const nftMarketTools: ToolDef[] = [
   },
   {
     name: 'confirm_nft_sale',
+    operation: 'createNftMarketListingConfirmSale',
     description: 'OPS ONLY (admin PAT): record a finalized on-Crossly NFT sale — verifies the royalty landed and funds the production pot.',
     inputSchema: {
       type: 'object',
@@ -76,6 +80,7 @@ export const nftMarketTools: ToolDef[] = [
   },
   {
     name: 'record_external_nft_resale',
+    operation: 'createNftMarketExternalResale',
     description: 'OPS ONLY (admin PAT): record a Crossly NFT resold on ANY marketplace — maps the mint to its design and funds the pot.',
     inputSchema: {
       type: 'object',

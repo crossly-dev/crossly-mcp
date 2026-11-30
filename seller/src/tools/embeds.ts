@@ -13,6 +13,7 @@ import { ToolDef } from './types.js';
 export const embedsTools: ToolDef[] = [
   {
     name: 'list_publishable_keys',
+    operation: 'listEmbedKeys',
     description:
       'List the seller\'s publishable keys — the credentials pasted into their own website to embed a Crossly '
       + 'storefront. Returns each key IN FULL, which is correct: a publishable key is published in public HTML, so '
@@ -24,6 +25,7 @@ export const embedsTools: ToolDef[] = [
 
   {
     name: 'create_publishable_key',
+    operation: 'createEmbedKey',
     description:
       'Mint a publishable key for embedding a storefront on a site the seller controls. What gets embedded is the '
       + 'seller\'s own active listings plus a "buy" affordance — the embed NEVER takes payment: it can start a '
@@ -71,6 +73,7 @@ export const embedsTools: ToolDef[] = [
 
   {
     name: 'revoke_publishable_key',
+    operation: 'deleteEmbedKey',
     description:
       'Revoke a publishable key. IMMEDIATE AND IRREVERSIBLE — any page still serving this key stops rendering the '
       + 'storefront the moment this returns. If the seller is rotating rather than removing, mint the replacement '

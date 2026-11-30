@@ -54,6 +54,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const daoTools: ToolDef[] = [
   {
     name: 'list_dao_proposals',
+    operation: 'listDaoProposals',
     description:
       'The DAO proposal queue. `meta` carries every threshold — minimum weight to '
       + 'propose and to vote, the in-flight and monthly limits, the default window, and '
@@ -91,6 +92,7 @@ export const daoTools: ToolDef[] = [
   },
   {
     name: 'create_dao_proposal',
+    operation: 'createDaoProposal',
     description:
       'Raise a DAO proposal. It starts as a DRAFT and is not voted on until '
       + '`open_dao_proposal` is called — so creating one is safe and reversible. '
@@ -200,6 +202,7 @@ export const daoTools: ToolDef[] = [
   },
   {
     name: 'open_dao_proposal',
+    operation: 'createDaoProposalOpen',
     description:
       'Put YOUR OWN draft to a binding vote. This is the irreversible step — a draft can '
       + 'be withdrawn, an open proposal runs its window and gets a result. '
@@ -241,6 +244,7 @@ export const daoTools: ToolDef[] = [
   },
   {
     name: 'withdraw_dao_proposal',
+    operation: 'deleteDaoProposal',
     description:
       'Withdraw your own DRAFT. DRAFTS ONLY — withdrawing an open proposal would discard '
       + 'votes already cast, which is the proposer overruling the electorate. An open '
@@ -271,6 +275,7 @@ export const daoTools: ToolDef[] = [
   },
   {
     name: 'cast_dao_vote',
+    operation: 'createDaoProposalVote',
     description:
       'Cast or change a vote while the window is open. '
       + 'Weight comes from the snapshot taken when the proposal OPENED, so staking '
@@ -317,6 +322,7 @@ export const daoTools: ToolDef[] = [
   },
   {
     name: 'get_dao_tally',
+    operation: 'getDaoProposalTally',
     description:
       'The live count on a proposal. '
       + '`turnoutBps` is cast power over the FROZEN total and INCLUDES abstentions. '
@@ -340,6 +346,7 @@ export const daoTools: ToolDef[] = [
   },
   {
     name: 'get_dao_participation',
+    operation: 'getDaoSubjectParticipation',
     description:
       "One holder's DAO participation: every vote they cast (choice and the frozen weight it carried), "
       + 'their voting power over time (the snapshot taken when each proposal opened, oldest first, with that '
@@ -359,6 +366,7 @@ export const daoTools: ToolDef[] = [
   },
   {
     name: 'finalise_dao_proposal',
+    operation: 'createDaoProposalFinalise',
     description:
       'Close a proposal whose window has passed and record the outcome. Normally '
       + 'unnecessary — an hourly sweep does it — and exposed so a result can be published '
@@ -385,6 +393,7 @@ export const daoTools: ToolDef[] = [
   },
   {
     name: 'veto_dao_proposal',
+    operation: 'createDaoProposalVeto',
     description:
       'OPERATOR BLOCK on a proposal. Needs a `treasury`-scoped key, not the `campaign` '
       + 'scope the rest of this surface uses — overriding a community vote is a heavier '

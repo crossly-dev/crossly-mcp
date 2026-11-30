@@ -45,7 +45,8 @@ const CATEGORY_DESCRIPTION =
   'Expense category id (Schedule C line): advertising (8), fees_commissions (10), contract_labor (11), insurance (15), interest_other (16b), ' +
   'legal_professional (17), office (18), rent_storage (20b), repairs (21), supplies (22), shipping_supplies (22), ' +
   'taxes_licenses (23), travel (24a), meals (24b, 50%), utilities (25), software_subscriptions (27a), postage (27a), ' +
-  'other (27a). Not car_truck: line 9 is computed from mileage (log_mileage).';
+  'other (27a), inventory_purchases (stock bought for resale: cost of goods, line 4 on cash books, Part III line 36 ' +
+  'on accrual books). Not car_truck: line 9 is computed from mileage (log_mileage).';
 
 const EXPENSE_FIELDS = {
   date: { type: 'string', description: 'Expense date, YYYY-MM-DD.' },
@@ -68,6 +69,7 @@ const EXPENSE_FIELDS = {
 export const booksTools: ToolDef[] = [
   {
     name: 'get_books',
+    operation: 'getBook',
     description:
       'The profit and loss for a year and period, on the Schedule C lines: income (L1 gross receipts before refunds, ' +
       'L2 returns and allowances = refunds, L3 net), COGS (L4, detail in Part III: beginning and ending inventory from ' +
@@ -77,7 +79,9 @@ export const booksTools: ToolDef[] = [
       'rate, net, margin, tax collected and whether a 1099-K is expected; estimated tax (SE tax, set-aside, quarterly ' +
       'due dates; an estimate, not advice); and sales tax collected by marketplaces. Only completed sales carry money; ' +
       'pending ones are in health. Money in integer CENTS. Use for "what did I make this year / this quarter" and tax ' +
-      'prep; get_schedule_c is the same numbers as Schedule C JSON. analytics:read.',
+      'prep; get_schedule_c is the same numbers as Schedule C JSON. `method` is the accounting method of the tax profile ' +
+      'every number is on: cash = revenue when paid out and inventory cost when bought (COGS is one Inventory ' +
+      'purchases line); accrual = revenue when sold, cost when sold, refunds on their own day. analytics:read.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -91,6 +95,7 @@ export const booksTools: ToolDef[] = [
   },
   {
     name: 'list_book_transactions',
+    operation: 'getBookTransaction',
     description:
       'The sale rows behind any P&L line, newest first: date, platform, order id, title, status, gross, refunded, ' +
       'kept, fee and whether it is exact or estimated, shipping cost and charged, COGS, app share, tax collected, ' +
@@ -124,6 +129,7 @@ export const booksTools: ToolDef[] = [
   },
   {
     name: 'list_expenses',
+    operation: 'getBookExpense',
     description:
       'Logged business expenses in a year and period (recurring ones expanded into each occurrence), with category, ' +
       'Schedule C line, vendor and amount in integer CENTS. Each row carries source (manual, sourcing_log, ads, ' +
@@ -151,6 +157,7 @@ export const booksTools: ToolDef[] = [
   },
   {
     name: 'add_expense',
+    operation: 'createBookExpense',
     description:
       'Log a business expense (supplies, software, storage, postage...). It lands on its Schedule C line in get_books. ' +
       'Confirm the amount and category with the user first. Crossly already records its own charges (ads, Funding ' +
@@ -168,6 +175,7 @@ export const booksTools: ToolDef[] = [
   },
   {
     name: 'update_expense',
+    operation: 'updateBookExpense',
     description:
       'Change a logged expense. Only the fields given change. A row Crossly posted (crossly: true) is read-only (409). books:write.',
     inputSchema: {
@@ -190,6 +198,7 @@ export const booksTools: ToolDef[] = [
   },
   {
     name: 'delete_expense',
+    operation: 'deleteBookExpense',
     description:
       'Delete a logged expense; it leaves the P&L and every export. Confirm first. A row Crossly posted (crossly: true) is read-only (409). books:write.',
     inputSchema: {
@@ -203,6 +212,7 @@ export const booksTools: ToolDef[] = [
   },
   {
     name: 'get_1099k_reconciliation',
+    operation: 'getBook1099k',
     description:
       'For a tax year, per marketplace: the gross the marketplace reported on its 1099-K (as recorded with ' +
       'record_1099k), the gross Crossly computed from your sales, the difference, transaction count, and whether a ' +
@@ -213,7 +223,21 @@ export const booksTools: ToolDef[] = [
     handler: (args) => apiGet('/v1/books/1099k', { year: args.year }),
   },
   {
+    // No `operation` until the generate lane publishes GET /v1/books/nexus in the OpenAPI operation table.
+    name: 'get_sales_tax_nexus',
+    description:
+      'Sales-tax economic nexus for the seller\'s DIRECT channels (Crossly storefront, wholesale, POS, live, their ' +
+      'own web stores; marketplaces collect their own tax and are not counted): per ship-to state, taxable sales ' +
+      'and transactions over the trailing 12 months and the calendar year, the state threshold (as of 2026), ' +
+      'progress (1 = reached) and status (below, approaching at 80%, over). Exempt resale-certificate sales, ' +
+      'Crossly-collected sales and sales outside the US are reported separately. Money in integer CENTS. Over a ' +
+      'threshold means "check whether to register there", never a tax ruling: say so. analytics:read or tax:read.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    handler: () => apiGet('/v1/books/nexus'),
+  },
+  {
     name: 'record_1099k',
+    operation: 'updateBook1099k',
     description:
       "Record (or replace) what one marketplace reported on its 1099-K for a year. Answers the year's reconciliation (as get_1099k_reconciliation). An unknown platform id is rejected. books:write.",
     inputSchema: {
@@ -244,6 +268,7 @@ export const booksTools: ToolDef[] = [
   },
   {
     name: 'get_tax_profile',
+    operation: 'getBookTaxProfile',
     description:
       'The tax profile behind get_books: time zone for period boundaries, filing status, state, set-aside rate and ' +
       'federal / state rate assumptions (basis points), accounting method, and business name, EIN and address. ' +
@@ -253,6 +278,7 @@ export const booksTools: ToolDef[] = [
   },
   {
     name: 'update_tax_profile',
+    operation: 'updateBookTaxProfile',
     description: 'Update the tax profile. Fields left out are unchanged. Confirm with the user first. books:write.',
     inputSchema: {
       type: 'object',

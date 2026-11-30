@@ -5,6 +5,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from '../types.js';
 export const orderActions: ToolDef[] = [
   {
     name: 'cancel_order',
+    operation: 'createOrderCancel',
     description:
       'Cancel an order before it ships. DESTRUCTIVE and usually irreversible — confirm with the user first, and call ' +
       'check_cancel_eligibility to pick a valid reason. ' +
@@ -45,6 +46,7 @@ export const orderActions: ToolDef[] = [
   },
   {
     name: 'message_buyer',
+    operation: 'createOrderMessage',
     description:
       "Send a message to an order's buyer on the marketplace. eBay only — every other platform can only reply " +
       'inside a thread the buyer started, so use the inbox tools there. The message is also saved to the Crossly ' +
@@ -72,6 +74,7 @@ export const orderActions: ToolDef[] = [
   },
   {
     name: 'submit_tracking',
+    operation: 'createOrderTracking',
     description:
       'Mark an order shipped by submitting a tracking number + carrier to the originating marketplace. ' +
       'Dispatches an async platform job (eBay Fulfillment API for eBay, extension job for cookie platforms, etc.). ' +
@@ -112,6 +115,7 @@ export const orderActions: ToolDef[] = [
   },
   {
     name: 'issue_refund',
+    operation: 'createOrderRefund',
     description:
       "DEPRECATED — prefer refund_order (same rules: refunds once per request, never past the order). Refund an order via the originating marketplace's API. Full refund if amount is omitted; partial otherwise. " +
       "Some platforms require a reason string. Returns the platform's refund response (or a refund_failed error). " +
@@ -153,6 +157,7 @@ export const orderActions: ToolDef[] = [
   },
   {
     name: 'refund_order',
+    operation: 'createOrderRefundById',
     description:
       "Refund an order in full or in part (scope orders:refund). Crossly-marketplace orders refund the buyer's card; " +
       'crossposted orders refund through the marketplace, or fail not_supported_on_platform (refund there instead). ' +
@@ -211,6 +216,7 @@ export const orderActions: ToolDef[] = [
   },
   {
     name: 'get_order_refund_options',
+    operation: 'getOrderRefundOption',
     description:
       "What a refund on this order may be, from its platform's declared capability: supported, full and/or partial, partialCap (total = up to what the buyer paid, item = up to the item price only), beforeShipment, the platform's own reason keys (when listed, refund_order's reason must be one of them), whether a comment is sent, cancelsSale (the refund cancels the sale, full only: Mercari), untilCompleted/windowClosed (no refund once the order completes) and a one-line note. Call before refund_order on a crossposted order.",
     inputSchema: {
@@ -223,6 +229,7 @@ export const orderActions: ToolDef[] = [
   },
   {
     name: 'list_order_refunds',
+    operation: 'listOrderRefunds',
     description:
       'Every refund requested on an order through refund_order or a cancel, newest first: amount (DOLLARS), status pending | reconciling | succeeded | failed | unverified (resolve with resolve_order_refund), the marketplace refund id.',
     inputSchema: {
@@ -235,6 +242,7 @@ export const orderActions: ToolDef[] = [
   },
   {
     name: 'resolve_order_refund',
+    operation: 'createOrderRefundResolve',
     description:
       'Settle a refund whose status is "unverified" (Crossly could not confirm with the marketplace whether it went through, ' +
       'after the request was interrupted). Ask the user to check the order on the marketplace first, then pass what they ' +
@@ -259,6 +267,7 @@ export const orderActions: ToolDef[] = [
   },
   {
     name: 'order_link_listing',
+    operation: 'createOrderLinkListing',
     description:
       "Link an UNMATCHED sale to one of the seller's listings. An unmatched sale is an order whose listing is an " +
       "auto-created external-sale stub (the listing's platform row carries unmatchedSale) — the marketplace sold an " +

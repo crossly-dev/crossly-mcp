@@ -4,6 +4,7 @@ import { ToolDef } from '../types.js';
 export const cosmFusionHandles: ToolDef[] = [
   {
     name: 'fuse_cosm_cosmetics',
+    operation: 'createCosmFusion',
     description:
       'Fuse two cosmetics plus COSM into a rarer one. THIS DESTROYS BOTH INPUT ITEMS AND '
       + 'THE COSM — permanently and with no undo. Inputs must be owned, unbound and '
@@ -35,6 +36,7 @@ export const cosmFusionHandles: ToolDef[] = [
   },
   {
     name: 'check_cosm_handle',
+    operation: 'getCosmHandle',
     description:
       'Is a vanity handle available, and what does it cost in COSM? Reasons for '
       + 'unavailability: invalid_shape, reserved, taken. Priced by length — short names '
@@ -51,6 +53,7 @@ export const cosmFusionHandles: ToolDef[] = [
   },
   {
     name: 'claim_cosm_handle',
+    operation: 'createCosmHandle',
     description:
       'Claim a vanity storefront handle, burning COSM. ONE live handle per subject — '
       + 'claiming a second is refused rather than replacing the first. '
@@ -82,6 +85,7 @@ export const cosmFusionHandles: ToolDef[] = [
   },
   {
     name: 'list_cosm_burn_goals',
+    operation: 'listCosmGoals',
     description:
       'Community burn goal progress. Aggregate COSM burned crossing a threshold unlocks a '
       + 'cosmetic for everyone who CONTRIBUTED — not for everybody. Only burns inside the '

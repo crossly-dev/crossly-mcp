@@ -5,6 +5,7 @@ import { ToolDef } from './types.js';
 export const worldProvenanceTools: ToolDef[] = [
   {
     name: 'get_world_provenance',
+    operation: 'listWorldProvenance',
     description:
       'Provenance trails in Crossly World: where each of the caller\'s purchases was found in the world (a shop room, a window, a pop-up stall, a Space, a drop, a room auction), ' +
       'newest first, each with a line like "Found at The Sneaker Vault, Oct 2026". Read-only.',

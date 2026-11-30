@@ -16,6 +16,7 @@ const split = (args: unknown) => {
 export const wholesaleQuoteTools: ToolDef[] = [
   {
     name: 'list_wholesale_quotes',
+    operation: 'listWholesaleQuotes',
     description:
       'Quote requests (RFQ) from trade buyers: buyer, items with quantity and target price, your quoted prices and expiry. ' +
       'status: open (waiting on you or the buyer) | all | requested | answered | accepted | declined | withdrawn | expired. Scope wholesale:read.',
@@ -24,12 +25,14 @@ export const wholesaleQuoteTools: ToolDef[] = [
   },
   {
     name: 'get_wholesale_quote',
+    operation: 'getWholesaleQuote',
     description: 'One quote request with its items (each item id is what answer_wholesale_quote prices). Scope wholesale:read.',
     inputSchema: { type: 'object', properties: { quoteId: { type: 'string', description: 'Quote id (from list_wholesale_quotes).' } }, required: ['quoteId'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/wholesale/quotes/${enc(String(args.quoteId))}`),
   },
   {
     name: 'answer_wholesale_quote',
+    operation: 'createWholesaleQuoteAnswer',
     description:
       'Answer (or revise) a quote: items [{ itemId, unitPriceCents }] for the items you quote (left-out items are not quoted), ' +
       'expiresAt as ISO with offset, at most 90 days out, and an optional note. The buyer is notified. Scope wholesale:write.',
@@ -63,6 +66,7 @@ export const wholesaleQuoteTools: ToolDef[] = [
   },
   {
     name: 'decline_wholesale_quote',
+    operation: 'createWholesaleQuoteDecline',
     description: 'Decline a quote request with an optional reason the buyer sees. Scope wholesale:write.',
     inputSchema: {
       type: 'object',
@@ -78,12 +82,14 @@ export const wholesaleQuoteTools: ToolDef[] = [
   },
   {
     name: 'list_wholesale_freight_requests',
+    operation: 'listWholesaleFreightRequests',
     description: 'Freight (LTL) quote requests from buyers whose order is over your pallet threshold. Scope wholesale:read.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet(`/v1/wholesale/freight-requests`),
   },
   {
     name: 'answer_wholesale_freight_request',
+    operation: 'createWholesaleFreightRequestAnswer',
     description: 'Answer an open freight request with a figure in CENTS and an optional note; the buyer is notified. Scope wholesale:write.',
     inputSchema: {
       type: 'object',

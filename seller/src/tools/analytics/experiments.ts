@@ -19,6 +19,7 @@ const ID_PROP = { id: { type: 'string', description: 'The experiment id (from li
 export const ANALYTICS_EXPERIMENT_TOOL_DEFS: ToolDef[] = [
   {
     name: 'list_experiments',
+    operation: 'getAnalyticExperiment',
     description:
       'Your listing A/B experiments, newest first: name, kind (split = 2-4 listings over the same window; sequential ' +
       '= one listing before vs after a change), field under test, primary metric, status, days running, arm count, the ' +
@@ -40,6 +41,7 @@ export const ANALYTICS_EXPERIMENT_TOOL_DEFS: ToolDef[] = [
   },
   {
     name: 'get_experiment',
+    operation: 'getAnalyticExperimentById',
     description:
       'One experiment in full: each arm (listing, platform, snapshot at start, window, exposure days, views, favorites, ' +
       'offers, sold and days to sale, every rate), the primary-metric test of each arm against A with lift, 95% CI ' +
@@ -50,6 +52,7 @@ export const ANALYTICS_EXPERIMENT_TOOL_DEFS: ToolDef[] = [
   },
   {
     name: 'create_experiment',
+    operation: 'createAnalyticExperiment',
     description:
       'Start a listing A/B experiment. split: 2-4 LIVE platform listings, observed over the same window; arms on the ' +
       'same marketplace are clean, arms on different marketplaces only with field marketplace, and channels whose views ' +
@@ -112,6 +115,7 @@ export const ANALYTICS_EXPERIMENT_TOOL_DEFS: ToolDef[] = [
   },
   {
     name: 'update_experiment',
+    operation: 'updateAnalyticExperiment',
     description: 'Rename an experiment, or change its hypothesis, notes or planned end. Does not change the arms. analytics:write.',
     inputSchema: {
       type: 'object',
@@ -133,6 +137,7 @@ export const ANALYTICS_EXPERIMENT_TOOL_DEFS: ToolDef[] = [
   },
   {
     name: 'stop_experiment',
+    operation: 'createAnalyticExperimentStop',
     description:
       'Stop an experiment: no data after now is counted, and the result freezes. Stopping early (before the planned ' +
       'end or before the minimums are met) makes an "insufficient" verdict likely. Confirm first. analytics:write.',
@@ -141,6 +146,7 @@ export const ANALYTICS_EXPERIMENT_TOOL_DEFS: ToolDef[] = [
   },
   {
     name: 'declare_experiment_winner',
+    operation: 'createAnalyticExperimentDeclare',
     description:
       'Record an experiment\'s outcome and conclude it: conclusion winner with the winning arm\'s id, or no_difference / ' +
       'inconclusive with winnerArmId null. Declare a winner only on a b_better / a_better verdict (get_experiment); a ' +
@@ -169,6 +175,7 @@ export const ANALYTICS_EXPERIMENT_TOOL_DEFS: ToolDef[] = [
   },
   {
     name: 'delete_experiment',
+    operation: 'deleteAnalyticExperiment',
     description: 'Delete an experiment and its results. The listings are untouched. Irreversible: confirm first. analytics:write.',
     inputSchema: { type: 'object', properties: { ...ID_PROP, ...IDEMPOTENCY_PROP }, required: ['id'], additionalProperties: false },
     handler: (args) => apiDelete(`/v1/analytics/experiments/${enc(String(args.id))}`, args.idempotencyKey as string | undefined),

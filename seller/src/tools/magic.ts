@@ -4,6 +4,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const magicTools: ToolDef[] = [
   {
     name: 'magic_scan',
+    operation: 'createMagicScan',
     description:
       'Run a Magic List image scan — uses eBay image-search on the primary photo to bootstrap candidate matches, ' +
       'then text-searches other connected platforms with the top eBay title/brand. Pass extra photos in imageUrls ' +
@@ -54,6 +55,7 @@ export const magicTools: ToolDef[] = [
   },
   {
     name: 'magic_synthesize',
+    operation: 'createMagicScanSynthesize',
     description:
       'Synthesize a draft listing from confirmed matches on a prior scan run. confirmedMatchKeys are the seller-approved ' +
       'matches from the magic_scan response; chosenPriceCents is the suggested asking price. Returns a draftId + the ' +
@@ -101,6 +103,7 @@ export const magicTools: ToolDef[] = [
   },
   {
     name: 'magic_recent',
+    operation: 'listMagicRecent',
     description:
       "List the seller's recent Magic List scans (up to 8). Each row has { id, imageUrl, createdAt, topMatchTitle, " +
       'matchCount } — useful for a "scan history" UI or to resume a half-finished synthesis.',
@@ -109,6 +112,7 @@ export const magicTools: ToolDef[] = [
   },
   {
     name: 'magic_get_draft',
+    operation: 'getMagicDraft',
     description:
       'Get a synthesized Magic List draft by id. Returns the full draft payload — title, description, suggested price, ' +
       'images, category, etc. — ready to be passed to crosspost_listing.',

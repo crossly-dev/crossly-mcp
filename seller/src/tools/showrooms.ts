@@ -17,6 +17,7 @@ const enc = (s: unknown) => encodeURIComponent(String(s));
 export const showroomsTools: ToolDef[] = [
   {
     name: 'list_showrooms',
+    operation: 'listShowrooms',
     description:
       "Your store's showrooms in Crossly World, primary first: name, visibility, auto-include inventory, pinned items, fixtures, billing (included / active / past due) and the plots each stands on.",
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP }, additionalProperties: false },
@@ -24,6 +25,7 @@ export const showroomsTools: ToolDef[] = [
   },
   {
     name: 'create_showroom',
+    operation: 'createShowroom',
     description:
       "Add a showroom to your store. The first is included; an extra one has a monthly fee and must be added in Hub › Worlds › Showrooms (this answers 402 world_payment_failed). autoIncludeInventory: stand all live stock on its fixtures automatically (default off: only what you place).",
     inputSchema: {
@@ -44,6 +46,7 @@ export const showroomsTools: ToolDef[] = [
   },
   {
     name: 'get_showroom_by_id',
+    operation: 'getShowroomById',
     description:
       'One showroom: room and look, fixtures (with holders), where every item stands, settings (visibility, hours, auto-include) and stock, plus the version for safe writes.',
     inputSchema: { type: 'object', properties: { showroomId: ID, ...STOREFRONT_ID_PROP }, required: ['showroomId'], additionalProperties: false },
@@ -54,6 +57,7 @@ export const showroomsTools: ToolDef[] = [
   },
   {
     name: 'arrange_showroom_by_id',
+    operation: 'updateShowroom3',
     description:
       "Apply ops to one showroom in order, all or nothing: the same ops as arrange_showroom (place, move, remove, fill, sort, clear, add_fixture, update_fixture, remove_fixture, set_room, set_settings). A fixture may name a holder; premium holders must be owned (holder_not_owned).",
     inputSchema: {
@@ -81,6 +85,7 @@ export const showroomsTools: ToolDef[] = [
   },
   {
     name: 'replace_showroom_by_id',
+    operation: 'updateShowroomById',
     description:
       "Replace one showroom's whole layout: {room, fixtures, placements, settings} exactly as get_showroom_by_id returns them (auto fixtures and unpinned placements may be left out). Validated as a whole; expectedVersion refuses with version_conflict on a concurrent edit.",
     inputSchema: {
@@ -115,6 +120,7 @@ export const showroomsTools: ToolDef[] = [
   },
   {
     name: 'archive_showroom',
+    operation: 'deleteShowroom',
     description:
       'Archive a showroom: made private, taken off its plots, billing stopped. Nothing is deleted. The primary cannot be archived (showroom_primary).',
     inputSchema: { type: 'object', properties: { showroomId: ID, ...STOREFRONT_ID_PROP }, required: ['showroomId'], additionalProperties: false },
@@ -125,6 +131,7 @@ export const showroomsTools: ToolDef[] = [
   },
   {
     name: 'search_showroom_items',
+    operation: 'listShowroomItemSearch',
     description:
       "Search your store's in-stock items by title, brand or SKU, to place on a showroom fixture or in a window slot. Each hit carries badges: listed, passport, multi_unit.",
     inputSchema: {
@@ -152,6 +159,7 @@ export const showroomsTools: ToolDef[] = [
   },
   {
     name: 'get_showroom_billing',
+    operation: 'getShowroomBilling',
     description: "A showroom's billing (included, active and paid through, past due, cancelled) and the rails a payment can use.",
     inputSchema: { type: 'object', properties: { showroomId: ID, ...STOREFRONT_ID_PROP }, required: ['showroomId'], additionalProperties: false },
     handler: (args) => {
@@ -161,6 +169,7 @@ export const showroomsTools: ToolDef[] = [
   },
   {
     name: 'get_showroom_placement',
+    operation: 'getShowroomPlacement',
     description: 'The plots a showroom stands on, and the plots your store owns or rents that it could stand on.',
     inputSchema: { type: 'object', properties: { showroomId: ID, ...STOREFRONT_ID_PROP }, required: ['showroomId'], additionalProperties: false },
     handler: (args) => {
@@ -170,6 +179,7 @@ export const showroomsTools: ToolDef[] = [
   },
   {
     name: 'assign_showroom_plot',
+    operation: 'createShowroomPlacement',
     description: 'Stand a showroom on a plot your store owns or rents (403 if it does not; 409 if another showroom stands there).',
     inputSchema: {
       type: 'object',
@@ -184,6 +194,7 @@ export const showroomsTools: ToolDef[] = [
   },
   {
     name: 'unassign_showroom_plot',
+    operation: 'deleteShowroomPlacement',
     description: 'Take a showroom off a plot (the plot stays yours).',
     inputSchema: {
       type: 'object',

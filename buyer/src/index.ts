@@ -30,6 +30,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 
 import { requireToken } from './api.js';
+import { listedTool } from './annotations.js';
 import { ALL_TOOLS, TOOL_INDEX } from './registry.js';
 
 async function main(): Promise<void> {
@@ -43,11 +44,7 @@ async function main(): Promise<void> {
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: ALL_TOOLS.map((t) => ({
-      name: t.name,
-      description: t.description,
-      inputSchema: t.inputSchema,
-    })),
+    tools: ALL_TOOLS.map(listedTool),
   }));
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {

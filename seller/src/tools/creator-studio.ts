@@ -22,12 +22,14 @@ const TO = { type: 'string', format: 'date-time', description: 'Latest occurred-
 export const creatorStudioTools: ToolDef[] = [
   {
     name: 'creator_overview',
+    operation: 'getCreatorOverview',
     description: 'Your Creator Studio overview: earnings this month and last month by rail, live creations by kind, submissions in review, any publish lock from policy strikes, and the next-steps checklist.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/creator/overview', {}),
   },
   {
     name: 'creator_list_items',
+    operation: 'listCreatorItems',
     description: 'Every creation of your shop — wearables, decor, uploaded 3D models, interactive objects, Classic games, card games and physical runs — with status (draft, in_review, changes_requested, live, rejected, retired), price and what each earned.',
     inputSchema: {
       type: 'object',
@@ -45,6 +47,7 @@ export const creatorStudioTools: ToolDef[] = [
   },
   {
     name: 'creator_earnings',
+    operation: 'listCreatorEarnings',
     description: 'One page of your creator earnings ledger, newest first. Each row is one source-ledger row (table + id), amount as a whole-unit string in its unit, state available | paid | reversed. meta.totals has per-rail and per-source totals for the whole filter; pass meta.nextCursor as cursor for the next page.',
     inputSchema: {
       type: 'object',
@@ -68,6 +71,7 @@ export const creatorStudioTools: ToolDef[] = [
   },
   {
     name: 'creator_earnings_trend',
+    operation: 'listCreatorEarningTrend',
     description: "Your creator earnings over time: net (available + paid) per day, week or month (UTC) and rail, for the same filter as creator_earnings. meta.totals holds that filter's per-rail and per-source totals.",
     inputSchema: {
       type: 'object',
@@ -89,12 +93,14 @@ export const creatorStudioTools: ToolDef[] = [
   },
   {
     name: 'creator_reconcile_earnings',
+    operation: 'getCreatorEarningReconcile',
     description: 'Reconcile your creator earnings: every source recomputed directly from its own ledger (cosm_creator_earnings, cosm_ledger, cbx_ledger, vm_fee_shares) next to what the earnings view reports. ok is true when every source matches; a false line names the ledger that disagrees.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/creator/earnings/reconcile', {}),
   },
   {
     name: 'creator_export_earnings',
+    operation: 'getCreatorEarningExport',
     description: 'Your creator earnings ledger for a filter as CSV text (every row, newest first). The PDF statement is a download from the Hub.',
     inputSchema: { type: 'object', properties: { rail: RAIL, group: GROUP, gameId: GAME, from: FROM, to: TO }, additionalProperties: false },
     handler: (args) => {
@@ -104,6 +110,7 @@ export const creatorStudioTools: ToolDef[] = [
   },
   {
     name: 'creator_list_reviews',
+    operation: 'listCreatorReviews',
     description: 'Every creator submission — items, interactive objects, Classic games, card game versions — with its review state and the reviewer note.',
     inputSchema: {
       type: 'object',

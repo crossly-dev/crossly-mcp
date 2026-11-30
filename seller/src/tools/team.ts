@@ -4,6 +4,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const teamTools: ToolDef[] = [
   {
     name: 'list_team',
+    operation: 'getTeam',
     description:
       "List pending team invitations + active team members for this account (owner-side view). Each invitation row " +
       "has { id, inviteeEmail, role, scopes, expiresAt, pending }; each member row has { id, memberUserId, " +
@@ -14,6 +15,7 @@ export const teamTools: ToolDef[] = [
   },
   {
     name: 'invite_team_member',
+    operation: 'createTeamInvite2',
     description:
       "Mint a team invitation. Response carries a ONE-TIME `acceptUrl` — surface it to the inviter so they can " +
       "share with the invitee out-of-band (email / Slack / etc.). `role` is 'va' (default) or 'admin'. `scopes` " +
@@ -66,6 +68,7 @@ export const teamTools: ToolDef[] = [
   },
   {
     name: 'accept_team_invite',
+    operation: 'createTeamAccept',
     description:
       "Accept a pending team invitation by raw token (the URL fragment from invite_team_member's acceptUrl). " +
       "On success returns { ok, ownerUserId, role, scopes }. Pass an idempotencyKey on retries.",
@@ -96,6 +99,7 @@ export const teamTools: ToolDef[] = [
   },
   {
     name: 'revoke_team',
+    operation: 'createTeamRevoke',
     description:
       "Revoke a pending invitation OR an active team member (owner only). Pass EXACTLY ONE of invitationId / " +
       "memberId — the route 400s if both or neither are present. Pass an idempotencyKey on retries.",
@@ -115,6 +119,7 @@ export const teamTools: ToolDef[] = [
   },
   {
     name: 'leave_team',
+    operation: 'createTeamLeave',
     description:
       "Member-side counterpart to revoke_team: walk off every team this PAT's owner is currently a member of. " +
       "Sets revokedAt on every active team_members row where memberUserId == me. Pass an idempotencyKey on retries.",
@@ -128,6 +133,7 @@ export const teamTools: ToolDef[] = [
   },
   {
     name: 'update_team_member_scopes',
+    operation: 'updateTeam',
     description:
       "Update a team member's scopes (owner only). The supplied `scopes` array REPLACES the current set — pass the " +
       "full desired list, not a diff. Each scope id must be in the canonical PAT scope catalog. Pass an " +

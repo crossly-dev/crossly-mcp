@@ -11,6 +11,7 @@ import { ToolDef } from './types.js';
 export const worldLanternsTools: ToolDef[] = [
   {
     name: 'get_world_lanterns',
+    operation: 'getWorldLantern',
     description:
       'Sky lanterns in the Commons of Crossly World: today\'s date (UTC), how many lanterns everyone has released today, and yours -- ' +
       'how many you released today (perDay a day) and on how many days you have released one (the Lantern lighter pin comes at 5). ' +

@@ -46,12 +46,14 @@ const CAMPAIGN_PROPS = {
 export const sponsoredAdsTools: ToolDef[] = [
   {
     name: 'list_ad_campaigns',
+    operation: 'listSponsoredAdCampaigns',
     description: "List the seller's Sponsored Listings campaigns: status (draft, active, paused, ended, out_of_budget with a reason — insufficient_funds means their ad funds cannot pay for clicks), today's pacing, budgets, bids, placements and stats for the range (spend, impressions, clicks, attributed orders and revenue).",
     inputSchema: { type: 'object', properties: { ...RANGE }, additionalProperties: false },
     handler: (args) => apiGet('/v1/sponsored-ads/campaigns', args),
   },
   {
     name: 'get_ad_campaign',
+    operation: 'getSponsoredAdCampaign',
     description: 'One Sponsored Listings campaign: settings, each listing (bid, suggested bid, live or not, its stats) and keywords.',
     inputSchema: { type: 'object', properties: { id: CAMPAIGN_ID, ...RANGE }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -61,6 +63,7 @@ export const sponsoredAdsTools: ToolDef[] = [
   },
   {
     name: 'create_ad_campaign',
+    operation: 'createSponsoredAdCampaign',
     description: 'Create a pay-per-click campaign: Sponsored Listings over the seller\'s own Crossly listings, or (targetType "wholesale_catalog" + targetCatalogId) a boost of one of their wholesale catalogs, ranked Sponsored in the wholesale directory. Clicks are charged from the seller\'s CBX balance (ad credit first, then earned CBX); with none it is created but waits as out_of_budget. Confirm budget and bid with the seller before creating.',
     inputSchema: {
       type: 'object',
@@ -81,6 +84,7 @@ export const sponsoredAdsTools: ToolDef[] = [
   },
   {
     name: 'update_ad_campaign',
+    operation: 'updateSponsoredAdCampaign',
     description: 'Edit a Sponsored Listings campaign: any field; listings/keywords replace the current set. To pause, resume or end it use set_ad_campaign_status.',
     inputSchema: {
       type: 'object',
@@ -95,6 +99,7 @@ export const sponsoredAdsTools: ToolDef[] = [
   },
   {
     name: 'set_ad_campaign_status',
+    operation: 'createSponsoredAdCampaignStatus',
     description: 'Pause ("paused"), resume ("active") or end ("ended", for good) a Sponsored Listings campaign. Raising the total budget with update_ad_campaign also resumes a campaign the budget stopped.',
     inputSchema: {
       type: 'object',
@@ -106,6 +111,7 @@ export const sponsoredAdsTools: ToolDef[] = [
   },
   {
     name: 'duplicate_ad_campaign',
+    operation: 'createSponsoredAdCampaignDuplicate',
     description: 'Copy a Sponsored Listings campaign (settings, listings, keywords) as a new draft.',
     inputSchema: { type: 'object', properties: { id: CAMPAIGN_ID, ...IDEMPOTENCY_PROP }, required: ['id'], additionalProperties: false },
     handler: (args) => apiPost(`/v1/sponsored-ads/campaigns/${encodeURIComponent(String(args.id))}/duplicate`, {}, args.idempotencyKey as string | undefined),
@@ -123,6 +129,7 @@ export const sponsoredAdsTools: ToolDef[] = [
   },
   {
     name: 'get_catalog_boost_report',
+    operation: 'getSponsoredAdReport',
     description: 'Wholesale catalog boosts (campaigns with targetType wholesale_catalog) for a range: one row per boosted catalog with impressions (once per viewer per day), clicks, spend, attributed trade orders and revenue, CTR and ROAS, plus the totals of the catalog campaigns. An attributed trade order is an order with that seller within 7 days of a catalog click by the same buyer. Give spend alongside the results when summarising.',
     inputSchema: { type: 'object', properties: { ...RANGE }, additionalProperties: false },
     handler: async (args) => {
@@ -133,18 +140,21 @@ export const sponsoredAdsTools: ToolDef[] = [
   },
   {
     name: 'get_ads_billing',
+    operation: 'getSponsoredAdBilling',
     description: 'What pays for the seller ads: headroom across the billing rails (ad balance and/or CBX), unbilled click spend, settlement charges (paid / partial / written off), daily spend, Boost fees and CBX ad-credit grants, with funds = the full funds summary. To add funds use create_ads_topup_link.',
     inputSchema: { type: 'object', properties: { refresh: { type: 'boolean', description: 'Re-read the CBX balance now.' } }, additionalProperties: false },
     handler: (args) => apiGet('/v1/sponsored-ads/billing', args.refresh ? { refresh: 'true' } : {}),
   },
   {
     name: 'list_boosted_listings',
+    operation: 'listSponsoredAdBoosts',
     description: 'Boosted (pay-on-sale) listings: the rate, sales and Boost fees taken so far. A Boost costs its rate only when the listing sells on Crossly and lifts organic ranking by at most 10%.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/sponsored-ads/boosts'),
   },
   {
     name: 'set_listing_boost',
+    operation: 'updateSponsoredAdBoost',
     description: 'Boost listings (pay on sale) at a rate, or change their rate. upliftBps 100-2000 (= 1-20% extra fee, charged only on a Crossly sale). To stop boosting use remove_listing_boost.',
     inputSchema: {
       type: 'object',
@@ -159,6 +169,7 @@ export const sponsoredAdsTools: ToolDef[] = [
   },
   {
     name: 'remove_listing_boost',
+    operation: 'createSponsoredAdBoostRemove',
     description: 'Stop boosting listings (pay on sale). Sales already made keep the fee they were charged.',
     inputSchema: {
       type: 'object',

@@ -22,6 +22,7 @@ const ROLE = {
 export const worldsGalleryTools: ToolDef[] = [
   {
     name: 'get_worlds_gallery_upload_url',
+    operation: 'createWorldExperienceGalleryUploadUrl',
     description: 'A presigned upload for a game gallery file: a screenshot (image/jpeg|png|webp|gif, at most 10 MB) or a video (video/mp4|quicktime|webm|x-m4v). PUT the bytes to uploadUrl with the same Content-Type and exact Content-Length, then call add_worlds_gallery_item with publicUrl.',
     inputSchema: {
       type: 'object',
@@ -42,6 +43,7 @@ export const worldsGalleryTools: ToolDef[] = [
   },
   {
     name: 'get_worlds_gallery',
+    operation: 'getWorldExperienceGallery',
     description: 'A game\'s gallery: every screenshot and video with its review state (pending, approved = on the page, rejected with the reviewer\'s note), its position and caption, plus the limits (10 screenshots, 3 videos).',
     inputSchema: { type: 'object', properties: { experienceId: EXP }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -51,6 +53,7 @@ export const worldsGalleryTools: ToolDef[] = [
   },
   {
     name: 'add_worlds_gallery_item',
+    operation: 'createWorldExperienceGallery',
     description: 'Add an uploaded screenshot or video to a game\'s gallery (url = the publicUrl of YOUR upload; a video may carry posterUrl, another uploaded image). Images are scanned at once; every item waits for a person and shows on the game\'s page once approved. Needs a paid seller plan.',
     inputSchema: {
       type: 'object',
@@ -65,6 +68,7 @@ export const worldsGalleryTools: ToolDef[] = [
   },
   {
     name: 'update_worlds_gallery_item',
+    operation: 'updateWorldExperienceGallery',
     description: 'Change a gallery item\'s caption. An approved item with new words goes back to review before they show.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, mediaId: MEDIA, caption: CAPTION }, required: ['experienceId', 'mediaId', 'caption'], additionalProperties: false },
     handler: (args) => {
@@ -74,6 +78,7 @@ export const worldsGalleryTools: ToolDef[] = [
   },
   {
     name: 'order_worlds_gallery',
+    operation: 'updateWorldExperienceGalleryOrder',
     description: 'Set the order of a game\'s gallery: the item ids you list come first, the rest after in their current order.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, ids: { type: 'array', items: MEDIA, maxItems: 50, description: 'Every gallery item id, in the order to show them.' } }, required: ['experienceId', 'ids'], additionalProperties: false },
     handler: (args) => {
@@ -83,6 +88,7 @@ export const worldsGalleryTools: ToolDef[] = [
   },
   {
     name: 'set_worlds_gallery_item_role',
+    operation: 'updateWorldExperienceGalleryRole',
     description: "Make a gallery item the game's icon or thumbnail (an image) or its trailer (a video), or put it back in the gallery. The item's review state does not change; the previous holder of that role goes back to the gallery.",
     inputSchema: { type: 'object', properties: { experienceId: EXP, mediaId: MEDIA, role: ROLE }, required: ['experienceId', 'mediaId', 'role'], additionalProperties: false },
     handler: (args) => {
@@ -92,6 +98,7 @@ export const worldsGalleryTools: ToolDef[] = [
   },
   {
     name: 'set_worlds_gallery_trailer_url',
+    operation: 'updateWorldExperienceGalleryTrailerUrl',
     description: "Set a game's trailer to a YouTube or Vimeo video link (https; youtube.com, youtu.be, vimeo.com, player.vimeo.com only — any other host is refused with trailer_host_not_allowed). It waits for review like any gallery item and plays on the game page in the provider's privacy-enhanced player.",
     inputSchema: { type: 'object', properties: { experienceId: EXP, url: { type: 'string', maxLength: 500, description: 'The YouTube or Vimeo video address.' } }, required: ['experienceId', 'url'], additionalProperties: false },
     handler: (args) => {
@@ -101,6 +108,7 @@ export const worldsGalleryTools: ToolDef[] = [
   },
   {
     name: 'remove_worlds_gallery_item',
+    operation: 'deleteWorldExperienceGallery',
     description: 'Take an item off a game\'s gallery now.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, mediaId: MEDIA }, required: ['experienceId', 'mediaId'], additionalProperties: false },
     handler: (args) => {
@@ -110,6 +118,7 @@ export const worldsGalleryTools: ToolDef[] = [
   },
   {
     name: 'list_worlds_reward_topups',
+    operation: 'listWorldExperienceRewardTopups',
     description: 'Card top-ups of a game\'s reward pool, newest first: the amount that went into the pool, the card fee, status, and what went back to the card or was refunded/disputed.',
     inputSchema: { type: 'object', properties: { experienceId: EXP }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -119,6 +128,7 @@ export const worldsGalleryTools: ToolDef[] = [
   },
   {
     name: 'open_worlds_reward_topup',
+    operation: 'createWorldExperienceRewardTopup',
     description: 'Open a card top-up of a game\'s reward pool ($5-$10,000 into the pool, in cents; the 2.9% + 30c card fee is added on top). Returns checkoutUrl, where the OWNER pays with Crossly checkout; the pool is credited once when the payment lands. When the pool closes, unspent card money goes back to the card. Confirm the amount with the user first.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, amountCents: { type: 'integer', minimum: 500, maximum: 1000000, description: 'How much to add to the reward pool, in CENTS (500 = $5.00), charged to a card.' } }, required: ['experienceId', 'amountCents'], additionalProperties: false },
     handler: (args) => {
@@ -128,6 +138,7 @@ export const worldsGalleryTools: ToolDef[] = [
   },
   {
     name: 'get_worlds_reward_topup',
+    operation: 'getWorldRewardTopup',
     description: 'One reward-pool top-up: status (open, paying, paid, cancelled, expired, refused), amounts and the pool it funds.',
     inputSchema: { type: 'object', properties: { topupId: TOPUP }, required: ['topupId'], additionalProperties: false },
     handler: (args) => {
@@ -137,6 +148,7 @@ export const worldsGalleryTools: ToolDef[] = [
   },
   {
     name: 'cancel_worlds_reward_topup',
+    operation: 'createWorldRewardTopupCancel',
     description: 'Cancel an unpaid reward-pool top-up sheet.',
     inputSchema: { type: 'object', properties: { topupId: TOPUP }, required: ['topupId'], additionalProperties: false },
     handler: (args) => {

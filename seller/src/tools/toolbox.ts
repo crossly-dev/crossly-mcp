@@ -35,6 +35,7 @@ const PRICE = { type: 'integer', minimum: 0, maximum: 50000, description: 'Price
 export const toolboxTools: ToolDef[] = [
   {
     name: 'search_toolbox',
+    operation: 'listToolboxAssets',
     description: 'Search approved Toolbox assets by text, kind and price. Each result says whether you may insert it now (owned: free, yours, or licensed).',
     inputSchema: {
       type: 'object',
@@ -53,12 +54,14 @@ export const toolboxTools: ToolDef[] = [
   },
   {
     name: 'toolbox_list_ratings',
+    operation: 'getToolboxAssetRating',
     description: "An asset's ratings: average stars, the 1-5 breakdown, recent reviews, your own, and whether you may rate it (you bought or installed it and it is not yours).",
     inputSchema: { type: 'object', properties: { assetId: ASSET }, required: ['assetId'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/toolbox/assets/${(args as { assetId: string }).assetId}/ratings`, {}),
   },
   {
     name: 'toolbox_rate_asset',
+    operation: 'updateToolboxAssetRatingMine',
     description: 'Rate a Toolbox asset you bought or installed: 1-5 stars and an optional review (1000 characters, moderated). Rating again replaces your rating; use toolbox_unrate_asset to remove it.',
     inputSchema: {
       type: 'object',
@@ -73,12 +76,14 @@ export const toolboxTools: ToolDef[] = [
   },
   {
     name: 'toolbox_unrate_asset',
+    operation: 'deleteToolboxAssetRatingMine',
     description: 'Remove your rating of a Toolbox asset.',
     inputSchema: { type: 'object', properties: { assetId: ASSET }, required: ['assetId'], additionalProperties: false },
     handler: (args) => apiDelete(`/v1/toolbox/assets/${(args as { assetId: string }).assetId}/ratings/mine`),
   },
   {
     name: 'show_toolbox_asset',
+    operation: 'getToolboxAsset',
     description: 'One Toolbox asset: author, price, versions, credits (assets it includes), the licence text, what it contains (object classes, scripts or not) and your purchase if any.',
     inputSchema: { type: 'object', properties: { assetId: ASSET }, required: ['assetId'], additionalProperties: false },
     handler: (args) => {
@@ -88,6 +93,7 @@ export const toolboxTools: ToolDef[] = [
   },
   {
     name: 'use_toolbox_asset',
+    operation: 'createToolboxAssetUse',
     description:
       'Get an asset\'s objects for a place you can edit (free, your own, or licensed to the experience\'s owner); they come stamped with the asset id for credit. ' +
       'With insert: true they are inserted into the place for everyone editing it (under parentId, default Workspace).',
@@ -110,6 +116,7 @@ export const toolboxTools: ToolDef[] = [
   },
   {
     name: 'buy_toolbox_asset',
+    operation: 'createToolboxAssetPurchase',
     description: 'Open a Crossly checkout for a paid asset: returns the price, tax, total (cents) and checkoutUrl, where the user pays in person. Nothing is charged by this call. The licence covers experiences the buyer owns only.',
     inputSchema: { type: 'object', properties: { assetId: ASSET }, required: ['assetId'], additionalProperties: false },
     handler: (args) => {
@@ -119,6 +126,7 @@ export const toolboxTools: ToolDef[] = [
   },
   {
     name: 'get_toolbox_purchase',
+    operation: 'getToolboxPurchase',
     description: 'A Toolbox purchase: status (open, paying, paid, refunded…), amounts in cents and the checkoutUrl.',
     inputSchema: { type: 'object', properties: { purchaseId: { type: 'string', format: 'uuid', description: 'The purchase (from buy_toolbox_asset).' } }, required: ['purchaseId'], additionalProperties: false },
     handler: (args) => {
@@ -128,6 +136,7 @@ export const toolboxTools: ToolDef[] = [
   },
   {
     name: 'refund_toolbox_purchase',
+    operation: 'createToolboxPurchaseRefund',
     description: 'Refund a Toolbox purchase in full: allowed within 14 days of paying and only while no published version of your experiences uses the asset. The licence ends. Confirm with the user first.',
     inputSchema: {
       type: 'object',
@@ -145,18 +154,21 @@ export const toolboxTools: ToolDef[] = [
   },
   {
     name: 'get_toolbox_library',
+    operation: 'listToolboxLibrary',
     description: 'Everything you may insert: free assets you have used, licences you bought, and your own assets.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/toolbox/library', {}),
   },
   {
     name: 'list_my_toolbox_assets',
+    operation: 'listToolboxMine',
     description: 'Assets you authored: status, the latest version\'s review state and note, installs and your earnings in cents.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/toolbox/mine', {}),
   },
   {
     name: 'publish_toolbox_asset',
+    operation: 'createToolboxAsset',
     description:
       'Publish a new Toolbox asset from place objects. Its first version is scanned (structure, script lint, text, uploaded files, dependencies) and reviewed before it is listed. ' +
       'Paid assets other authors made cannot be included (a licence is not redistribution); free ones are credited.',
@@ -179,6 +191,7 @@ export const toolboxTools: ToolDef[] = [
   },
   {
     name: 'update_toolbox_asset',
+    operation: 'updateToolboxAsset',
     description: 'Change an asset\'s name, description, tags, price or thumbnail. Text changes are scanned again; a price change applies to new purchases only.',
     inputSchema: {
       type: 'object',
@@ -200,6 +213,7 @@ export const toolboxTools: ToolDef[] = [
   },
   {
     name: 'publish_toolbox_version',
+    operation: 'createToolboxAssetVersion',
     description: 'Publish a new version of your asset. It is moderated; the approved version stays live until the new one is approved.',
     inputSchema: {
       type: 'object',
@@ -218,6 +232,7 @@ export const toolboxTools: ToolDef[] = [
   },
   {
     name: 'retire_toolbox_asset',
+    operation: 'createToolboxAssetRetire',
     description: 'Take your asset off the Toolbox. Licences already bought and copies already inserted keep working. Confirm with the user first.',
     inputSchema: { type: 'object', properties: { assetId: ASSET }, required: ['assetId'], additionalProperties: false },
     handler: (args) => {
@@ -227,6 +242,7 @@ export const toolboxTools: ToolDef[] = [
   },
   {
     name: 'list_toolbox_sales',
+    operation: 'listToolboxSales',
     description: 'Sales of your Toolbox assets, newest first: gross, net (after tax and refunds) and your 80% share, all in cents.',
     inputSchema: {
       type: 'object',

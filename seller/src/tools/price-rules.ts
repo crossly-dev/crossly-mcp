@@ -6,7 +6,9 @@ const ORDER =
   'rule is picked: account+category > category > account > platform-wide, longest category prefix first; (2) FX: the ' +
   "master price (in the listing's currency, USD when unset) is converted to targetCurrency at the ECB reference rate " +
   'and multiplied by (1 + fxBufferPercent/100); (3) x (1 + adjustPercent/100); (4) + adjustFixed; (5) rounding, always ' +
-  'UP; (6) clamp to maxPrice, then minPrice (the floor wins). A result of 0 or less, or a missing FX rate, refuses the publish.';
+  'UP; (6) clamp to maxPrice, then minPrice (the floor wins). A result of 0 or less, or a missing FX rate, refuses the publish. ' +
+  'With mode "net_equalize", steps 3-4 are replaced by a solve before FX: the price on this platform whose payout after ' +
+  'its fees equals the payout of the master price on primaryPlatform.';
 
 /** Price rules are Pricing policies now (spec PO); these tools keep working over them. */
 const NOW_PRICING_POLICIES =
@@ -65,11 +67,24 @@ const RULE_FIELDS = {
       'Extra PERCENT added on top of the exchange rate when converting, to absorb rate moves and conversion fees: ' +
       '2 = the converted price x 1.02. Only applies when a conversion happens. Default 0.',
   },
+  mode: {
+    type: 'string',
+    enum: ['adjust', 'net_equalize'],
+    description:
+      '"adjust" (default): the percent / fixed adjustment. "net_equalize": list at the price whose payout after this ' +
+      "platform's fees equals the payout of the master price on primaryPlatform (adjustPercent / adjustFixed are " +
+      'ignored; currency, rounding, floor and ceiling still apply).',
+  },
+  primaryPlatform: {
+    type: ['string', 'null'],
+    description: 'Required with mode "net_equalize": the platform id whose net payout every other platform matches, e.g. "ebay".',
+  },
 };
 
 export const priceRulesTools: ToolDef[] = [
   {
     name: 'list_price_rules',
+    operation: 'listPriceRules',
     description:
       "List the seller's per-channel price rules (markup/markdown, rounding, floor/ceiling and automatic currency " +
       'conversion per marketplace, optionally per account and category). ' + ORDER + ' ' + NOW_PRICING_POLICIES,
@@ -87,6 +102,7 @@ export const priceRulesTools: ToolDef[] = [
   },
   {
     name: 'set_price_rule',
+    operation: 'updatePriceRule',
     description:
       'Create the price rule for a scope (platform, plus optional accountSlot and categoryPrefix) or REPLACE the ' +
       'rule already there for exactly that scope (fields left out are reset to their defaults). It applies to every ' +
@@ -123,6 +139,7 @@ export const priceRulesTools: ToolDef[] = [
   },
   {
     name: 'update_price_rule',
+    operation: 'updatePriceRuleById',
     description:
       'Change some fields of one price rule (PATCH); fields left out stay as they are. The scope (platform, account, ' +
       'category) cannot change: set a new rule and delete this one instead. ' + ORDER,
@@ -143,6 +160,7 @@ export const priceRulesTools: ToolDef[] = [
   },
   {
     name: 'delete_price_rule',
+    operation: 'deletePriceRule',
     description:
       'Delete one price rule. Idempotent: an id already gone still returns ok:true. Listings already live keep their ' +
       'current platform price until their next price change.',
@@ -162,11 +180,14 @@ export const priceRulesTools: ToolDef[] = [
   },
   {
     name: 'preview_channel_prices',
+    operation: 'createPriceRulePreview',
     description:
       'Compute the price each platform would list at (the exact computation publish uses) for a saved listing ' +
       '(listingId) and/or unsaved values (price, currency, category, platformOverrides; explicit values win). Each ' +
       'result says its source: "override" (the listing\'s own price for that platform), "ruled" (with the steps ' +
-      'applied), "unruled" (master price as-is) or "refused" (with the reason a publish would fail).',
+      'applied), "unruled" (master price as-is) or "refused" (with the reason a publish would fail). Every result carries ' +
+      '`fee` and `net` (the platform fee on that price and the payout after it). Pass `policy` to preview an unsaved ' +
+      'pricing policy body instead of the saved ones.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -191,6 +212,12 @@ export const priceRulesTools: ToolDef[] = [
           description: 'Per-platform overrides, e.g. {"vinted":{"price":"45"}}. An override price (same currency as `price`) wins over any rule.',
         },
         accountSlot: { type: 'integer', minimum: 1, description: 'Which of your accounts to price for (default 1).' },
+        policy: {
+          type: 'object',
+          description:
+            'A pricing policy body to preview in place of your saved policies, e.g. {"mode":"net_equalize",' +
+            '"primaryPlatform":"ebay","rounding":"99"}. It prices every platform listed except its own primary.',
+        },
       },
       required: ['platforms'],
       additionalProperties: false,

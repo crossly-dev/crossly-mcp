@@ -12,19 +12,27 @@
  * each entry as a tool, the CLI wraps each as a command. One definition,
  * two surfaces, no second list to keep in step.
  */
+import { markMovedToBuyerMcp } from './deprecations.js';
 import { accountTools } from './tools/account.js';
 import { accountsTools } from './tools/accounts.js';
 import { connectionStoresTools } from './tools/connection-stores.js';
+import { connectionPanelsTools } from './tools/connection-panels.js';
+import { connectionHealthTools } from './tools/connection-health.js';
 import { marketplaceCatalogTools } from './tools/marketplace-catalog.js';
 import { actionLogTools } from './tools/action_log.js';
 import { adsTools } from './tools/ads.js';
 import { aiTools } from './tools/ai.js';
 import { integrationTools } from './tools/integrations.js';
+import { linearTools } from './tools/linear.js';
 import { analyticsTools } from './tools/analytics.js';
 import { booksTools } from './tools/books.js';
+import { booksIntakeTools } from './tools/books-intake.js';
 import { hubProgramsTools } from './tools/hub-programs.js';
+import { storeSetupTools } from './tools/store-setup.js';
+import { discountPromoTools } from './tools/discount-promos.js';
 import { discountProgramTools } from './tools/discount-programs.js';
 import { loyaltyPointsRewardsTools } from './tools/loyalty-points-rewards.js';
+import { storeCreditTools } from './tools/store-credit.js';
 import { groupBuyTools } from './tools/group-buys.js';
 import { appManagedTools } from './tools/app-managed.js';
 import { appProfileTools } from './tools/app-profiles.js';
@@ -65,6 +73,12 @@ import { creatorPlatformTools } from './tools/creator-platform.js';
 import { creatorStudioTools } from './tools/creator-studio.js';
 import { crosslyWalletTools } from './tools/crossly-wallet.js';
 import { walletContextTools } from './tools/wallet-contexts.js';
+import { storeGiftCardTools } from './tools/store-gift-cards.js';
+import { marketingTools } from './tools/marketing.js';
+import { campaignTools } from './tools/campaigns.js';
+import { storeReviewTools } from './tools/store-reviews.js';
+import { hubAgentTools } from './tools/hub-agent.js';
+import { consignmentTools } from './tools/consignment.js';
 import { customersTools } from './tools/customers.js';
 import { daoTools } from './tools/dao.js';
 import { detectedEventsTools } from './tools/detected_events.js';
@@ -90,11 +104,14 @@ import { homesTools } from './tools/homes.js';
 import { houseGameTools } from './tools/house-games.js';
 import { importsTools } from './tools/imports.js';
 import { inboxTools } from './tools/inbox.js';
+import { inboxTriageTools } from './tools/inbox-triage.js';
 import { inventoryTools } from './tools/inventory.js';
 import { listingsTools } from './tools/listings.js';
 import { liveShowTools } from './tools/live-shows.js';
 import { lookbookTools } from './tools/lookbooks.js';
 import { crmTools } from './tools/crm.js';
+import { supabaseTools } from './tools/supabase.js';
+import { notionTools } from './tools/notion.js';
 import { magicTools } from './tools/magic.js';
 import { magicAutoTools } from './tools/magic-auto.js';
 import { marketTools } from './tools/market.js';
@@ -111,7 +128,9 @@ import { payoutTools } from './tools/payout.js';
 import { policyDetailTools } from './tools/policy-detail.js';
 import { policyPresetsTools } from './tools/policy-presets.js';
 import { priceRulesTools } from './tools/price-rules.js';
+import { storeSettingsCopyTools } from './tools/store-settings-copy.js';
 import { skuPresetTools } from './tools/sku-presets.js';
+import { customDataTools } from './tools/custom-data.js';
 import { productFeedTools } from './tools/product-feeds.js';
 import { productSetTools } from './tools/product-sets.js';
 import { productionTools } from './tools/production.js';
@@ -127,9 +146,12 @@ import { savedViewsTools } from './tools/saved_views.js';
 import { scanTools } from './tools/scan.js';
 import { searchTools } from './tools/search.js';
 import { sellerEventTools } from './tools/seller-events.js';
+import { calendarTools } from './tools/calendar.js';
 import { sellerOpsTools } from './tools/seller-ops.js';
 import { sellerXmarketTools } from './tools/seller-xmarket.js';
+import { sentryTools } from './tools/sentry.js';
 import { showroomTools } from './tools/showroom.js';
+import { slackAppTools } from './tools/slack-app.js';
 import { showroomsTools } from './tools/showrooms.js';
 import { sourceSyncTools } from './tools/source-sync.js';
 import { sourcingTools } from './tools/sourcing.js';
@@ -142,6 +164,7 @@ import { spatialRoomTools } from './tools/spatial-rooms.js';
 import { sponsoredAdsTools } from './tools/sponsored-ads.js';
 import { adsBillingTools } from './tools/ads-billing.js';
 import { listingAdsTools } from './tools/listing-ads.js';
+import { marketplaceAdsTools } from './tools/marketplace-ads.js';
 import { stallsTools } from './tools/stalls.js';
 import { storefrontTools } from './tools/storefront.js';
 import { storefrontSiteTools } from './tools/storefront-site.js';
@@ -149,6 +172,7 @@ import { sellerProfileTools } from './tools/seller-profile.js';
 import { storefrontShippingTools } from './tools/storefront-shipping.js';
 import { storefrontsTools } from './tools/storefronts.js';
 import { storiesLiveStudioTools } from './tools/stories-live-studio.js';
+import { liveDestinationsTools } from './tools/live-destinations.js';
 import { studioTools } from './tools/studio.js';
 import { takeOverTools } from './tools/take-over.js';
 import { taxTools } from './tools/tax.js';
@@ -157,68 +181,35 @@ import { tcgTools } from './tools/tcg.js';
 import { tcgCompetitiveTools } from './tools/tcg-competitive.js';
 import { tcgCreatorTools } from './tools/tcg-creator.js';
 import { teamTools } from './tools/team.js';
+import { teamGovernanceTools } from './tools/team-governance.js';
+import { notificationRoutingTools } from './tools/notification-routing.js';
+import { teamRoleTools } from './tools/team-roles.js';
 import { teamStoreTools } from './tools/team-stores.js';
 import { templatesTools } from './tools/templates.js';
 import { toolboxTools } from './tools/toolbox.js';
 import { tradeBlockTools } from './tools/trade-block.js';
+import { VAULT_MARKETS_TOOL_DOMAINS } from './registry-vault-markets.js';
 import type { ToolDef } from './tools/types.js';
 import { unitsTools } from './tools/units.js';
 import { inventoryHoldsTools } from './tools/inventory-holds.js';
+import { inventoryLocationTools } from './tools/inventory-locations.js';
+import { stockCountsTools } from './tools/stock-counts.js';
+import { restockOrdersTools } from './tools/restock-orders.js';
+import { stockAdjustmentsTools } from './tools/stock-adjustments.js';
+import { reorderPointsTools } from './tools/reorder-points.js';
+import { inventoryKitsTools } from './tools/inventory-kits.js';
+import { inventoryLabelsTools } from './tools/inventory-labels.js';
+import { listingRevisionsTools } from './tools/listing-revisions.js';
+import { listingProposalsTools } from './tools/listing-proposals.js';
+import { delistOutcomesTools } from './tools/delist-outcomes.js';
+import { listingIssuesTools } from './tools/listing-issues.js';
+import { listingScheduleTools } from './tools/listing-schedule.js';
+import { listingDefaultsTools } from './tools/listing-defaults.js';
+import { listingWordRulesTools } from './tools/listing-word-rules.js';
+import { offerRulesTools } from './tools/offer-rules.js';
 import { variationGroupTools } from './tools/variation_groups.js';
-import { vaultMarketsTools } from './tools/vault-markets.js';
-import { vaultMarketsAdlTools } from './tools/vault-markets-adl.js';
-import { vaultMarketsAgentTools } from './tools/vault-markets-agent.js';
-import { vaultMarketsAlertsHubTools } from './tools/vault-markets-alerts-hub.js';
-import { vaultMarketsAnalyticsTools } from './tools/vault-markets-analytics.js';
-import { vaultMarketsBullionTools } from './tools/vault-markets-bullion.js';
-import { vaultMarketsChannelsTools } from './tools/vault-markets-channels.js';
-import { vaultMarketsCreditTools } from './tools/vault-markets-credit.js';
-import { vaultMarketsCurvePoolsTools } from './tools/vault-markets-curve-pools.js';
-import { vaultMarketsFloorTools } from './tools/vault-markets-floor.js';
-import { vaultMarketsFollowsTools } from './tools/vault-markets-follows.js';
-import { vaultMarketsGradeToVaultTools } from './tools/vault-markets-grade-to-vault.js';
-import { vaultMarketsGradingTools } from './tools/vault-markets-grading.js';
-import { vaultMarketsHallTools } from './tools/vault-markets-hall.js';
-import { vaultMarketsHealthTools } from './tools/vault-markets-health.js';
-import { vaultMarketsHomeTools } from './tools/vault-markets-home.js';
-import { vaultMarketsIndexTools } from './tools/vault-markets-index.js';
-import { vaultMarketsInstTools } from './tools/vault-markets-inst.js';
-import { vaultMarketsJointTodTools } from './tools/vault-markets-joint-tod.js';
-import { vaultMarketsLiquidityTools } from './tools/vault-markets-liquidity.js';
-import { vaultMarketsMarksTools } from './tools/vault-markets-marks.js';
-import { vaultMarketsMissionsTools } from './tools/vault-markets-missions.js';
-import { vaultMarketsMmTools } from './tools/vault-markets-mm.js';
-import { vaultMarketsModeTools } from './tools/vault-markets-mode.js';
-import { vaultMarketsOpsTools } from './tools/vault-markets-ops.js';
-import { vaultMarketsOptionsTools } from './tools/vault-markets-options.js';
-import { vaultMarketsOptionsMmTools } from './tools/vault-markets-options-mm.js';
 import { vaultMarketsOptionsProTools } from './tools/vault-markets-options-pro.js';
-import { vaultMarketsOracleDcmTools } from './tools/vault-markets-oracle-dcm.js';
-import { vaultMarketsP2pTools } from './tools/vault-markets-p2p.js';
-import { vaultMarketsPaperTools } from './tools/vault-markets-paper.js';
-import { vaultMarketsPmTools } from './tools/vault-markets-pm.js';
-import { vaultMarketsPopReportTools } from './tools/vault-markets-pop-reports.js';
-import { vaultMarketsPredictionsTools } from './tools/vault-markets-predictions.js';
-import { vaultMarketsPredictionsQ1Tools } from './tools/vault-markets-predictions-q1.js';
-import { vaultMarketsPriceWidgetsTools } from './tools/vault-markets-price-widgets.js';
-import { vaultMarketsProTools } from './tools/vault-markets-pro.js';
-import { vaultMarketsReceiptTokensTools } from './tools/vault-markets-receipt-tokens.js';
-import { vaultMarketsReportsTools } from './tools/vault-markets-reports.js';
-import { vaultMarketsSetGoalsTools } from './tools/vault-markets-set-goals.js';
-import { vaultMarketsSharesTools } from './tools/vault-markets-shares.js';
 import { vaultMarketsSharesPlusTools } from './tools/vault-markets-shares-plus.js';
-import { vaultMarketsSocialTools } from './tools/vault-markets-social.js';
-import { vaultMarketsStatsTools } from './tools/vault-markets-stats.js';
-import { vaultMarketsDepthTools } from './tools/vault-markets-depth.js';
-import { vaultMarketsGradingOrdersTools } from './tools/vault-markets-grading-orders.js';
-import { vaultMarketsSupplyTools } from './tools/vault-markets-supply.js';
-import { vaultMarketsTaxLossTools } from './tools/vault-markets-tax-loss.js';
-import { vaultMarketsTitleTools } from './tools/vault-markets-title.js';
-import { vaultMarketsUnitStoryTools } from './tools/vault-markets-unit-story.js';
-import { vaultMarketsValuationTools } from './tools/vault-markets-valuation.js';
-import { vaultMarketsVaultSuggestTools } from './tools/vault-markets-vault-suggest.js';
-import { vaultMarketsWidgetTools } from './tools/vault-markets-widget.js';
-import { vaultMarketsWorldTools } from './tools/vault-markets-world.js';
 import { web3Tools } from './tools/web3.js';
 import { web3BookTools } from './tools/web3-book.js';
 import { web3CrossListTools } from './tools/web3-crosslist.js';
@@ -293,15 +284,22 @@ const TOOL_DOMAINS: ToolDef[][] = [
   customersTools,
   salesTools,
   inboxTools,
+  inboxTriageTools,
   conversationsTools,
   analyticsTools,
   booksTools,
+  booksIntakeTools,
   hubProgramsTools,
+  storeSetupTools,
   discountProgramTools,
+  discountPromoTools,
   loyaltyPointsRewardsTools,
+  storeCreditTools,
   groupBuyTools,
   accountsTools,
   connectionStoresTools,
+  connectionPanelsTools,
+  connectionHealthTools,
   marketplaceCatalogTools,
   accountTools,
   automationTools,
@@ -310,6 +308,7 @@ const TOOL_DOMAINS: ToolDef[][] = [
   referenceTools,
   aiTools,
   integrationTools,
+  linearTools,
   importsTools,
   catalogMatchesTools,
   templatesTools,
@@ -330,6 +329,7 @@ const TOOL_DOMAINS: ToolDef[][] = [
   passportTools,
   liveShowTools,
   storiesLiveStudioTools,
+  liveDestinationsTools,
   friendsBoardsClubsTools,
   buyerWave3Tools,
   sellerXmarketTools,
@@ -354,6 +354,9 @@ const TOOL_DOMAINS: ToolDef[][] = [
   mobileTools,
   teamTools,
   teamStoreTools,
+  teamRoleTools,
+  teamGovernanceTools,
+  notificationRoutingTools,
   sourcingTools,
   actionLogTools,
   emailConnectionsTools,
@@ -419,6 +422,12 @@ const TOOL_DOMAINS: ToolDef[][] = [
   houseGameTools,
   crosslyWalletTools,
   walletContextTools,
+  storeGiftCardTools,
+  marketingTools,
+  campaignTools,
+  storeReviewTools,
+  hubAgentTools,
+  consignmentTools,
   tcgCreatorTools,
   creatorItemsTools,
   creatorCardsTools,
@@ -446,58 +455,7 @@ const TOOL_DOMAINS: ToolDef[][] = [
   web3WorldLiveTools,
   web3BookTools,
   web3CrossListTools,
-  vaultMarketsTools,
-  vaultMarketsProTools,
-  vaultMarketsLiquidityTools,
-  vaultMarketsCreditTools,
-  vaultMarketsAnalyticsTools,
-  vaultMarketsOpsTools,
-  vaultMarketsGradingTools,
-  vaultMarketsSocialTools,
-  vaultMarketsChannelsTools,
-  vaultMarketsSupplyTools,
-  vaultMarketsDepthTools,
-  vaultMarketsGradingOrdersTools,
-  vaultMarketsStatsTools,
-  vaultMarketsIndexTools,
-  vaultMarketsTitleTools,
-  vaultMarketsInstTools,
-  vaultMarketsMmTools,
-  vaultMarketsAdlTools,
-  vaultMarketsCurvePoolsTools,
-  vaultMarketsBullionTools,
-  vaultMarketsP2pTools,
-  vaultMarketsReceiptTokensTools,
-  vaultMarketsMarksTools,
-  vaultMarketsPmTools,
-  vaultMarketsOracleDcmTools,
-  vaultMarketsReportsTools,
-  vaultMarketsWorldTools,
-  vaultMarketsGradeToVaultTools,
-  vaultMarketsHallTools,
-  vaultMarketsAgentTools,
-  vaultMarketsPaperTools,
-  vaultMarketsModeTools,
-  vaultMarketsUnitStoryTools,
-  vaultMarketsAlertsHubTools,
-  vaultMarketsFollowsTools,
-  vaultMarketsFloorTools,
-  vaultMarketsSetGoalsTools,
-  vaultMarketsValuationTools,
-  vaultMarketsJointTodTools,
-  vaultMarketsMissionsTools,
-  vaultMarketsVaultSuggestTools,
-  vaultMarketsHealthTools,
-  vaultMarketsTaxLossTools,
-  vaultMarketsHomeTools,
-  vaultMarketsPriceWidgetsTools,
-  vaultMarketsPopReportTools,
-  vaultMarketsWidgetTools,
-  vaultMarketsSharesTools,
-  vaultMarketsOptionsTools,
-  vaultMarketsOptionsMmTools,
-  vaultMarketsPredictionsTools,
-  vaultMarketsPredictionsQ1Tools,
+  ...VAULT_MARKETS_TOOL_DOMAINS,
   policyPresetsTools,
   policyDetailTools,
   geoTools,
@@ -505,7 +463,9 @@ const TOOL_DOMAINS: ToolDef[][] = [
   sandboxTools,
   productSetTools,
   priceRulesTools,
+  storeSettingsCopyTools,
   skuPresetTools,
+  customDataTools,
   fieldRulesTools,
   bulkBatchTools,
   appManagedTools,
@@ -520,16 +480,35 @@ const TOOL_DOMAINS: ToolDef[][] = [
   storefrontsTools,
   lookbookTools,
   crmTools,
+  supabaseTools,
+  notionTools,
   sponsoredAdsTools,
   adsBillingTools,
   listingAdsTools,
+  marketplaceAdsTools,
   sellerEventTools,
+  calendarTools,
   brandDropsTools,
   brandingTools,
   deviceTools,
   searchTools,
   unitsTools,
   inventoryHoldsTools,
+  inventoryLocationTools,
+  stockCountsTools,
+  restockOrdersTools,
+  stockAdjustmentsTools,
+  reorderPointsTools,
+  inventoryKitsTools,
+  inventoryLabelsTools,
+  listingRevisionsTools,
+  listingProposalsTools,
+  delistOutcomesTools,
+  listingIssuesTools,
+  listingScheduleTools,
+  listingDefaultsTools,
+  listingWordRulesTools,
+  offerRulesTools,
   evidenceTools,
   spatialTools,
   spatialAuctionTools,
@@ -555,6 +534,8 @@ const TOOL_DOMAINS: ToolDef[][] = [
   variationGroupTools,
   vaultMarketsOptionsProTools,
   vaultMarketsSharesPlusTools,
+  slackAppTools,
+  sentryTools,
 ];
 
 /**
@@ -563,7 +544,10 @@ const TOOL_DOMAINS: ToolDef[][] = [
  * Not only an MCP concern: `@crossly/cli` generates its entire command tree
  * from exactly this array, so one definition serves both surfaces and neither
  * can drift from the other.
+ *
+ * The buyer tools that moved to @crossly/buyer-mcp are marked deprecated here
+ * for their last release (deprecations.ts).
  */
-export const ALL_TOOLS: ToolDef[] = TOOL_DOMAINS.flat();
+export const ALL_TOOLS: ToolDef[] = markMovedToBuyerMcp(TOOL_DOMAINS.flat());
 
 export type { ToolDef } from './tools/types.js';

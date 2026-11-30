@@ -11,6 +11,7 @@ const ID = { type: 'string', format: 'uuid', description: 'The airdrop id (list_
 export const loyaltyAirdropTools: ToolDef[] = [
   {
     name: 'list_loyalty_airdrops',
+    operation: 'listLoyaltyAirdrops',
     description: "NFT airdrops the seller's loyalty tiers earned members, newest first, with member, collection, recipient wallet, tx hash and status.",
     inputSchema: {
       type: 'object',
@@ -30,6 +31,7 @@ export const loyaltyAirdropTools: ToolDef[] = [
   },
   {
     name: 'get_loyalty_airdrop',
+    operation: 'getLoyaltyAirdrop',
     description:
       'One loyalty NFT airdrop: the member, the collection, the recipient wallet, the transaction hash or signatures, ' +
       'and its state (queued, submitted, sent, failed with the error, cancelled).',
@@ -38,6 +40,7 @@ export const loyaltyAirdropTools: ToolDef[] = [
   },
   {
     name: 'prepare_loyalty_airdrop',
+    operation: 'createLoyaltyAirdropPrepare',
     description:
       "The mint transaction (chain, from = the launch owner wallet, to = the launch contract, calldata) for the seller's " +
       "wallet to send to the member's verified wallet; on a Solana launch, one Crossly-co-signed mint transaction per " +
@@ -48,6 +51,7 @@ export const loyaltyAirdropTools: ToolDef[] = [
   },
   {
     name: 'submit_loyalty_airdrop',
+    operation: 'createLoyaltyAirdropSubmit',
     description:
       "Record what the seller's wallet broadcast: the transaction hash on an EVM launch, or every mint signature on a Solana launch. Crossly reads the receipt (or signature status) now and on a schedule.",
     inputSchema: {
@@ -71,12 +75,14 @@ export const loyaltyAirdropTools: ToolDef[] = [
   },
   {
     name: 'check_loyalty_airdrop',
+    operation: 'createLoyaltyAirdropCheck',
     description: "Read a submitted airdrop's receipt again now.",
     inputSchema: { type: 'object', properties: { id: ID }, required: ['id'], additionalProperties: false },
     handler: ({ id }) => apiPost(`/v1/loyalty/airdrops/${encodeURIComponent(String(id))}/check`, {}),
   },
   {
     name: 'cancel_loyalty_airdrop',
+    operation: 'createLoyaltyAirdropCancel',
     description: "Cancel a queued or failed airdrop (a sent token is the member's).",
     inputSchema: { type: 'object', properties: { id: ID }, required: ['id'], additionalProperties: false },
     handler: ({ id }) => apiPost(`/v1/loyalty/airdrops/${encodeURIComponent(String(id))}/cancel`, {}),

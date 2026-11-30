@@ -15,6 +15,7 @@ import { ToolDef } from './types.js';
 export const marketTools: ToolDef[] = [
   {
     name: 'browse_crossly_market',
+    operation: 'listMarketProducts',
     description:
       'Browse products on the Crossly Market order book — the StockX-style marketplace where buyers and sellers '
       + 'place bids and asks on catalogued products (sneakers, trading cards, comics, coins, video games, watches). '
@@ -60,6 +61,7 @@ export const marketTools: ToolDef[] = [
 
   {
     name: 'get_crossly_market_product',
+    operation: 'getMarketProduct',
     description:
       'One Crossly Market product and its variants. A VARIANT is which product — a shoe size, a vinyl pressing, a '
       + 'card printing — and each variant has its own order book. Use the variant ids from here with '
@@ -78,6 +80,7 @@ export const marketTools: ToolDef[] = [
 
   {
     name: 'get_crossly_metals_spot',
+    operation: 'listMarketMetalSpot',
     description:
       'Live precious-metal spot prices on the Crossly Market: gold, silver, platinum and palladium, in US cents per '
       + 'troy ounce of PURE metal. The melt value of a bullion product is its fine content (product.metal.fineTroyOz from '
@@ -89,6 +92,7 @@ export const marketTools: ToolDef[] = [
 
   {
     name: 'get_crossly_metals_spot_history',
+    operation: 'getMarketMetalSpotHistory',
     description: 'Spot price history for one precious metal, for a chart: points of {at, priceCents} over 1d, 7d, 30d or 1y. Requires the catalog:read scope.',
     inputSchema: {
       type: 'object',
@@ -104,6 +108,7 @@ export const marketTools: ToolDef[] = [
 
   {
     name: 'list_crossly_bullion',
+    operation: 'listMarketBullion',
     description:
       'Bullion on the Crossly Market — coins, bars and rounds of gold, silver, platinum and palladium — filtered by '
       + 'metal, form and size and ordered by what the metal costs. Each item gives its pure content in troy ounces, '
@@ -126,6 +131,7 @@ export const marketTools: ToolDef[] = [
 
   {
     name: 'quote_crossly_scrap_metal',
+    operation: 'getMarketScrapQuote',
     description:
       'What raw precious metal is worth — scrap gold or silver jewelry, flatware, dental gold — by weight and purity: '
       + 'its melt value at spot and what the best standing offer on the Crossly scrap desk pays after the desk fee. '
@@ -149,6 +155,7 @@ export const marketTools: ToolDef[] = [
 
   {
     name: 'get_crossly_market_related',
+    operation: 'getMarketProductRelated',
     description:
       'What sits around one Crossly Market product, as its page shows it: similar items (same brand and model — '
       + 'other colourways, editions, printings), products people also viewed, more from the brand, and the '
@@ -169,6 +176,7 @@ export const marketTools: ToolDef[] = [
 
   {
     name: 'get_crossly_market_tiers',
+    operation: 'listMarketVariantTiers',
     description:
       'THE PRICE OF A SPECIFIC ITEM. Returns one row per (condition, grade) tier that has activity for a variant: '
       + 'lowest ask, highest bid, last sale and open order counts, best grade first. '
@@ -190,6 +198,7 @@ export const marketTools: ToolDef[] = [
 
   {
     name: 'get_crossly_market_book',
+    operation: 'getMarketVariantBook',
     description:
       'Order-book depth — resting bids and asks aggregated by price — for ONE tier of a variant. '
       + 'Omit gradeKey for the ungraded tier, which is where everything sits unless a grading company certified '
@@ -223,6 +232,7 @@ export const marketTools: ToolDef[] = [
 
   {
     name: 'list_crossly_graders',
+    operation: 'listMarketGraders',
     description:
       'The professional grading companies Crossly knows, and every grade each one issues. '
       + 'Call this before filtering or quoting a grade: the scales genuinely differ — cards run 1-10, coins use '

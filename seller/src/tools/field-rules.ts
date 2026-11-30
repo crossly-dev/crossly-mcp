@@ -27,6 +27,7 @@ const CONDITIONS_DESC =
 export const fieldRulesTools: ToolDef[] = [
   {
     name: 'list_field_rules',
+    operation: 'listFieldRules',
     description:
       "List the seller's per-channel field rules (ordered title / description / attribute / item-specific transforms " +
       'applied when publishing or updating a listing on a platform). Optional `platform` filter.',
@@ -41,6 +42,7 @@ export const fieldRulesTools: ToolDef[] = [
   },
   {
     name: 'create_field_rule',
+    operation: 'createFieldRule',
     description:
       'Create a per-channel field rule. It transforms one field for ONE channel on the way out; the master listing is ' +
       'untouched and a per-listing override wins. Rules run in position order, each seeing the previous one\'s output. ' +
@@ -70,6 +72,7 @@ export const fieldRulesTools: ToolDef[] = [
   },
   {
     name: 'update_field_rule',
+    operation: 'updateFieldRule',
     description: 'Update a field rule (PATCH). Any subset of name / target / targetKey / actions / conditions / accountSlot / position / enabled / stopAfter. Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
@@ -96,6 +99,7 @@ export const fieldRulesTools: ToolDef[] = [
   },
   {
     name: 'reorder_field_rules',
+    operation: 'createFieldRuleReorder',
     description: 'Set the run order of several field rules at once. Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
@@ -116,6 +120,7 @@ export const fieldRulesTools: ToolDef[] = [
   },
   {
     name: 'get_field_rule',
+    operation: 'getFieldRule',
     description: 'Get one field rule by id: its platform, target field, transform and order.',
     inputSchema: {
       type: 'object',
@@ -129,6 +134,7 @@ export const fieldRulesTools: ToolDef[] = [
   },
   {
     name: 'delete_field_rule',
+    operation: 'deleteFieldRule',
     description: 'Delete a field rule by id. Idempotent. Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
@@ -143,6 +149,7 @@ export const fieldRulesTools: ToolDef[] = [
   },
   {
     name: 'preview_field_rules',
+    operation: 'createFieldRulePreview',
     description:
       'Preview what field rules would produce for a listing on one channel — the before/after of each field plus a ' +
       'per-rule trace (applied / unchanged / no_match / overridden). Changes nothing. Pass a listingId (a real listing) ' +

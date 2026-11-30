@@ -9,6 +9,7 @@ import { ToolDef } from './types.js';
 export const vaultMarketsMarksTools: ToolDef[] = [
   {
     name: 'get_vault_markets_mark',
+    operation: 'getVaultMarketMark',
     description: 'One book key mark with everything behind it: cents (cents of US dollars), quality ("A" trade-anchored, "B" firm two-sided, "C" indicative, "none"), confidenceBps (basis points) and the band in cents, asOf, usableForRisk (judged for margin), impliedFrom (the related grade, the model median of the other sizes, or the index it took an implied input from; null when none), the stored inputs, and the learned relations it may be implied from.',
     inputSchema: {
       type: 'object',

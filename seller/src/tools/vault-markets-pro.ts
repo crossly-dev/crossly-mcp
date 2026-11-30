@@ -40,6 +40,7 @@ const QUOTE_SIDE = (side: string) => ({
 export const vaultMarketsProTools: ToolDef[] = [
   {
     name: 'get_vault_markets_pro_snapshot',
+    operation: 'getVaultMarketProSnapshot',
     description: "A book key's depth (20 price levels a side), last 50 trades, 24 h stats, mark (market price, in cents) and any trading halt, in one call.",
     inputSchema: KEY_ONLY,
     handler: (args) => {
@@ -49,6 +50,7 @@ export const vaultMarketsProTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_pro_depth',
+    operation: 'getVaultMarketProDepth',
     description: 'The depth ladder of a book key: price levels (in cents) and units per side, best first, with the spread. Asks show how many units are authenticated vault stock (instant settlement).',
     inputSchema: KEY_ONLY,
     handler: (args) => {
@@ -58,6 +60,7 @@ export const vaultMarketsProTools: ToolDef[] = [
   },
   {
     name: 'list_vault_markets_pro_trades',
+    operation: 'listVaultMarketProTape',
     description: 'The tape: the latest trades on a book key, newest first, with price in cents and which side made and which took.',
     inputSchema: KEY_ONLY,
     handler: (args) => {
@@ -67,6 +70,7 @@ export const vaultMarketsProTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_pro_stats',
+    operation: 'getVaultMarketProStat',
     description: 'The last 24 h on a book key: open, high, low and last price, notional (all in cents), volume in units and change in basis points.',
     inputSchema: KEY_ONLY,
     handler: (args) => {
@@ -76,6 +80,7 @@ export const vaultMarketsProTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_pro_candles',
+    operation: 'listVaultMarketProCandles',
     description: 'Price candles from the trades on a book key: each has t (start, epoch ms), o/h/l/c (open, high, low, close, in cents) and v (units traded).',
     inputSchema: {
       type: 'object',
@@ -99,6 +104,7 @@ export const vaultMarketsProTools: ToolDef[] = [
   },
   {
     name: 'place_vault_markets_pro_order',
+    operation: 'createVaultMarketProOrder',
     description: 'Place an order on a vault book key. Buys settle instantly from vault stock; sells use your own vault units of that key. Idempotent on clientOrderId. Returns the order (status pending_trigger, working, partially_filled, filled, cancelled, expired or rejected).',
     inputSchema: {
       type: 'object',
@@ -147,6 +153,7 @@ export const vaultMarketsProTools: ToolDef[] = [
   },
   {
     name: 'list_vault_markets_pro_orders',
+    operation: 'listVaultMarketProOrders',
     description: 'Your pro-market orders, newest first, with fills and average fill price in cents.',
     inputSchema: {
       type: 'object',
@@ -170,6 +177,7 @@ export const vaultMarketsProTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_pro_order',
+    operation: 'getVaultMarketProOrder',
     description: 'One pro-market order with its full event log (new, leg, fill, replaced, cancelled, expired, done).',
     inputSchema: { type: 'object', properties: { id: ID('Order') }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -179,6 +187,7 @@ export const vaultMarketsProTools: ToolDef[] = [
   },
   {
     name: 'cancel_vault_markets_pro_order',
+    operation: 'createVaultMarketProOrderCancel',
     description: 'Cancel a pro-market order; whatever already filled stays filled. Returns the order.',
     inputSchema: { type: 'object', properties: { id: ID('Order') }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -188,6 +197,7 @@ export const vaultMarketsProTools: ToolDef[] = [
   },
   {
     name: 'replace_vault_markets_pro_order',
+    operation: 'createVaultMarketProOrderReplace',
     description: "Amend an open order's price, stop or quantity (cancel-replace: it re-queues at its new price). Give at least one. Returns the order.",
     inputSchema: {
       type: 'object',
@@ -207,6 +217,7 @@ export const vaultMarketsProTools: ToolDef[] = [
   },
   {
     name: 'cancel_all_vault_markets_pro_orders',
+    operation: 'createVaultMarketProOrderCancelAll',
     description: 'Cancel every open pro-market order, or every one on a book key. Returns { cancelled } (how many).',
     inputSchema: { type: 'object', properties: { bookKey: OPT_BOOK_KEY }, additionalProperties: false },
     handler: (args) => {
@@ -216,6 +227,7 @@ export const vaultMarketsProTools: ToolDef[] = [
   },
   {
     name: 'list_vault_markets_pro_order_events',
+    operation: 'listVaultMarketProEvents',
     description: 'Your order event log after a sequence number (new, leg, fill, replaced, cancelled, expired, done): a drop copy you can replay. Pass the last seq you saw as after.',
     inputSchema: {
       type: 'object',
@@ -232,6 +244,7 @@ export const vaultMarketsProTools: ToolDef[] = [
   },
   {
     name: 'set_vault_markets_pro_quote',
+    operation: 'createVaultMarketProQuote',
     description: 'Market makers: set a two-sided post-only quote on a book key, replacing your last one there. With cancelOnDisconnect (the default) call heartbeat_vault_markets_pro_quotes at least every 30 s or the quote is pulled. Returns { bookKey, bid: { orderId, error }, ask: { orderId, error } }.',
     inputSchema: {
       type: 'object',
@@ -256,12 +269,14 @@ export const vaultMarketsProTools: ToolDef[] = [
   },
   {
     name: 'list_vault_markets_pro_quotes',
+    operation: 'listVaultMarketProQuotes',
     description: 'Your live market-maker quotes.',
     inputSchema: NONE,
     handler: () => apiGet('/v1/vault-markets/pro/quotes', {}),
   },
   {
     name: 'pull_vault_markets_pro_quotes',
+    operation: 'deleteVaultMarketProQuote',
     description: 'Pull your quote on a book key, or every quote you have. Returns { pulled } (how many).',
     inputSchema: { type: 'object', properties: { bookKey: OPT_BOOK_KEY }, additionalProperties: false },
     handler: (args) => {
@@ -271,12 +286,14 @@ export const vaultMarketsProTools: ToolDef[] = [
   },
   {
     name: 'heartbeat_vault_markets_pro_quotes',
+    operation: 'createVaultMarketProQuoteHeartbeat',
     description: 'Keep your cancel-on-disconnect quotes alive; call at least every 30 s. Returns { quotes, at }.',
     inputSchema: NONE,
     handler: () => apiPost('/v1/vault-markets/pro/quotes/heartbeat', {}),
   },
   {
     name: 'list_vault_markets_pro_rewards',
+    operation: 'listVaultMarketProRewards',
     description: 'Your daily market-maker liquidity rewards, paid in CBX.',
     inputSchema: NONE,
     handler: () => apiGet('/v1/vault-markets/pro/rewards', {}),

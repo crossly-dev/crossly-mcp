@@ -10,6 +10,7 @@ import { ToolDef } from './types.js';
 export const sellerProfileShareTools: ToolDef[] = [
   {
     name: 'list_profile_share_targets',
+    operation: 'getSellerShareTarget',
     description:
       "What a public seller profile can be shared as: the stats it shows (public display text such as \"$100k+\"; a rounded or " +
       'tier stat never reveals its real number; verified only when computed from sales Crossly recorded through connected ' +
@@ -25,6 +26,7 @@ export const sellerProfileShareTools: ToolDef[] = [
   },
   {
     name: 'get_profile_share_insights',
+    operation: 'getProfileInsight',
     description:
       'How your seller profile travels: views of the profile and its stat / milestone pages, share actions (copy link, copy ' +
       'for Discord, card downloads, the share menu) and link previews by app (Discord, X, iMessage, Slack...), per UTC day, ' +

@@ -29,6 +29,7 @@ const RETURN_MODE = {
 export const gradingTools: ToolDef[] = [
   {
     name: 'list_grading_runs',
+    operation: 'listGradingRuns',
     description:
       'List Grading Runs taking reservations now, soonest cutoff first: grader, tier, price per card, handling fee, ' +
       'slots held vs capacity and minimum, cutoff, and what the run saves against sending one card alone. ' +
@@ -38,6 +39,7 @@ export const gradingTools: ToolDef[] = [
   },
   {
     name: 'get_grading_rate_card',
+    operation: 'listGradingRateCard',
     description:
       'Every grader and tier Crossly can send to, with the per-card price in cents (null = paused at the grader), minimum cards and declared-value cap.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -45,6 +47,7 @@ export const gradingTools: ToolDef[] = [
   },
   {
     name: 'list_grading_submissions',
+    operation: 'listGradingSubmissions',
     description:
       'List your cards out for grading, newest first, with their status, charges, the inbound ' +
       'label to mail a card to the hub once its run locks, and the grade once it is back.',
@@ -66,6 +69,7 @@ export const gradingTools: ToolDef[] = [
   },
   {
     name: 'get_grading_worth',
+    operation: 'getGradingWorth',
     description:
       'Is this inventory item worth grading? Its raw market value, what each grade it could come back at is worth at ' +
       'each grader, the cost, and the lowest grade that breaks even. It never predicts the grade.',
@@ -82,6 +86,7 @@ export const gradingTools: ToolDef[] = [
   },
   {
     name: 'reserve_grading_slot',
+    operation: 'createGradingRunReserve',
     description:
       'Hold a slot for one card in a Grading Run. Free now; the card is charged on the saved card ONLY if the run ' +
       'locks. Needs a full-access token and an idempotencyKey (derive it from the card, reuse it on retries).',
@@ -121,6 +126,7 @@ export const gradingTools: ToolDef[] = [
   },
   {
     name: 'cancel_grading_reservation',
+    operation: 'createGradingSubmissionCancel',
     description:
       'Pull a reserved card out of its run. Only while it is still reserved: nothing was charged. Once the run locks it is on its way.',
     inputSchema: {
@@ -136,6 +142,7 @@ export const gradingTools: ToolDef[] = [
   },
   {
     name: 'mark_grading_shipped',
+    operation: 'createGradingSubmissionShipped',
     description: 'Say you mailed a charged card to the hub (use the inbound label on the submission).',
     inputSchema: {
       type: 'object',
@@ -161,6 +168,7 @@ export const gradingTools: ToolDef[] = [
   },
   {
     name: 'verify_grading_cert',
+    operation: 'createGradingVerifyCert',
     description: 'Look a cert number up with its grader. Returns found=false when the grader has no record of it.',
     inputSchema: {
       type: 'object',
@@ -179,6 +187,7 @@ export const gradingTools: ToolDef[] = [
   // Spec CN5: the Vault's grading settings.
   {
     name: 'get_grading_settings',
+    operation: 'getGradingSetting',
     description:
       'Your grading defaults, which a new Grading Run reservation starts with: defaultGrader (null = ask each time), defaultMissMode (if a run does not fill), defaultReturnMode (always vault: graded cards go into your vault) and defaultPrescreen.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -186,6 +195,7 @@ export const gradingTools: ToolDef[] = [
   },
   {
     name: 'update_grading_settings',
+    operation: 'updateGradingSetting',
     description:
       'Change any of your grading defaults. Logged to Activity. Confirm with the seller first: every new reservation starts from these.',
     inputSchema: {

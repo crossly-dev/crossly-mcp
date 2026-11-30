@@ -50,6 +50,7 @@ const pickFilters = (args: Record<string, unknown>) =>
 export const actionLogTools: ToolDef[] = [
   {
     name: 'list_action_log',
+    operation: 'listActionLog',
     description:
       "List the seller's Activity Log, newest first: every action the seller, a team member, a rule, a sale or " +
       'Crossly itself took across marketplaces. Each event has `view`, the plain-words rendering to quote to the ' +
@@ -75,6 +76,7 @@ export const actionLogTools: ToolDef[] = [
   },
   {
     name: 'action_log_facets',
+    operation: 'getActionLogFacet',
     description:
       "Filter options of the seller's Activity Log over the last 90 days: areas with their action keys, labels and " +
       'counts, the team members who acted, platforms and outcomes. Call it first to find valid filter values.',
@@ -83,6 +85,7 @@ export const actionLogTools: ToolDef[] = [
   },
   {
     name: 'action_log_histogram',
+    operation: 'listActionLogHistogram',
     description:
       'How many Activity Log events happened per UTC day for the same filters as list_action_log (default the ' +
       'last 30 days). Answers "when did the failures start" or "how busy was last week".',
@@ -91,6 +94,7 @@ export const actionLogTools: ToolDef[] = [
   },
   {
     name: 'get_action_log_event',
+    operation: 'getActionLog',
     description:
       'One Activity Log event by id: its `view` (title, sentence, fields, who did it, failure advice), the ' +
       'marketplace steps it took (view.steps), and for a bulk job or rule run its children (view.children). ' +
@@ -106,6 +110,7 @@ export const actionLogTools: ToolDef[] = [
   },
   {
     name: 'get_action_log_calls',
+    operation: 'listActionLogCalls',
     description:
       'Fetch the outbound platform HTTP calls under one action-log event (oldest first). Answers "what was sent / ' +
       'what went wrong": platform, operation, method, host, status code, latency, error class/message, and the ' +
@@ -121,6 +126,7 @@ export const actionLogTools: ToolDef[] = [
   },
   {
     name: 'create_action_log_export',
+    operation: 'createActionLogExport',
     description:
       'Queue an export of the Activity Log: every event (csv, ndjson, pdf) or a summary report (pdf, ndjson). ' +
       'Returns the export with its id and state; poll get_action_log_export until state is "done", then give the ' +
@@ -170,6 +176,7 @@ export const actionLogTools: ToolDef[] = [
   },
   {
     name: 'translate_action_log_search',
+    operation: 'createActionLogSearchTranslate',
     description:
       'Turn a question about the Activity Log in words ("failed delists on Mercari last week") into a search: ' +
       'returns q (pass it as `q` to list_action_log, action_log_histogram or a csv/ndjson export), an ' +
@@ -185,6 +192,7 @@ export const actionLogTools: ToolDef[] = [
   },
   {
     name: 'get_action_log_export',
+    operation: 'getActionLogExport',
     description: 'The state of one Activity Log export (queued / running / done / failed, rows, expiry).',
     inputSchema: {
       type: 'object',

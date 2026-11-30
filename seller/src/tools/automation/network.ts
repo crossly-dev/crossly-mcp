@@ -9,6 +9,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from '../types.js';
 export const networkPool: ToolDef[] = [
   {
     name: 'get_network_pool_membership',
+    operation: 'getNetworkPool',
     description:
       "Read the seller's Crossly Network pool membership row. Includes per-action toggles (shareEnabled / followEnabled / likeEnabled), opted-in platforms, karma counters (engagementsPerformed / engagementsReceived). Returns { member: null } when the seller has not joined.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -16,12 +17,14 @@ export const networkPool: ToolDef[] = [
   },
   {
     name: 'get_network_pool_size',
+    operation: 'getNetworkPoolSize',
     description: 'Total members in the pool. Use as the "how big is the network" stat.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/network/pool/size'),
   },
   {
     name: 'list_network_pool_log',
+    operation: 'listNetworkPoolLog',
     description:
       'Recent engagement history. Each row records (engager → target, actionType, platform, performedAt). Both sent + received are surfaced.',
     inputSchema: {
@@ -43,6 +46,7 @@ export const networkPool: ToolDef[] = [
   },
   {
     name: 'join_network_pool',
+    operation: 'createNetworkPool',
     description:
       "Opt the seller into the Crossly Network reciprocal engagement pool. Required before the network.share_pool / " +
       'network.follow_pool / network.like_pool automation actions will fire. Idempotent — joining twice returns ' +
@@ -57,6 +61,7 @@ export const networkPool: ToolDef[] = [
   },
   {
     name: 'update_network_pool_membership',
+    operation: 'updateNetworkPool',
     description:
       'Patch per-action toggles + opted-in platforms on the pool membership row. Only the fields you send ' +
       'change; 404s if the seller has not joined the pool yet.',
@@ -100,6 +105,7 @@ export const networkPool: ToolDef[] = [
   },
   {
     name: 'leave_network_pool',
+    operation: 'deleteNetworkPool',
     description: "Drop out of the pool. Network.* automation actions stop firing; other members stop engaging with the seller's catalog.",
     inputSchema: {
       type: 'object',

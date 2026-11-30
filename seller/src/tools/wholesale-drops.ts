@@ -33,6 +33,7 @@ const DROP_FIELDS = {
 export const wholesaleDropTools: ToolDef[] = [
   {
     name: 'list_trade_drops',
+    operation: 'listWholesaleDrops',
     description:
       'Your trade drops and pre-books: audience, kind (release | prebook), deposit, ship date, status and, for a pre-book, reservation totals ' +
       '(buyers, units, deposits taken, balances awaiting release). Scope wholesale:read.',
@@ -52,12 +53,14 @@ export const wholesaleDropTools: ToolDef[] = [
   },
   {
     name: 'get_trade_drop',
+    operation: 'getWholesaleDrop',
     description: 'One trade drop: its listings and, for a pre-book, every reservation (buyer, item, quantity, deposit, balance, status, balance invoice). Scope wholesale:read.',
     inputSchema: { type: 'object', properties: { dropId: DROP_ID }, required: ['dropId'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/wholesale/drops/${enc(String(args.dropId))}`),
   },
   {
     name: 'create_trade_drop',
+    operation: 'createWholesaleDrop',
     description:
       'Create a draft trade drop. kind release = trade buyers order at go-live; kind prebook = they reserve quantity now with a deposit ' +
       '(depositBps, shipBy required) and you invoice the balance on release (release_trade_drop). A pre-book makes its listings pre-orders. ' +
@@ -75,6 +78,7 @@ export const wholesaleDropTools: ToolDef[] = [
   },
   {
     name: 'update_trade_drop',
+    operation: 'updateWholesaleDrop',
     description:
       'Edit a trade drop (any create field but kind), schedule it (status "scheduled", dropAt in the future) or cancel it (status "cancelled"). ' +
       'A live drop can only be cancelled or have endsAt / perCustomerLimit changed. Scope wholesale:write.',
@@ -101,6 +105,7 @@ export const wholesaleDropTools: ToolDef[] = [
   },
   {
     name: 'release_trade_drop',
+    operation: 'createWholesaleDropRelease',
     description:
       'Release a live pre-book once the stock is in: every reserved balance becomes an invoice on account to its buyer (emailed, due on the ' +
       'drop balance terms) and the drop ends. Safe to retry. This bills buyers: confirm with the seller first. Scope wholesale:write.',

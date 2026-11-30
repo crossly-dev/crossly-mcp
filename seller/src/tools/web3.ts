@@ -12,12 +12,14 @@ const CHAINS = ['ethereum', 'base', 'polygon', 'arbitrum', 'optimism', 'solana']
 export const web3Tools: ToolDef[] = [
   {
     name: 'list_wallets',
+    operation: 'listWeb3Wallets',
     description: 'List your verified, linked crypto wallets (EVM and Solana).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/web3/wallets', {}),
   },
   {
     name: 'create_wallet_challenge',
+    operation: 'createWeb3WalletChallenge',
     description:
       'Start linking a wallet. Returns { walletId, message }; the wallet owner must sign `message` (SIWE on EVM, signMessage on Solana) and pass the signature to verify_wallet.',
     inputSchema: {
@@ -38,6 +40,7 @@ export const web3Tools: ToolDef[] = [
   },
   {
     name: 'verify_wallet',
+    operation: 'createWeb3WalletVerify',
     description: "Finish linking a wallet with its signature over the challenge message (hex on EVM, base58 on Solana).",
     inputSchema: {
       type: 'object',
@@ -55,6 +58,7 @@ export const web3Tools: ToolDef[] = [
   },
   {
     name: 'sync_wallet_nfts',
+    operation: 'createWeb3WalletSync',
     description: "Import a linked wallet's NFTs into your Crossly inventory. NFTs that have left the wallet are archived.",
     inputSchema: {
       type: 'object',
@@ -69,6 +73,7 @@ export const web3Tools: ToolDef[] = [
   },
   {
     name: 'unlink_wallet',
+    operation: 'deleteWeb3Wallet',
     description: 'Unlink a wallet. Its NFTs stay in inventory but stop syncing.',
     inputSchema: {
       type: 'object',
@@ -83,6 +88,7 @@ export const web3Tools: ToolDef[] = [
   },
   {
     name: 'get_inventory_nft',
+    operation: 'getWeb3Inventory',
     description: 'For one inventory item: the NFT it is (chain, contract, token, wallet) and where it is listed right now — Crossly, OpenSea, Tensor, Magic Eden. nft is null when the item is not an NFT.',
     inputSchema: {
       type: 'object',
@@ -97,6 +103,7 @@ export const web3Tools: ToolDef[] = [
   },
   {
     name: 'list_nft_inventory',
+    operation: 'listWeb3Nfts',
     description: 'List the NFTs in your inventory (imported from linked wallets), optionally by chain or wallet.',
     inputSchema: {
       type: 'object',
@@ -116,6 +123,7 @@ export const web3Tools: ToolDef[] = [
   },
   {
     name: 'get_web3_phygital',
+    operation: 'getWeb3Phygital',
     description: "A token's phygital: the physical item the NFT can be redeemed for once, and whether it already has been.",
     inputSchema: {
       type: 'object',
@@ -134,12 +142,14 @@ export const web3Tools: ToolDef[] = [
   },
   {
     name: 'list_web3_phygitals',
+    operation: 'getWeb3Phygital2',
     description: 'Phygitals you linked (each with its redemption and shipping address) and ones you redeemed.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/web3/phygitals', {}),
   },
   {
     name: 'link_web3_phygital',
+    operation: 'createWeb3Phygital',
     description: 'Make an NFT you hold (in a linked wallet) redeemable, once, for one of your physical inventory items.',
     inputSchema: {
       type: 'object',
@@ -158,6 +168,7 @@ export const web3Tools: ToolDef[] = [
   },
   {
     name: 'redeem_web3_phygital',
+    operation: 'createWeb3PhygitalRedeem',
     description: 'Redeem a phygital you hold (checked on-chain) for its physical item, shipped to the address given. Once per phygital.',
     inputSchema: {
       type: 'object',
@@ -189,6 +200,7 @@ export const web3Tools: ToolDef[] = [
   },
   {
     name: 'ship_web3_phygital_redemption',
+    operation: 'createWeb3PhygitalRedemptionShip',
     description: 'Mark a phygital redemption shipped with its carrier and tracking number; the redeemer is notified.',
     inputSchema: {
       type: 'object',
@@ -207,6 +219,7 @@ export const web3Tools: ToolDef[] = [
   },
   {
     name: 'get_web3_portfolio',
+    operation: 'getWeb3Portfolio',
     description:
       'Your NFTs with value (Crossly floor, else recent sales) and cost basis (what your linked wallet paid), sales from your wallets, and USD totals for value, cost, unrealised and realised profit.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -214,18 +227,21 @@ export const web3Tools: ToolDef[] = [
   },
   {
     name: 'list_web3_purchases',
+    operation: 'listWeb3Purchases',
     description: "NFTs your linked wallets bought — on Crossly or any marketplace the chain feed saw — newest first, with price (wei of the chain's native currency, and USD on the day) and whether you still hold each.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/web3/purchases', {}),
   },
   {
     name: 'get_web3_collector_perks',
+    operation: 'getWeb3Collector',
     description: 'Your collector perks: how many different NFTs you bought through Crossly, your Collector pin tier, relist rewards paid (whole cents, currency USD), and each NFT you still hold with the Bought on Crossly mark and whether its relist reward is still to earn.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/web3/collector', {}),
   },
   {
     name: 'export_web3_tax_csv',
+    operation: 'getWeb3PortfolioTax',
     description: 'One calendar year of NFT disposals from your linked wallets as CSV text (acquired, sold, proceeds, cost basis, gain in coin and USD).',
     inputSchema: {
       type: 'object',
@@ -237,12 +253,14 @@ export const web3Tools: ToolDef[] = [
   },
   {
     name: 'get_web3_watchlist',
+    operation: 'listWeb3Watchlist',
     description: 'Your favourited NFTs, with the cheapest open Crossly listing and the last sale of each.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/web3/watchlist', {}),
   },
   {
     name: 'toggle_web3_favorite',
+    operation: 'createWeb3Favorite',
     description: 'Favourite an NFT, or unfavourite it if it already is. Returns { favorited }.',
     inputSchema: {
       type: 'object',
@@ -258,12 +276,14 @@ export const web3Tools: ToolDef[] = [
   },
   {
     name: 'list_web3_price_alerts',
+    operation: 'listWeb3Alerts',
     description: 'Your NFT price alerts, with the cheapest open Crossly listing each one covers now.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/web3/alerts', {}),
   },
   {
     name: 'set_web3_price_alert',
+    operation: 'createWeb3Alert',
     description:
       "Be notified when an NFT — or, without tokenId, anything in the collection — is listed on Crossly at or below a price in the chain's native coin. Setting it again moves the price.",
     inputSchema: {
@@ -281,6 +301,7 @@ export const web3Tools: ToolDef[] = [
   },
   {
     name: 'delete_web3_price_alert',
+    operation: 'deleteWeb3Alert',
     description: 'Delete an NFT price alert.',
     inputSchema: {
       type: 'object',

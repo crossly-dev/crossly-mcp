@@ -19,6 +19,7 @@ const id = (k: string, what: string) => ({ [k]: { type: 'string', description: w
 export const bulkBatchTools: ToolDef[] = [
   {
     name: 'list_bulk_batches',
+    operation: 'listBulkBatches',
     description: 'List recent bulk list batches (newest first) with stage, status, preset and item counts.',
     inputSchema: {
       type: 'object',
@@ -29,6 +30,7 @@ export const bulkBatchTools: ToolDef[] = [
   },
   {
     name: 'get_bulk_batch',
+    operation: 'getBulkBatch',
     description:
       'Get one bulk batch with every item in capture order (photos, status, match, title, price, quantity) and the ' +
       'Crossly Market catalog rows they matched. Item status needs_review / unmatched / failed = needs the seller; ' +
@@ -43,6 +45,7 @@ export const bulkBatchTools: ToolDef[] = [
   },
   {
     name: 'create_bulk_batch',
+    operation: 'createBulkBatch',
     description:
       'Open an empty bulk list batch for a preset, then add items with add_bulk_item (each item = all photos of one ' +
       'thing), then identify_bulk_batch, review, and publish_bulk_batch. Pass an idempotencyKey on retries.',
@@ -70,6 +73,7 @@ export const bulkBatchTools: ToolDef[] = [
   },
   {
     name: 'update_bulk_batch',
+    operation: 'updateBulkBatch',
     description:
       'Change a batch\'s settings (preset, identifyRoute, destinations, options — merged), or set stage "identify" when ' +
       'capture is done. Pass an idempotencyKey on retries.',
@@ -102,6 +106,7 @@ export const bulkBatchTools: ToolDef[] = [
   },
   {
     name: 'add_bulk_item',
+    operation: 'createBulkBatchItem',
     description:
       'Add one item to a batch: every photo of it (already-uploaded URLs), primary first. Pass an idempotencyKey on retries.',
     inputSchema: {
@@ -135,6 +140,7 @@ export const bulkBatchTools: ToolDef[] = [
   },
   {
     name: 'identify_bulk_batch',
+    operation: 'createBulkBatchIdentify',
     description:
       "Identify a batch's items in the background (Crossly Market match, Magic List, or auto), then poll get_bulk_batch. " +
       'Omit itemIds for every item not yet identified; pass itemIds + route to re-route chosen items (e.g. send ' +
@@ -166,6 +172,7 @@ export const bulkBatchTools: ToolDef[] = [
   },
   {
     name: 'update_bulk_item',
+    operation: 'updateBulkBatchItem',
     description:
       'Correct one bulk item: pick a catalog match (skuId/variantId), set title, price (cents), quantity, condition, cost, ' +
       'photos, or status "skipped"/"resolved"; attach a Magic List draft (magicDraftId). Published items are not editable.',
@@ -213,6 +220,7 @@ export const bulkBatchTools: ToolDef[] = [
   },
   {
     name: 'bulk_edit_bulk_items',
+    operation: 'createBulkBatchItemBulk',
     description:
       'Set priceCents / quantity / condition / costBasisCents / status / identifyRoute on many items of one batch at once.',
     inputSchema: {
@@ -236,6 +244,7 @@ export const bulkBatchTools: ToolDef[] = [
   },
   {
     name: 'publish_bulk_batch',
+    operation: 'createBulkBatchPublish',
     description:
       "Publish a batch's ready items (resolved / drafted). Default: drafts only. live=true also lists them on the " +
       'destinations now (one tracked crosspost). An item matching a catalog row the seller already lists adds quantity ' +
@@ -270,6 +279,7 @@ export const bulkBatchTools: ToolDef[] = [
   },
   {
     name: 'delete_bulk_item',
+    operation: 'deleteBulkBatchItem',
     description: 'Remove one unpublished item from a batch.',
     inputSchema: {
       type: 'object',
@@ -285,6 +295,7 @@ export const bulkBatchTools: ToolDef[] = [
   },
   {
     name: 'delete_bulk_batch',
+    operation: 'deleteBulkBatch',
     description: 'Discard a batch. Listings it already produced stay.',
     inputSchema: {
       type: 'object',

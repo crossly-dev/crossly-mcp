@@ -21,6 +21,7 @@ const PACKAGE_PROPS = {
 export const orderWhatnot: ToolDef[] = [
   {
     name: 'order_whatnot_shipment',
+    operation: 'getOrderWhatnotShipment',
     description:
       "Read a Whatnot order's shipment: status, package (weightOz, dimensionsIn), labelUrl, trackingNumber, carrier, " +
       'canGenerateLabel. If Whatnot already has a label (e.g. the seller made it in Whatnot) it is recorded on the ' +
@@ -34,6 +35,7 @@ export const orderWhatnot: ToolDef[] = [
   },
   {
     name: 'order_whatnot_quote_package',
+    operation: 'createOrderWhatnotPackageQuote',
     description:
       'Quote what changing a Whatnot shipment package would cost the seller, in CENTS (costCents). Whatnot gives a ' +
       'free allowance of adjustments, then charges. Read-only.',
@@ -50,6 +52,7 @@ export const orderWhatnot: ToolDef[] = [
   },
   {
     name: 'order_whatnot_update_package',
+    operation: 'createOrderWhatnotPackage',
     description:
       'Save a Whatnot shipment package (weight + box). Refuses a change that costs money unless acceptCostCents >= the ' +
       'quoted cost — quote first with order_whatnot_quote_package.',
@@ -71,6 +74,7 @@ export const orderWhatnot: ToolDef[] = [
   },
   {
     name: 'order_whatnot_generate_label',
+    operation: 'createOrderWhatnotLabel',
     description:
       'Generate the Whatnot shipping label (Whatnot pays base postage) and record it on the order: parcel + tracking, ' +
       'label link, status label_purchased. Waits up to ~45s. If Whatnot adds a surcharge it refuses unless ' +
@@ -92,6 +96,7 @@ export const orderWhatnot: ToolDef[] = [
   },
   {
     name: 'order_whatnot_packing_slip',
+    operation: 'getOrderWhatnotPackingSlip',
     description: "A fresh link to Whatnot's own packing slip PDF for this order (signed ~1 week; fetch again rather than store).",
     inputSchema: { type: 'object', properties: { id: ID_PROP }, required: ['id'], additionalProperties: false },
     handler: (args) => {

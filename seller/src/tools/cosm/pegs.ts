@@ -4,6 +4,7 @@ import { ToolDef } from '../types.js';
 export const cosmPegs: ToolDef[] = [
   {
     name: 'list_cbx_listing_pegs',
+    operation: 'listCosmPegs',
     description:
       "A seller's CBX-pegged listings and why each price last moved. "
       + '`lastReason` is the useful field: repriced, no_rate, below_threshold, '
@@ -29,6 +30,7 @@ export const cosmPegs: ToolDef[] = [
   },
   {
     name: 'set_cbx_listing_peg',
+    operation: 'updateCosmPeg',
     description:
       'Hold a listing\'s CBX ask at a dollar target, repriced hourly against a 24h '
       + 'MINIMUM rate. '
@@ -92,6 +94,7 @@ export const cosmPegs: ToolDef[] = [
   },
   {
     name: 'remove_cbx_listing_peg',
+    operation: 'deleteCosmPeg',
     description:
       'Stop repricing a listing. The ask STAYS AT ITS CURRENT VALUE — removing a peg '
       + 'does not restore an earlier price, so tell the seller what the ask is now '

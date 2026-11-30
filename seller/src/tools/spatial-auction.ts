@@ -24,6 +24,7 @@ const SCENE_ID_PROP = {
 export const spatialAuctionTools: ToolDef[] = [
   {
     name: 'list_spatial_auction_rooms',
+    operation: 'listSpatialAuctionRooms',
     description:
       'Rooms this seller OWNS that are currently hosting a live auction, with the session\'s '
       + 'title, status and schedule joined in. An empty list means they are hosting nothing — '
@@ -41,6 +42,7 @@ export const spatialAuctionTools: ToolDef[] = [
   },
   {
     name: 'get_spatial_auction_room',
+    operation: 'getSpatialAuctionRoom',
     description:
       'What the rostrum says in one room RIGHT NOW: the session, the lot currently up, the '
       + 'standing price, and the minimum the next bid must clear. '
@@ -69,6 +71,7 @@ export const spatialAuctionTools: ToolDef[] = [
   },
   {
     name: 'list_spatial_auction_lots',
+    operation: 'listSpatialAuctionRoomLots',
     description:
       'The catalogue: every lot in the session a room is hosting, in the order the auctioneer '
       + 'will reach them. Each row carries the same fields as the current lot, all amounts in '
@@ -92,6 +95,7 @@ export const spatialAuctionTools: ToolDef[] = [
   },
   {
     name: 'get_public_spatial_auction',
+    operation: 'getSpatialAuctionPublic',
     description:
       'Open somebody else\'s saleroom by its public share handle, and get back the sceneId '
       + 'every other tool here needs. This is the bridge between the two identifier spaces: '
@@ -120,6 +124,7 @@ export const spatialAuctionTools: ToolDef[] = [
   },
   {
     name: 'place_spatial_auction_bid',
+    operation: 'createSpatialAuctionRoomBid',
     description:
       'Bid on the lot currently up in a spatial auction room. THIS COMMITS THE USER TO BUY at '
       + 'the amount you name if the auctioneer hammers it — read get_spatial_auction_room '

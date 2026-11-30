@@ -8,6 +8,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const storefrontShippingTools: ToolDef[] = [
   {
     name: 'get_storefront_shipping',
+    operation: 'getStorefrontShipping',
     description:
       "Read the seller's Crossly shipping setup: the storefront shipping policy (handling time, domestic and " +
       'international services, and the international scope — enabled, shipsTo, excludes) and the default ship-from ' +
@@ -19,6 +20,7 @@ export const storefrontShippingTools: ToolDef[] = [
   },
   {
     name: 'update_storefront_shipping',
+    operation: 'updateStorefrontShipping',
     description:
       "Set the seller's Crossly shipping policy and/or default ship-from address (send either or both). Ship-to " +
       'scope lives in shippingPolicy.international: domestic only = { enabled: false }; selected countries = ' +
@@ -62,6 +64,7 @@ export const storefrontShippingTools: ToolDef[] = [
   },
   {
     name: 'set_listing_customs',
+    operation: 'updateListingCustom',
     description:
       "Set a listing's customs data: HS tariff code, country of origin, and countries this item must not ship to on " +
       'Crossly (a buyer there cannot check it out, even when the storefront ships to that country). Only the fields ' +

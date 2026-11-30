@@ -37,6 +37,7 @@ const ALERT_KINDS = ['crash_spike', 'script_error_spike', 'retention_drop', 'rev
 export const worldsAnalyticsTools: ToolDef[] = [
   {
     name: 'get_worlds_analytics',
+    operation: 'getWorldExperienceAnalytic',
     description: 'An analytics report for an experience. overview = CCU now, plays, DAU/MAU, D1/D7/D28, session length, revenue + payout estimate (the creator ledger); engagement = sessions, playtime, session-length histogram, by platform/source/region; retention = D1–D30 curve + cohort grid (segment all | src:<source> | pf:<platform>); monetization = revenue, ARPDAU, ARPPU, payer conversion, products, ledger; funnels; economy (sources vs sinks per currency, inflation warning); performance (tick ms p50/p95, crashes, script errors, client FPS by device, load time); custom (custom event totals); costs (what the experience costs the fleet: CPU-minutes, egress GB, server and player hours, estimated $ by day and region, cost per player-hour).',
     inputSchema: {
       type: 'object',
@@ -59,6 +60,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'query_worlds_custom_event',
+    operation: 'createWorldExperienceAnalyticQuery',
     description: 'Chart one custom event (Analytics.logCustom) over at most 31 days: count, sum, avg of its value, or distinct players; by day or hour; optionally grouped by one of its fields (top 50 groups; groups under 50 players are suppressed).',
     inputSchema: {
       type: 'object',
@@ -78,6 +80,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'get_worlds_config',
+    operation: 'getWorldExperienceConfig',
     description: 'The experience\'s remote config ({ values, rules }) and its version. Scripts read it with ConfigService.get / getFor.',
     inputSchema: { type: 'object', properties: { experienceId: EXP }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -87,6 +90,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'put_worlds_config',
+    operation: 'updateWorldExperienceConfig',
     description: 'Replace the whole remote config document. Running servers get it within seconds without a publish (scripts see ConfigService.Changed). Pass baseVersion (the version you read) so a newer save is never overwritten (409). Rules apply values to a targeted audience, in order.',
     inputSchema: {
       type: 'object',
@@ -105,6 +109,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'set_worlds_config_values',
+    operation: 'updateWorldExperienceConfigValue',
     description: 'Set and/or remove individual config keys (the rest of the document is kept). Live within seconds on running servers.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, set: VALUES, remove: { type: 'array', items: { type: 'string' }, description: 'Config keys to delete.' }, note: NOTE }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -114,6 +119,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'list_worlds_config_versions',
+    operation: 'listWorldExperienceConfigVersions',
     description: 'Config history, newest first: version, changed keys, who, when, note.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, limit: LIMIT }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -123,6 +129,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'rollback_worlds_config',
+    operation: 'createWorldExperienceConfigRollback',
     description: 'Instant rollback: an earlier config version becomes the newest one (history is kept).',
     inputSchema: { type: 'object', properties: { experienceId: EXP, version: { type: 'integer', minimum: 1, description: 'The earlier config version to restore (from list_worlds_config_versions).' } }, required: ['experienceId', 'version'], additionalProperties: false },
     handler: (args) => {
@@ -132,6 +139,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'list_worlds_experiments',
+    operation: 'listWorldExperienceExperiments',
     description: 'A/B experiments of an experience with status and live verdict.',
     inputSchema: { type: 'object', properties: { experienceId: EXP }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -141,6 +149,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'create_worlds_experiment',
+    operation: 'createWorldExperienceExperiment',
     description: `Create a draft A/B experiment: 2–5 variants (the first is control) each with config values and a traffic weight; weights + holdoutPct = 100. Players are assigned by their per-experience id, stably. Primary metric and guardrails: ${METRIC}. Runs at least 7 days; a clearly harmed guardrail stops it automatically.`,
     inputSchema: {
       type: 'object',
@@ -161,6 +170,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'get_worlds_experiment_results',
+    operation: 'getWorldExperienceExperiment',
     description: 'Experiment results per variant and metric: n, mean, difference, lift, fixed and always-valid 95% intervals (safe to read at any time), the verdict and a sample-size estimate.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, experimentId: EXPERIMENT }, required: ['experienceId', 'experimentId'], additionalProperties: false },
     handler: (args) => {
@@ -170,6 +180,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'update_worlds_experiment',
+    operation: 'updateWorldExperienceExperiment',
     description: 'Edit an experiment. A draft may change anything but its key; a running one only its name and hypothesis.',
     inputSchema: {
       type: 'object',
@@ -189,6 +200,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'start_worlds_experiment',
+    operation: 'createWorldExperienceExperimentStart',
     description: 'Start a draft experiment: running servers begin assigning players within seconds.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, experimentId: EXPERIMENT }, required: ['experienceId', 'experimentId'], additionalProperties: false },
     handler: (args) => {
@@ -198,6 +210,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'stop_worlds_experiment',
+    operation: 'createWorldExperienceExperimentStop',
     description: 'Stop a running experiment: every player sees the base config again.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, experimentId: EXPERIMENT, reason: { type: 'string', maxLength: 500, description: 'Why it was stopped (kept in the audit log).' } }, required: ['experienceId', 'experimentId'], additionalProperties: false },
     handler: (args) => {
@@ -207,6 +220,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'ship_worlds_experiment',
+    operation: 'createWorldExperienceExperimentShip',
     description: 'Ship a variant: its config values become the base config for everyone and the experiment ends.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, experimentId: EXPERIMENT, variant: { type: 'string', description: 'The variant name whose values become the base config.' } }, required: ['experienceId', 'experimentId', 'variant'], additionalProperties: false },
     handler: (args) => {
@@ -216,6 +230,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'list_worlds_live_events',
+    operation: 'listWorldExperienceEvents',
     description: 'Scheduled and live events of an experience (includeEnded for history).',
     inputSchema: { type: 'object', properties: { experienceId: EXP, includeEnded: { type: 'boolean', description: 'Also list ended and cancelled events.' } }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -225,6 +240,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'create_worlds_live_event',
+    operation: 'createWorldExperienceEvent',
     description: 'Schedule a live event: start and end (ISO, ≤ 90 days long), config values that apply while it is live, and an optional Messaging topic the platform publishes { event, state } to at start and end. Real deadlines only.',
     inputSchema: {
       type: 'object',
@@ -239,6 +255,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'update_worlds_live_event',
+    operation: 'updateWorldExperienceEvent',
     description: 'Reschedule or change a scheduled event; a live event may only move its end.',
     inputSchema: {
       type: 'object',
@@ -253,6 +270,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'cancel_worlds_live_event',
+    operation: 'createWorldExperienceEventCancel',
     description: 'Cancel a scheduled event, or end a live one now.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, eventId: EVENT }, required: ['experienceId', 'eventId'], additionalProperties: false },
     handler: (args) => {
@@ -262,6 +280,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'list_worlds_alerts',
+    operation: 'listWorldExperienceAlerts',
     description: 'Alerts that fired for an experience, newest first: crash spikes, script error spikes, retention drops, revenue anomalies, economy inflation, experiments stopped by a guardrail.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, limit: LIMIT }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -271,6 +290,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'get_worlds_alert_settings',
+    operation: 'getWorldExperienceAlertSetting',
     description: 'Alert rules (on/off, threshold, inbox, webhook) and quiet hours.',
     inputSchema: { type: 'object', properties: { experienceId: EXP }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {
@@ -280,6 +300,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'put_worlds_alert_settings',
+    operation: 'updateWorldExperienceAlertSetting',
     description: 'Change alert rules and quiet hours (warnings wait out quiet hours; critical alerts always go out).',
     inputSchema: {
       type: 'object',
@@ -300,6 +321,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'ack_worlds_alert',
+    operation: 'createWorldExperienceAlertAck',
     description: 'Acknowledge an alert.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, alertId: { type: 'string', format: 'uuid', description: 'The alert (from list_worlds_alerts).' } }, required: ['experienceId', 'alertId'], additionalProperties: false },
     handler: (args) => {
@@ -309,6 +331,7 @@ export const worldsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'get_worlds_audit_log',
+    operation: 'listWorldExperienceAudit',
     description: 'The live-ops audit log: every config save and rollback, experiment and event change, alert-setting change — who and when.',
     inputSchema: { type: 'object', properties: { experienceId: EXP, cursor: { type: 'string', description: 'nextCursor from the previous page.' }, limit: LIMIT }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {

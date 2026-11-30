@@ -15,8 +15,8 @@ function reprices(args: Record<string, unknown>): Promise<unknown> {
     return apiGet('/v1/reprice-events', { pending: a.pending === undefined ? undefined : String(a.pending), listingId: a.listingId, limit: a.limit });
   }
   if (!a.id) return Promise.reject(new Error('id is required to approve or skip'));
-  if (a.action === 'approve') return apiPost(`/api/v1/reprice-events/${enc(a.id)}/approve`, {}, a.idempotencyKey);
-  return apiPost(`/api/v1/reprice-events/${enc(a.id)}/skip`, {}, a.idempotencyKey);
+  if (a.action === 'approve') return apiPost(`/v1/reprice-events/${enc(a.id)}/approve`, {}, a.idempotencyKey);
+  return apiPost(`/v1/reprice-events/${enc(a.id)}/skip`, {}, a.idempotencyKey);
 }
 
 const ASSIGNMENT_FIELDS = ['name', 'scope', 'strategy', 'params', 'floorCents', 'breakEvenFloor', 'approvalMode', 'checkEveryHours', 'enabled'] as const;
@@ -31,10 +31,10 @@ function repriceAssign(args: Record<string, unknown>): Promise<unknown> {
   const a = args as { action: 'strategies' | 'list' | 'create' | 'update' | 'delete'; id?: string; idempotencyKey?: string };
   if (a.action === 'strategies') return apiGet('/v1/repricing/strategies');
   if (a.action === 'list') return apiGet('/v1/repricing/assignments');
-  if (a.action === 'create') return apiPost('/api/v1/repricing/assignments', assignmentBody(args), a.idempotencyKey);
+  if (a.action === 'create') return apiPost('/v1/repricing/assignments', assignmentBody(args), a.idempotencyKey);
   if (!a.id) return Promise.reject(new Error('id is required to update or delete an assignment'));
-  if (a.action === 'update') return apiPatch(`/api/v1/repricing/assignments/${enc(a.id)}`, assignmentBody(args), a.idempotencyKey);
-  return apiDelete(`/api/v1/repricing/assignments/${enc(a.id)}`, a.idempotencyKey);
+  if (a.action === 'update') return apiPatch(`/v1/repricing/assignments/${enc(a.id)}`, assignmentBody(args), a.idempotencyKey);
+  return apiDelete(`/v1/repricing/assignments/${enc(a.id)}`, a.idempotencyKey);
 }
 
 function soldComps(args: Record<string, unknown>): Promise<unknown> {
@@ -45,6 +45,7 @@ function soldComps(args: Record<string, unknown>): Promise<unknown> {
 export const repriceTools: ToolDef[] = [
   {
     name: 'reprice_events',
+    operation: 'listRepriceEvents',
     description:
       'The reprice log: every decision a listing.reprice rule made (applied, held at a floor, or pending approval when the rule has '
       + 'requireApproval). list: pending=true for only those waiting, or filter by listingId. approve: applies exactly the recorded '
@@ -98,6 +99,7 @@ export const repriceTools: ToolDef[] = [
   },
   {
     name: 'sold_comps',
+    operation: 'getPricingSoldComp',
     description:
       'What one catalog product actually sold for across Crossly in the last 180 days — the numbers a listing.reprice rule '
       + 'with strategy "sold_median" prices against. Pass marketSkuId (+ optional condition) OR one of your listingIds. '

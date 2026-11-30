@@ -44,6 +44,7 @@ const FIELDS = {
 export const listingsAiImage: ToolDef[] = [
   {
     name: 'generate_listing_image',
+    operation: 'createListingAiImage',
     description:
       "Generate a product photo for a listing using the seller's OWN AI key (BYOK — OpenAI, Google Gemini, " +
       'xAI Grok or Together FLUX, whichever is set as the image provider in Settings → AI; the seller pays their ' +
@@ -72,6 +73,7 @@ export const listingsAiImage: ToolDef[] = [
   },
   {
     name: 'preview_listing_image_prompt',
+    operation: 'createListingAiImagePrompt',
     description:
       'Return the product-photography prompt generate_listing_image would send for these fields — `{ prompt }`. ' +
       'No image is generated and no AI credits are spent.',
@@ -84,6 +86,7 @@ export const listingsAiImage: ToolDef[] = [
   },
   {
     name: 'set_ai_image_provider',
+    operation: 'updateAiImageConfig',
     description:
       "Choose which of the seller's saved AI keys makes listing images, independently of the text provider. " +
       'Returns `{ success, image: { provider, model, resolvedProvider, resolvedModel, supportedProviders, error } }`.',
@@ -111,6 +114,7 @@ export const listingsAiImage: ToolDef[] = [
   },
   {
     name: 'list_listing_ai_detections',
+    operation: 'listListingAiDetections',
     description:
       "Crossly's AI-image detections for a listing's photos — `{ data: [{ id, url, verdict, flagged, status, source, " +
       "score, generator, evidence, disputedAt, resolvedAt, resolution }] }`. Crossly flags a photo when the file's own " +
@@ -130,6 +134,7 @@ export const listingsAiImage: ToolDef[] = [
   },
   {
     name: 'dispute_ai_detection',
+    operation: 'createAiDetectionDispute',
     description:
       'The seller says a flagged photo is NOT AI-generated: sends it to Crossly review (`status` becomes "disputed"). ' +
       'The flag and the shop tag stay until Crossly decides. Refused (409) once already reviewed. Only dispute when ' +

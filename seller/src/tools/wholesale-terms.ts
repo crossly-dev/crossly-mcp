@@ -22,12 +22,14 @@ const ITEM_ROW = {
 export const wholesaleTermsTools: ToolDef[] = [
   {
     name: 'get_wholesale_setup_steps',
+    operation: 'listWholesaleSetupSteps',
     description: 'The wholesale setup checklist for your store: profile, ships-from, payment, returns, a catalog with items, visibility chosen, live — each done or not. Scope wholesale:read.',
     inputSchema: none,
     handler: () => apiGet(`/v1/wholesale/setup-steps`),
   },
   {
     name: 'validate_wholesale_ships_from',
+    operation: 'createWholesaleProfileShipsFromValidate',
     description: 'Check a ships-from origin (postal code + country) with the shipping validator without saving it. Returns the normalized origin with its region, or 400 invalid_ships_from with the issues. Scope wholesale:write.',
     inputSchema: {
       type: 'object',
@@ -44,12 +46,14 @@ export const wholesaleTermsTools: ToolDef[] = [
   },
   {
     name: 'list_wholesale_categories',
+    operation: 'getWholesaleCategory',
     description: 'The wholesale category taxonomy (groups and category ids). A catalog or trade profile takes up to 12 ids, or "other:<words>". Scope wholesale:read.',
     inputSchema: none,
     handler: () => apiGet(`/v1/wholesale/categories`),
   },
   {
     name: 'preview_wholesale_terms',
+    operation: 'getWholesaleTermPreview',
     description: 'The trade terms that apply — to one catalog item (catalogId + platformListingId), a catalog (catalogId) or the trade profile (neither) — each with where it comes from (item, catalog, profile, default), plus the return / payment / shipping policies they resolve to. Scope wholesale:read.',
     inputSchema: {
       type: 'object',
@@ -64,6 +68,7 @@ export const wholesaleTermsTools: ToolDef[] = [
   },
   {
     name: 'update_wholesale_catalog_items',
+    operation: 'updateWholesaleCatalogItem',
     description: 'Change many items of one catalog at once: items[] sets each row (trade price, MOQ, case pack, lead time, max per order, backorder, restock date, verified-only, price visibility, preset ids); or platformListingIds + set applies the same values to each, set.pctOffRetailBps pricing each item that far below its retail price. null = inherit from the catalog. Scope wholesale:write.',
     inputSchema: {
       type: 'object',

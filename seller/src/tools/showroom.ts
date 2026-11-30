@@ -41,6 +41,7 @@ const FILTER = {
 export const showroomTools: ToolDef[] = [
   {
     name: 'get_showroom',
+    operation: 'getShowroom',
     description:
       "Your store's Crossly World showroom: room and look, fixtures with their slot grids (units x slotsPerUnit), where every item stands (pinned or automatic), sharing settings, the stock that can stand there, and the version for safe writes.",
     inputSchema: { type: 'object', properties: { storefrontId: STORE }, additionalProperties: false },
@@ -51,6 +52,7 @@ export const showroomTools: ToolDef[] = [
   },
   {
     name: 'get_showroom_catalog',
+    operation: 'getShowroomCatalog',
     description:
       'Every fixture display (with its kind: wall, shelf, rack, table, case, bin, and slots per unit) and every room size, theme, surface, shopfront, facade, sign style, sign font and window mood a showroom can use.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -58,6 +60,7 @@ export const showroomTools: ToolDef[] = [
   },
   {
     name: 'arrange_showroom',
+    operation: 'updateShowroom2',
     description:
       "Apply showroom ops in order, all or nothing. Ops: {op:'place'|'move', itemId, fixtureId, unit, slot, replace?}, {op:'remove', itemId}, {op:'fill', fixtureId, filter, sort?, mode?}, {op:'sort', fixtureId, by, dir?}, {op:'clear', fixtureId?}, {op:'add_fixture', fixture:{id, display, label?, units?, position?, rotation?, hidden?}}, {op:'update_fixture', fixtureId, patch}, {op:'remove_fixture', fixtureId}, {op:'set_room', room:{name?, size?, ceiling?, look?}}, {op:'set_settings', settings:{visibility?, openToAll?, groupBy?, sortBy?, overlay?}}. Refusals: slot_occupied, item_not_in_store, fixture_capacity, unknown_fixture, unknown_display, version_conflict (details.opIndex names the op).",
     inputSchema: {
@@ -83,6 +86,7 @@ export const showroomTools: ToolDef[] = [
   },
   {
     name: 'fill_showroom_fixture',
+    operation: 'updateShowroom2',
     description:
       'Fill one showroom fixture with the items a filter matches (category, tag, brand, collection, search, item ids), in price / age / value / title order. Grows the fixture by units when it needs room; mode replace empties it first.',
     inputSchema: {
@@ -116,6 +120,7 @@ export const showroomTools: ToolDef[] = [
   },
   {
     name: 'replace_showroom_layout',
+    operation: 'updateShowroom',
     description:
       'Replace the whole showroom layout: {room, fixtures, placements, settings} exactly as get_showroom returns them (fixtures and placements as stored: auto fixtures and unpinned placements may be left out). Validated as a whole.',
     inputSchema: {

@@ -18,6 +18,7 @@ const nullableString = (description: string) => ({ type: ['string', 'null'], des
 export const appProfileTools: ToolDef[] = [
   {
     name: 'get_my_app_profile',
+    operation: 'getDeveloperAppProfile',
     description:
       "Your app's public directory profile: listingStatus (unlisted | pending_review | listed | rejected), " +
       'pendingReviewChanges (material fields changed since Crossly approved it), audience + audienceOverride + ' +
@@ -28,6 +29,7 @@ export const appProfileTools: ToolDef[] = [
   },
   {
     name: 'update_app_profile',
+    operation: 'updateDeveloperAppProfile',
     description:
       "Edit your app's directory profile. Send only the fields to change (absent = keep, null = clear). " +
       'Images (logoUrl, bannerUrl 1600×400, screenshots ≤6) that are not on Crossly\'s CDN are copied onto it. ' +
@@ -81,6 +83,7 @@ export const appProfileTools: ToolDef[] = [
   },
   {
     name: 'set_app_listed',
+    operation: 'updateDeveloperAppListing',
     description:
       'Turn your app\'s "Listed publicly" on or off. On: an app Crossly approved before whose name, scopes and ' +
       'audience are unchanged is listed at once; otherwise it goes to review (pending_review). Off: removed from ' +

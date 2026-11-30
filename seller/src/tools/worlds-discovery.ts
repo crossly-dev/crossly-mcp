@@ -23,12 +23,14 @@ const GENRE = {
 export const worldsDiscoveryTools: ToolDef[] = [
   {
     name: 'worlds_discover',
+    operation: 'getWorldDiscoverRow',
     description: "The Play hub's rows for you: Friends are playing, Featured (editorial), Top Playing, Trending, New & Rising, Top Rated, Crossly Carnival, Shop the world, card games, Classic games and genre rows. Each tile has players now, friends inside, thumbs-up %, favourites and where Play goes. At most one tile is paid and it is labelled Sponsored.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/worlds/discover/rows', {}),
   },
   {
     name: 'worlds_charts',
+    operation: 'getWorldChart',
     description: 'One discovery chart, organic only: top-playing (players right now), trending (this week vs last, weighted by players who came back), top-rated (Wilson lower bound of thumbs up, 10+ votes), new-rising, friends (where your friends play), most-favorited.',
     inputSchema: {
       type: 'object',
@@ -47,6 +49,7 @@ export const worldsDiscoveryTools: ToolDef[] = [
   },
   {
     name: 'worlds_search',
+    operation: 'getWorldSearch',
     description: 'Search experiences by title, creator, tags and genre (typo-tolerant; synonyms such as obby / obstacle course). Exact title matches first, then relevance weighted by the ranking. No results returns a chart to try instead.',
     inputSchema: {
       type: 'object',
@@ -67,12 +70,14 @@ export const worldsDiscoveryTools: ToolDef[] = [
   },
   {
     name: 'worlds_plaza',
+    operation: 'getWorldPlaza',
     description: "The Carnival Plaza district in Crossly World: the twelve-portal ring (a sponsored portal can only take the last slot, labelled), the new & rising row, the featured stage's editorial pick with its note, and the four chart boards (Top Playing, Trending, Top Rated, Friends Play).",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/worlds/plaza', {}),
   },
   {
     name: 'worlds_experience_discovery',
+    operation: 'getWorldDiscoverExperience',
     description: "An experience's thumbs up and down, thumbs-up %, favourites, your own vote and favourite, and whether you have played long enough to vote (10 minutes; remainingSeconds says how long is left).",
     inputSchema: { type: 'object', properties: { key: KEY }, required: ['key'], additionalProperties: false },
     handler: (args) => {
@@ -82,6 +87,7 @@ export const worldsDiscoveryTools: ToolDef[] = [
   },
   {
     name: 'worlds_vote',
+    operation: 'updateWorldVote',
     description: 'Thumbs up or down on an experience you played, or null to withdraw your vote. One vote per player per experience; it counts only after 10 minutes of play (refused with vote_needs_playtime before). You cannot vote on your own experience. A light ranking signal.',
     inputSchema: {
       type: 'object',
@@ -93,6 +99,7 @@ export const worldsDiscoveryTools: ToolDef[] = [
   },
   {
     name: 'worlds_favorite',
+    operation: 'updateWorldFavorite',
     description: 'Favourite or un-favourite an experience (idempotent). Favourites feed the Most Favourited chart and your favourites list.',
     inputSchema: {
       type: 'object',
@@ -104,6 +111,7 @@ export const worldsDiscoveryTools: ToolDef[] = [
   },
   {
     name: 'worlds_favorites',
+    operation: 'listWorldFavorites',
     description: 'Your favourite experiences that are still open, newest first, as discovery tiles.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/worlds/favorites', {}),
@@ -129,6 +137,7 @@ export const worldsDiscoveryTools: ToolDef[] = [
   },
   {
     name: 'worlds_game',
+    operation: 'getWorldGameByGame',
     description: "A game's page as the /games launcher shows it: players now, thumbs-up %, friends inside, description, tags, creator (Crossly for its own games), rating and content descriptors, visits, created/updated, release notes, gallery, what it sells (bought through Crossly checkout, never here) and the Crossly World app link.",
     inputSchema: { type: 'object', properties: { game: { type: 'string', maxLength: 80, description: 'A Crossly Carnival experience id, or any experience key (worlds:<id>, classic:<id>, tcg:<game>, cards:<game>).' } }, required: ['game'], additionalProperties: false },
     handler: (args) => {
@@ -138,6 +147,7 @@ export const worldsDiscoveryTools: ToolDef[] = [
   },
   {
     name: 'worlds_game_servers',
+    operation: 'getWorldGameServer',
     description: "A Crossly Carnival game's public servers that are up: players, max, whether a stranger still fits, your friends on each (friends' servers first, then the fullest with room), and the private servers you pay for. Joining a specific server is the join call with serverId.",
     inputSchema: { type: 'object', properties: { game: { type: 'string', maxLength: 80, description: 'The experience id (or worlds:<id>).' } }, required: ['game'], additionalProperties: false },
     handler: (args) => {
@@ -147,18 +157,21 @@ export const worldsDiscoveryTools: ToolDef[] = [
   },
   {
     name: 'worlds_recent',
+    operation: 'listWorldRecent',
     description: 'Continue playing: what you played in the last 90 days that is still open, newest first, as discovery tiles.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/worlds/recent', {}),
   },
   {
     name: 'worlds_friends_playing',
+    operation: 'getWorldFriendPlaying',
     description: 'Your friends (mutual follows) and where each is playing right now, with the link that joins them.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/worlds/friends/playing', {}),
   },
   {
     name: 'worlds_experience_shop',
+    operation: 'getWorldExperienceShop',
     description: "An open Crossly Carnival experience's way back to commerce: its creator's shop (username, link) and how many live listings it has.",
     inputSchema: { type: 'object', properties: { experienceId: { type: 'string', format: 'uuid', description: 'The experience.' } }, required: ['experienceId'], additionalProperties: false },
     handler: (args) => {

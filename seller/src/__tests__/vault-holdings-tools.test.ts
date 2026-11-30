@@ -44,16 +44,16 @@ const tool = (name: string) => vaultMarketsSupplyTools.find((t) => t.name === na
 
 describe('vault holdings tools', () => {
   it('are both in the supply module', () => {
-    for (const name of ['list_my_vault_holdings', 'quote_vault_holding_withdrawal']) {
+    for (const name of ['list_my_hub_vault_holdings', 'quote_vault_holding_withdrawal']) {
       expect(vaultMarketsSupplyTools.filter((t) => t.name === name)).toHaveLength(1);
     }
   });
 
   it('list_my_vault_holdings -> GET /v1/vault-markets/holdings, only the store argument', async () => {
     calls.length = 0;
-    expect(Object.keys(tool('list_my_vault_holdings').inputSchema.properties)).toEqual(['storefrontId']);
-    await tool('list_my_vault_holdings').handler({});
-    await tool('list_my_vault_holdings').handler({ storefrontId: 'store-b' });
+    expect(Object.keys(tool('list_my_hub_vault_holdings').inputSchema.properties)).toEqual(['storefrontId']);
+    await tool('list_my_hub_vault_holdings').handler({});
+    await tool('list_my_hub_vault_holdings').handler({ storefrontId: 'store-b' });
     expect(calls.map((c) => `${c.verb} ${c.path} ${String(c.store)}`)).toEqual([
       'GET /v1/vault-markets/holdings undefined',
       'GET /v1/vault-markets/holdings store-b',

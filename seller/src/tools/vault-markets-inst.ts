@@ -55,24 +55,28 @@ const PLAN = {
 export const vaultMarketsInstTools: ToolDef[] = [
   {
     name: 'list_vault_markets_accounts',
+    operation: 'listVaultMarketAccounts',
     description: 'Every account you can act on: your own and each entity sub-account your memberships reach, with your role.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/accounts', {}),
   },
   {
     name: 'list_vault_markets_entities',
+    operation: 'getVaultMarketEntity',
     description: 'The entities (funds, LLCs, trusts, SPVs) you belong to, and invitations waiting for you.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/entities', {}),
   },
   {
     name: 'get_vault_markets_entity',
+    operation: 'getVaultMarketEntityById',
     description: 'One entity: KYB status (the custodian\'s), members and roles, sub-accounts and limits, firm halts, caps.',
     inputSchema: { type: 'object', properties: { id: UUID('Entity') }, required: ['id'], additionalProperties: false },
     handler: (a) => apiGet(`/v1/vault-markets/entities/${encodeURIComponent(String(a.id))}`, {}),
   },
   {
     name: 'create_vault_markets_entity',
+    operation: 'createVaultMarketEntity',
     description: 'Open an entity account: you become its admin and the custodian partner starts KYB in its own flow. Needs a verified ID and the custodian to be connected.',
     inputSchema: {
       type: 'object',
@@ -90,6 +94,7 @@ export const vaultMarketsInstTools: ToolDef[] = [
   },
   {
     name: 'invite_vault_markets_member',
+    operation: 'createVaultMarketEntityMember',
     description: 'Admin: invite a Crossly user by email to an entity as admin, trader, risk, ops or viewer (a viewer can never place an order).',
     inputSchema: {
       type: 'object',
@@ -110,36 +115,42 @@ export const vaultMarketsInstTools: ToolDef[] = [
   },
   {
     name: 'answer_vault_markets_invitation',
+    operation: 'createVaultMarketEntityInvitation',
     description: 'Accept or decline an invitation to an entity. Trading, admin and risk roles need a verified ID to accept.',
     inputSchema: { type: 'object', properties: { id: UUID('Entity'), accept: { type: 'boolean', description: 'true = accept the invitation and join the entity in the invited role; false = decline it.' } }, required: ['id', 'accept'], additionalProperties: false },
     handler: (a) => apiPost(`/v1/vault-markets/entities/${encodeURIComponent(String(a.id))}/invitation`, { accept: a.accept }),
   },
   {
     name: 'halt_vault_markets_entity',
+    operation: 'createVaultMarketEntityHalt',
     description: 'Admin or risk: the firm kill switch. Halts the whole entity, or one sub-account when subaccountId is given; open orders there are cancelled and no new ones are placed until cleared.',
     inputSchema: { type: 'object', properties: { id: UUID('Entity'), reason: { type: 'string', minLength: 3, maxLength: 500, description: 'Why the halt is being applied (3-500 characters); recorded on the halt and in the audit trail.' }, ...SUB }, required: ['id', 'reason'], additionalProperties: false },
     handler: (a) => apiPost(`/v1/vault-markets/entities/${encodeURIComponent(String(a.id))}/halts`, { reason: a.reason, subaccountId: a.subaccountId }),
   },
   {
     name: 'clear_vault_markets_entity_halt',
+    operation: 'createVaultMarketEntityHaltClear',
     description: 'Admin or risk: lift a firm halt.',
     inputSchema: { type: 'object', properties: { id: UUID('Entity'), haltId: UUID('Halt') }, required: ['id', 'haltId'], additionalProperties: false },
     handler: (a) => apiPost(`/v1/vault-markets/entities/${encodeURIComponent(String(a.id))}/halts/${encodeURIComponent(String(a.haltId))}/clear`, {}),
   },
   {
     name: 'refresh_vault_markets_entity_kyb',
+    operation: 'createVaultMarketEntityKyb',
     description: "Refresh an entity's KYB status from the custodian partner (and its onboarding link while KYB is still open). Crossly stores only the partner's reference and status.",
     inputSchema: { type: 'object', properties: { id: UUID('Entity') }, required: ['id'], additionalProperties: false },
     handler: (a) => apiPost(`/v1/vault-markets/entities/${encodeURIComponent(String(a.id))}/kyb`, {}),
   },
   {
     name: 'attest_vault_markets_entity_ecp',
+    operation: 'createVaultMarketEntityEcp',
     description: "Admin: record the entity's attestation that it is an eligible contract participant (over $10M in assets). Raising its caps stays an ops decision.",
     inputSchema: { type: 'object', properties: { id: UUID('Entity') }, required: ['id'], additionalProperties: false },
     handler: (a) => apiPost(`/v1/vault-markets/entities/${encodeURIComponent(String(a.id))}/ecp`, {}),
   },
   {
     name: 'update_vault_markets_member',
+    operation: 'updateVaultMarketEntityMember',
     description: "Admin: change a member's role, limits or which sub-accounts they may use. The last admin cannot be demoted.",
     inputSchema: {
       type: 'object',
@@ -160,6 +171,7 @@ export const vaultMarketsInstTools: ToolDef[] = [
   },
   {
     name: 'remove_vault_markets_member',
+    operation: 'deleteVaultMarketEntityMember',
     description: 'Admin: remove a member from an entity (or leave it yourself). An entity always keeps one admin.',
     inputSchema: { type: 'object', properties: { id: UUID('Entity'), memberId: UUID('Member') }, required: ['id', 'memberId'], additionalProperties: false },
     handler: (a) => {
@@ -169,6 +181,7 @@ export const vaultMarketsInstTools: ToolDef[] = [
   },
   {
     name: 'open_vault_markets_subaccount',
+    operation: 'createVaultMarketEntitySubaccount',
     description: 'Admin: open a sub-account once the custodian has approved the entity. Its limits are held to the entity caps.',
     inputSchema: {
       type: 'object',
@@ -188,6 +201,7 @@ export const vaultMarketsInstTools: ToolDef[] = [
   },
   {
     name: 'set_vault_markets_subaccount_limits',
+    operation: 'updateVaultMarketEntitySubaccountLimit',
     description: "Admin: set a sub-account's limits (per-order notional, units per key, gross, net, leverage), held to the entity caps. limits: null clears them.",
     inputSchema: { type: 'object', properties: { id: UUID('Entity'), subId: UUID('Sub-account'), limits: { ...LIMITS, description: 'The limits; null clears them back to the entity caps.' } }, required: ['id', 'subId', 'limits'], additionalProperties: false },
     handler: (a) => {
@@ -197,6 +211,7 @@ export const vaultMarketsInstTools: ToolDef[] = [
   },
   {
     name: 'close_vault_markets_subaccount',
+    operation: 'createVaultMarketEntitySubaccountClose',
     description: 'Admin: close a sub-account that holds nothing and has no open orders.',
     inputSchema: { type: 'object', properties: { id: UUID('Entity'), subId: UUID('Sub-account') }, required: ['id', 'subId'], additionalProperties: false },
     handler: (a) => {
@@ -206,24 +221,28 @@ export const vaultMarketsInstTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_entity_audit',
+    operation: 'listVaultMarketEntityAudit',
     description: 'An entity\'s audit trail, newest first: hash-chained rows with actor, account, API key, IP, session and source.',
     inputSchema: { type: 'object', properties: { id: UUID('Entity'), beforeSeq: { type: 'integer', minimum: 1, description: 'Paging cursor: return only rows with a sequence number below this (pass the lowest seq from the previous page). Leave out for the newest rows.' }, limit: { type: 'integer', minimum: 1, maximum: 500, default: 100, description: 'Most rows to return, 1-500; default 100.' } }, required: ['id'], additionalProperties: false },
     handler: (a) => apiGet(`/v1/vault-markets/entities/${encodeURIComponent(String(a.id))}/audit`, { beforeSeq: a.beforeSeq, limit: a.limit }),
   },
   {
     name: 'get_vault_markets_nav',
+    operation: 'getVaultMarketNav',
     description: 'Mark NAV, bid NAV (the resting bids) and liquidation NAV (bids at 20% of ADV for 10 days), holding by holding, each with its ASC 820 level, the mark\'s quality and source, and your administrator\'s price when uploaded.',
     inputSchema: SUB_ONLY,
     handler: (a) => apiGet('/v1/vault-markets/nav', sub(a)),
   },
   {
     name: 'get_vault_markets_nav_history',
+    operation: 'listVaultMarketNavHistory',
     description: 'Daily NAV snapshots: mark, bid and liquidation NAV, Level 2 and Level 3 value.',
     inputSchema: { type: 'object', properties: { ...SUB, days: { type: 'integer', minimum: 1, maximum: 3650, default: 365, description: 'How many recent days of snapshots to return, 1-3650; default 365.' } }, additionalProperties: false },
     handler: (a) => apiGet('/v1/vault-markets/nav/history', { ...sub(a), days: a.days }),
   },
   {
     name: 'upload_vault_markets_admin_marks',
+    operation: 'createVaultMarketAdminMark',
     description: 'Upload your fund administrator\'s prices. They are shown beside Crossly\'s marks, labelled as yours, and never change a Crossly figure.',
     inputSchema: {
       type: 'object',
@@ -239,12 +258,14 @@ export const vaultMarketsInstTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_risk_report',
+    operation: 'getVaultMarketRiskReport',
     description: 'Historical VaR 95/99 for 1 and 10 days and Bangia LVaR (model figures with n and a band; null below the data threshold), stress scenarios (category −30%, CBX −50%, books thin to 25%, index drawdowns), concentration and counterparty exposure.',
     inputSchema: SUB_ONLY,
     handler: (a) => apiGet('/v1/vault-markets/risk-report', sub(a)),
   },
   {
     name: 'get_vault_markets_capacity',
+    operation: 'getVaultMarketCapacity',
     description: 'Capacity from the book. Pass bookKey (and optional units) for a key\'s ADV, depth within ±5% of the mark, vault stock, lendable units and days to liquidate at 20% of ADV; or index + notional (cents) for how much of the basket the asks fill now and the days the rest needs.',
     inputSchema: {
       type: 'object',
@@ -260,54 +281,63 @@ export const vaultMarketsInstTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_tca',
+    operation: 'getVaultMarketTca',
     description: 'Your pro orders in a window with arrival mark and mid, average fill, implementation shortfall, slippage, fill rate and time to fill (positive bps cost you).',
     inputSchema: WINDOW,
     handler: (a) => apiGet('/v1/vault-markets/tca', a),
   },
   {
     name: 'get_vault_markets_order_tca',
+    operation: 'getVaultMarketTcaByOrderId',
     description: 'One order\'s TCA, including slippage against the VWAP of eligible trades while it worked.',
     inputSchema: { type: 'object', properties: { orderId: UUID('Pro order'), ...SUB }, required: ['orderId'], additionalProperties: false },
     handler: (a) => apiGet(`/v1/vault-markets/tca/${encodeURIComponent(String(a.orderId))}`, sub(a)),
   },
   {
     name: 'get_vault_markets_execution_quality',
+    operation: 'getVaultMarketExecutionQuality',
     description: 'The quarterly execution-quality report (Rule 605 style): fill rates, speed, effective vs quoted spread and shortfall by order type and size, and the busiest keys. The current quarter is provisional.',
     inputSchema: { type: 'object', properties: { quarter: { type: 'string', description: 'Like 2026-Q4; default the current quarter.' } }, additionalProperties: false },
     handler: (a) => apiGet('/v1/vault-markets/execution-quality', { quarter: a.quarter }),
   },
   {
     name: 'get_vault_markets_order_handling',
+    operation: 'getVaultMarketOrderHandling',
     description: 'How Vault Markets handles orders: one price-time book, self-trade prevention, protected market orders, liquidations by auction, halts, dealers and fees.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/order-handling', {}),
   },
   {
     name: 'list_vault_markets_confirmations',
+    operation: 'listVaultMarketConfirmations',
     description: 'Trade confirmations for your fills in a window (default 31 days): price, sale fee, maker or taker, the order, the vault unit and its warehouse receipt.',
     inputSchema: WINDOW,
     handler: (a) => apiGet('/v1/vault-markets/confirmations', a),
   },
   {
     name: 'get_vault_markets_confirmation',
+    operation: 'getVaultMarketConfirmation',
     description: 'One trade confirmation.',
     inputSchema: { type: 'object', properties: { tradeId: UUID('Trade'), ...SUB }, required: ['tradeId'], additionalProperties: false },
     handler: (a) => apiGet(`/v1/vault-markets/confirmations/${encodeURIComponent(String(a.tradeId))}`, sub(a)),
   },
   {
     name: 'list_vault_markets_statements',
+    operation: 'getVaultMarketStatement',
     description: 'The last 24 months and whether each monthly statement is issued (frozen, with its sha256).',
     inputSchema: SUB_ONLY,
     handler: (a) => apiGet('/v1/vault-markets/statements', sub(a)),
   },
   {
     name: 'get_vault_markets_statement',
+    operation: 'getVaultMarketStatementByMonth',
     description: 'A monthly statement: units held at month end with their marks, loans, pledges, positions, fills, fees and storage, and cash quoted from the custodian and labelled as its record.',
     inputSchema: { type: 'object', properties: { month: { type: 'string', description: 'Like 2026-10.' }, ...SUB }, required: ['month'], additionalProperties: false },
     handler: (a) => apiGet(`/v1/vault-markets/statements/${encodeURIComponent(String(a.month))}`, sub(a)),
   },
   {
     name: 'set_vault_markets_usd_election',
+    operation: 'updateVaultMarketEntityUsdElection',
     description: 'Admin only: elect USD for an entity. With usdOnly true its sub-accounts post collateral in USD only and pay every fee in USD, and each CBX reward paid to one of them is converted to USD by the custodian in that account (Crossly never holds the CBX). Audited; can be turned off again.',
     inputSchema: { type: 'object', properties: { entityId: UUID('Entity'), usdOnly: { type: 'boolean', description: 'true = elect USD (fees and collateral in USD only); false = end the election.' } }, required: ['entityId', 'usdOnly'], additionalProperties: false },
     handler: (args) => {
@@ -317,6 +347,7 @@ export const vaultMarketsInstTools: ToolDef[] = [
   },
   {
     name: 'list_vault_markets_reward_conversions',
+    operation: 'listVaultMarketEntityConversions',
     description: 'The custodian CBX-to-USD reward conversions for an entity that elected USD, newest first: reward instruction, status, amount in cents of US dollars and the sub-account custodian account.',
     inputSchema: { type: 'object', properties: { entityId: UUID('Entity') }, required: ['entityId'], additionalProperties: false },
     handler: (args) => {
@@ -326,6 +357,7 @@ export const vaultMarketsInstTools: ToolDef[] = [
   },
   {
     name: 'place_vault_markets_block',
+    operation: 'createVaultMarketBlock',
     description: 'Place a block buy for an entity: one order booked to the first sub-account in plan (it pays from its custodian account), split across every plan line at the average price, fees included, once it is done and every payment is confirmed. Each share of the cash moves between the entity own custodian accounts and its units move only after that settles. Buys only.',
     inputSchema: {
       type: 'object',
@@ -358,12 +390,14 @@ export const vaultMarketsInstTools: ToolDef[] = [
   },
   {
     name: 'list_vault_markets_blocks',
+    operation: 'listVaultMarketBlocks',
     description: 'An entity block orders, newest first, each with its plan and how it was allocated (units, average price, cash share in cents of US dollars, status).',
     inputSchema: { type: 'object', properties: { entityId: UUID('Entity'), limit: { type: 'integer', minimum: 1, maximum: 200, description: 'Most blocks to return, 1-200; default 100.' } }, required: ['entityId'], additionalProperties: false },
     handler: (args) => apiGet('/v1/vault-markets/blocks', args),
   },
   {
     name: 'get_vault_markets_block',
+    operation: 'getVaultMarketBlock',
     description: 'One block order with its plan lines: planned and allocated units, average price and cash share (cents of US dollars), and status ("planned", "units_moved", "allocated" or "needs_ops").',
     inputSchema: { type: 'object', properties: { orderId: UUID('Block order') }, required: ['orderId'], additionalProperties: false },
     handler: (args) => {
@@ -373,6 +407,7 @@ export const vaultMarketsInstTools: ToolDef[] = [
   },
   {
     name: 'set_vault_markets_allocation',
+    operation: 'updateVaultMarketBlockAllocation',
     description: 'Post-trade allocation: set or replace the plan for a buy you placed for one of the entity sub-accounts (that sub-account leads and pays). Refused once any share has moved.',
     inputSchema: { type: 'object', properties: { orderId: UUID('Order'), plan: PLAN }, required: ['orderId', 'plan'], additionalProperties: false },
     handler: (args) => {
@@ -382,6 +417,7 @@ export const vaultMarketsInstTools: ToolDef[] = [
   },
   {
     name: 'allocate_vault_markets_block',
+    operation: 'createVaultMarketBlockAllocate',
     description: 'Allocate a done block now (the keeper does it too). The outcome is "allocated", "waiting" (a payment or transfer is not settled yet), "nothing_filled" or "none".',
     inputSchema: { type: 'object', properties: { orderId: UUID('Block order') }, required: ['orderId'], additionalProperties: false },
     handler: (args) => {

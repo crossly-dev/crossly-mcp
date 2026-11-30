@@ -1,5 +1,7 @@
 # Crossly MCP servers
 
+[![npm @crossly/mcp](https://img.shields.io/npm/v/@crossly/mcp?label=%40crossly%2Fmcp)](https://www.npmjs.com/package/@crossly/mcp) [![npm @crossly/buyer-mcp](https://img.shields.io/npm/v/@crossly/buyer-mcp?label=%40crossly%2Fbuyer-mcp)](https://www.npmjs.com/package/@crossly/buyer-mcp) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Docs](https://img.shields.io/badge/docs-crossly.net-0a7cff.svg)](https://crossly.net/docs/mcp-agent)
+
 Model Context Protocol servers that give an AI agent the Crossly APIs as tools.
 
 **[Crossly](https://crossly.net)** is the crosslisting platform for resellers: list an item once to eBay, Poshmark, Mercari, Depop, Grailed, Etsy and more, keep one inventory synced across every marketplace, and delist sold items everywhere automatically.
@@ -21,6 +23,17 @@ npm install @crossly/mcp
 npm install @crossly/buyer-mcp
 ```
 
-Each folder has its own README with setup and examples. Docs: https://crossly.net/docs
+Each folder has its own README with setup and examples. Docs: https://crossly.net/docs/mcp-agent
 
-_Synced from the Crossly monorepo at 1b79925f0. Open issues here; pull requests are welcome but are applied upstream._
+## Links
+
+- [Crossly](https://crossly.net): list once, sell on eBay, Poshmark, Mercari, Depop, Etsy and more
+- [Create a free Crossly account](https://crossly.net/register)
+- [Documentation](https://crossly.net/docs/mcp-agent)
+- [All Crossly developer tools](https://github.com/crossly-dev)
+
+## License
+
+[MIT](LICENSE)
+
+_Synced from the Crossly monorepo at f896af7f6. Open issues here; pull requests are welcome but are applied upstream._

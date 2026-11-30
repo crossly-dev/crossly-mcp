@@ -4,6 +4,7 @@ import { IDEMPOTENCY_PROP, PAGINATION_PROPS, ToolDef } from './types.js';
 export const inboxTools: ToolDef[] = [
   {
     name: 'list_conversations',
+    operation: 'listInbox',
     description:
       "List the seller's buyer-message conversations across every marketplace (Poshmark bundles, Mercari " +
       'messages, Depop chats, eBay/Etsy messaging, etc.). Sorted newest-message-first. Use this to surface ' +
@@ -19,6 +20,16 @@ export const inboxTools: ToolDef[] = [
             'unread = threads not yet opened; needs_reply = live threads whose latest message is a real buyer\'s (last 30 days) ' +
             'or that carry a pending offer. Exactly the threads inbox_counts counts under the same name.',
         },
+        assignee: {
+          type: 'string',
+          description:
+            "Team triage: 'me' (threads assigned to you), 'none' (unassigned), or a userId from list_inbox_assignees. " +
+            'Each row carries assigneeUserId, snoozedUntil and firstUnansweredAt (when the buyer started waiting).',
+        },
+        snoozed: {
+          type: 'boolean',
+          description: 'true = only threads snoozed until later. Omitted, snoozed threads are left out until they wake.',
+        },
       },
       additionalProperties: false,
     },
@@ -27,10 +38,13 @@ export const inboxTools: ToolDef[] = [
         page: args.page,
         limit: args.limit,
         filter: args.filter,
+        assignee: args.assignee,
+        snoozed: args.snoozed,
       }),
   },
   {
     name: 'get_conversation',
+    operation: 'getInbox',
     description:
       'Open one conversation by UUID — returns its metadata plus the last 200 messages in chronological order. ' +
       'Call this before reply_to_conversation so you can read context and avoid duplicate replies.',
@@ -52,6 +66,7 @@ export const inboxTools: ToolDef[] = [
   },
   {
     name: 'reply_to_conversation',
+    operation: 'createInboxReply',
     description:
       'Send a text reply in a conversation. Dispatches an async job to the originating platform (each marketplace ' +
       'has its own messaging API). Keep replies courteous and concise — these messages are sent under the ' +
@@ -85,6 +100,7 @@ export const inboxTools: ToolDef[] = [
   },
   {
     name: 'respond_to_offer',
+    operation: 'createInboxOffer',
     description:
       "Accept, counter, or decline a buyer's offer attached to a conversation. " +
       '`action="accept"` finalises the sale at the offer\'s amount. `action="counter"` requires `counterAmount`. ' +
@@ -125,6 +141,7 @@ export const inboxTools: ToolDef[] = [
 
   {
     name: 'send_offer_in_conversation',
+    operation: 'createInboxSendOffer',
     description:
       'Make the buyer an offer from inside a conversation (seller → buyer), e.g. after they ask "would you take less?". ' +
       "Only works where the conversation's `canSendOffer` is true (Grailed today; see get_conversation). " +
@@ -165,8 +182,10 @@ export const inboxTools: ToolDef[] = [
   // ── Conversation-level helpers ─────────────────────────────────────────
   {
     name: 'conversation_update',
+    operation: 'updateInboxConversation',
     description:
-      'PATCH a conversation — mark read/unread, change status, close. Body shape: { isRead?: boolean, status?: string }. ' +
+      'PATCH a conversation — mark read/unread, change status, close, assign it to a teammate or snooze it. Body shape: ' +
+      '{ isRead?: boolean, status?: string, assigneeUserId?: string | null, snoozedUntil?: string | null }. ' +
       'Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
@@ -190,7 +209,19 @@ export const inboxTools: ToolDef[] = [
             "Crossly-side triage state. Exactly one of 'open' (buyer spoke last, needs the seller), 'replied' " +
             "(the seller has answered — what a successful reply_to_conversation sets), 'closed' (done, no reply " +
             "expected) or 'spam'. The server's zod enum rejects any other value with a 400. Omit to leave it " +
-            'unchanged; sending neither isRead nor status is a 400 (no_fields_to_update).',
+            'unchanged; sending none of these fields is a 400 (no_fields_to_update).',
+        },
+        assigneeUserId: {
+          type: ['string', 'null'],
+          description:
+            'Assign the thread to this user (the owner or an active teammate, from list_inbox_assignees); null ' +
+            'unassigns it. Someone not on the team is a 400. Omit to leave it unchanged.',
+        },
+        snoozedUntil: {
+          type: ['string', 'null'],
+          description:
+            'Snooze until this ISO 8601 time (in the future, at most 90 days ahead): the thread leaves the inbox and ' +
+            'comes back then, or sooner when the buyer writes again. null brings it back now. Omit to leave it.',
         },
         ...IDEMPOTENCY_PROP,
       },
@@ -207,6 +238,7 @@ export const inboxTools: ToolDef[] = [
   },
   {
     name: 'conversation_messages',
+    operation: 'getInboxConversationMessage',
     description:
       'Paginated messages for a conversation, in chronological order. Also marks the conversation as read as a side effect ' +
       '(matches the web UI). Use this before reply_to_conversation to read context.',
@@ -227,6 +259,7 @@ export const inboxTools: ToolDef[] = [
   },
   {
     name: 'inbox_unread_count',
+    operation: 'getInboxConversationUnreadCount',
     description:
       'Sidebar badge: total number of unread conversations across every platform. Use this to surface a notification count.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -234,6 +267,7 @@ export const inboxTools: ToolDef[] = [
   },
   {
     name: 'inbox_counts',
+    operation: 'getInboxCount',
     description:
       'Every inbox badge in one call: unread and needsReply, each split into conversations + offers with a total, plus ' +
       'openOffers. Each number equals the rows list_conversations returns with the same filter, plus the matching offers. ' +
@@ -243,6 +277,7 @@ export const inboxTools: ToolDef[] = [
   },
   {
     name: 'conversation_offer_action',
+    operation: 'createInboxConversationOfferAction',
     description:
       'Accept / counter / decline an active offer on a conversation. Same shape as respond_to_offer but uses the canonical ' +
       "conversations sub-route so the conversation row's offerStatus is also updated. Pass an idempotencyKey on retries.",
@@ -293,6 +328,7 @@ export const inboxTools: ToolDef[] = [
   // ── Canned responses ──────────────────────────────────────────────────
   {
     name: 'list_canned_responses',
+    operation: 'getInboxCannedResponse',
     description:
       "List the seller's canned response templates. Each row has { id, name, body }. Use this before send-reply if the " +
       "agent wants to surface 'common replies' to the user.",
@@ -301,6 +337,7 @@ export const inboxTools: ToolDef[] = [
   },
   {
     name: 'create_canned_response',
+    operation: 'createInboxCannedResponse',
     description: 'Create a canned response. Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
@@ -330,6 +367,7 @@ export const inboxTools: ToolDef[] = [
   },
   {
     name: 'update_canned_response',
+    operation: 'updateInboxCannedResponse',
     description: "Update a canned response's name or body. Pass an idempotencyKey on retries.",
     inputSchema: {
       type: 'object',
@@ -368,6 +406,7 @@ export const inboxTools: ToolDef[] = [
   },
   {
     name: 'reorder_canned_responses',
+    operation: 'updateInboxCannedResponseOrder',
     description:
       "Set the order of the seller's canned responses (the order the inbox picker lists them). Returns the list in " +
       'its new order. Pass an idempotencyKey on retries.',
@@ -392,6 +431,7 @@ export const inboxTools: ToolDef[] = [
   },
   {
     name: 'delete_canned_response',
+    operation: 'deleteInboxCannedResponse',
     description: 'Delete a canned response by id. Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
@@ -417,6 +457,7 @@ export const inboxTools: ToolDef[] = [
   // ── AI helpers ────────────────────────────────────────────────────────
   {
     name: 'inbox_ai_suggest',
+    operation: 'createInboxAiSuggest',
     description:
       'Ask the AI to suggest a reply for a conversation. Returns a single suggested string, grounded in the conversation ' +
       "history and (when present) the linked inventory item. Costs against the seller's AI credits — surface a confirmation " +
@@ -444,9 +485,11 @@ export const inboxTools: ToolDef[] = [
   },
   {
     name: 'bulk_conversation_action',
+    operation: 'createInboxConversationBulk',
     description:
-      'Mark read / mark unread / soft-delete multiple conversations at once. Body: { conversationIds: string[], ' +
-      "action: 'mark_read'|'mark_unread'|'delete' }. delete hides the thread from the inbox without touching the " +
+      'Mark read / mark unread / soft-delete / assign / snooze multiple conversations at once. Body: { conversationIds: ' +
+      "string[], action: 'mark_read'|'mark_unread'|'delete'|'assign'|'unassign'|'snooze'|'unsnooze', assigneeUserId?, " +
+      'snoozedUntil? }. delete hides the thread from the inbox without touching the ' +
       'platform conversation itself — a new buyer message un-hides it automatically. Returns { affected }. ' +
       'Pass an idempotencyKey on retries.',
     inputSchema: {
@@ -465,13 +508,22 @@ export const inboxTools: ToolDef[] = [
         },
         action: {
           type: 'string',
-          enum: ['mark_read', 'mark_unread', 'delete'],
+          enum: ['mark_read', 'mark_unread', 'delete', 'assign', 'unassign', 'snooze', 'unsnooze'],
           description:
             "'mark_read' sets isRead=true and 'mark_unread' sets isRead=false — both only affect the Crossly " +
             'unread badge (inbox_unread_count), never the marketplace. ' +
             "'delete' is a SOFT hide (isHidden=true): the thread disappears from the Crossly inbox while the " +
             'platform conversation stays untouched, and a new inbound buyer message un-hides it automatically. ' +
-            'Nothing here deletes a message anywhere.',
+            "Nothing here deletes a message anywhere. 'assign' (needs assigneeUserId) / 'unassign' set who answers; " +
+            "'snooze' (needs snoozedUntil) / 'unsnooze' take threads out of the inbox until then.",
+        },
+        assigneeUserId: {
+          type: 'string',
+          description: "For 'assign': the owner or an active teammate (a userId from list_inbox_assignees).",
+        },
+        snoozedUntil: {
+          type: 'string',
+          description: "For 'snooze': ISO 8601 time in the future, at most 90 days ahead.",
         },
         ...IDEMPOTENCY_PROP,
       },
@@ -485,6 +537,7 @@ export const inboxTools: ToolDef[] = [
   },
   {
     name: 'bulk_ai_respond',
+    operation: 'createInboxConversationBulkAiRespond',
     description:
       "AI reply for multiple conversations at once. Body: { conversationIds: string[], mode: 'draft'|'send' }. " +
       "'draft' writes a suggested reply into each thread for review (nothing sent); 'send' generates AND immediately " +
@@ -527,6 +580,7 @@ export const inboxTools: ToolDef[] = [
   },
   {
     name: 'message_triage',
+    operation: 'createInboxMessageTriage',
     description:
       'Manually re-run AI triage on a buyer message (re-classifies intent, urgency, scam score, suggested reply). Only works ' +
       'on buyer-originated messages — seller messages return 400. Pass an idempotencyKey on retries.',

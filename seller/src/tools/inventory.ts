@@ -31,11 +31,12 @@ const SUPPLIER_PROPS = {
 export const inventoryTools: ToolDef[] = [
   {
     name: 'list_inventory',
+    operation: 'listInventory',
     description:
       "List the seller's inventory items (the source-of-truth catalog, separate from per-platform listings). " +
       "Use this to find an item by title, get its ID for crossposting, or audit what's in stock. " +
       'Filter by status="active"|"sold"|"archived" or a free-text search. Returns paginated rows with ' +
-      'defaultTitle, defaultPrice, brand, size, condition, images, quantity, createdAt.',
+      'defaultTitle, brand, size, condition, images, quantity, createdAt (prices live on listings).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -74,11 +75,17 @@ export const inventoryTools: ToolDef[] = [
             'ISO 8601 date-time. Only rows created or changed at or after it, oldest change first: a sync cursor. '
             + 'Poll with the updatedAt of the last row you saw.',
         },
+        kits: {
+          type: 'string',
+          enum: ['true', 'false'],
+          description: '"true" = only kits (items made of other items, see get_inventory_kit), "false" = only plain items.',
+        },
       },
       additionalProperties: false,
     },
     handler: (args) =>
       apiGet('/v1/inventory', {
+        kits: args.kits,
         page: args.page,
         limit: args.limit,
         search: args.search,
@@ -92,6 +99,7 @@ export const inventoryTools: ToolDef[] = [
   },
   {
     name: 'merge_inventory_items',
+    operation: 'createInventoryMerge',
     description:
       'Merge inventory items that are the SAME physical item into one - e.g. an import from two marketplaces ' +
       'created one item per platform for a single ring. The kept item gets every listing link, sale, order and ' +
@@ -122,6 +130,7 @@ export const inventoryTools: ToolDef[] = [
   },
   {
     name: 'get_inventory_item',
+    operation: 'getInventory',
     description:
       'Fetch one inventory item by its UUID, plus every platform-listing row attached to it ' +
       "(so you can see which marketplaces it's currently live on, their per-platform IDs, and their URLs). " +
@@ -138,10 +147,11 @@ export const inventoryTools: ToolDef[] = [
   },
   {
     name: 'create_inventory_item',
+    operation: 'createInventory',
     description:
       "Add a new item to the seller's catalog. This does NOT list it on any marketplace — call crosspost_listing " +
-      'afterward with the returned id. Required: defaultTitle. Recommended: defaultPrice, brand, size, condition, ' +
-      'images (array of public URLs). Returns the created row with its UUID.',
+      'afterward with the returned id (price and description are listing facts: set them there). Required: ' +
+      'defaultTitle. Recommended: brand, size, condition, images (array of public URLs). Returns the created row with its UUID.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -149,19 +159,6 @@ export const inventoryTools: ToolDef[] = [
           type: 'string',
           maxLength: 140,
           description: 'Item title used as the default across platforms.',
-        },
-        defaultDescription: {
-          type: 'string',
-          maxLength: 8000,
-          description:
-            'Long-form item description, max 8000 chars. In Crossly a description is a LISTING fact (one item can read ' +
-            'differently on eBay than on Poshmark), so the canonical copy lives on the listing — set it with ' +
-            'create_listing/update_listing rather than relying on this.',
-        },
-        defaultPrice: {
-          type: 'number',
-          description:
-            'Asking price in US DOLLARS as a decimal, e.g. 45.99 — NOT cents. Fields ending in `Cents` elsewhere in this API are integer cents; do not mix them up.',
         },
         originalPrice: {
           type: 'number',
@@ -250,6 +247,7 @@ export const inventoryTools: ToolDef[] = [
   },
   {
     name: 'update_inventory_item',
+    operation: 'updateInventory',
     description:
       "Edit an inventory item's defaults. Only the fields you pass are changed (PATCH semantics). " +
       'This updates the local catalog but does NOT propagate edits to live marketplace listings — ' +
@@ -269,18 +267,6 @@ export const inventoryTools: ToolDef[] = [
             'Replacement item NAME, max 140 chars. This is how the seller identifies the physical thing (it backs ' +
             'inventory search and CSV re-import matching); it does NOT rewrite the titles of live marketplace ' +
             'listings — use update_listing for those.',
-        },
-        defaultDescription: {
-          type: 'string',
-          maxLength: 8000,
-          description:
-            'Replacement description, max 8000 chars. Descriptions are a listing fact in Crossly, so editing it here ' +
-            'changes no live marketplace copy — use update_listing for what buyers read.',
-        },
-        defaultPrice: {
-          type: 'number',
-          description:
-            'In DOLLARS as a decimal, e.g. 45.99 — this column is decimal(10,2), NOT cents. Other Crossly fields ending in `Cents` are integers of cents; do not mix them up.',
         },
         originalPrice: {
           type: 'number',
@@ -365,6 +351,7 @@ export const inventoryTools: ToolDef[] = [
   },
   {
     name: 'archive_inventory_item',
+    operation: 'deleteInventory',
     description:
       'Soft-delete (archive) an inventory item — it disappears from the active catalog but is preserved for ' +
       'analytics. Does NOT delist active marketplace listings; call delist for that first if needed. ' +
@@ -383,6 +370,7 @@ export const inventoryTools: ToolDef[] = [
   },
   {
     name: 'get_inventory_activity',
+    operation: 'listInventoryActivity',
     description:
       'List the activity log for an inventory item — created/sold/edited/quantity-changed/etc. Useful for ' +
       'debugging "why does this look weird?" or building an item history view.',

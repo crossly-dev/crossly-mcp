@@ -13,6 +13,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const connectedAppsTools: ToolDef[] = [
   {
     name: 'list_connected_apps',
+    operation: 'listConnectedApps',
     description:
       'List third-party OAuth apps with access to this Crossly account. Each entry has grantId, appName, ' +
       'appDescription, developerName, developerEmail, scopes, connectedAt and lastUsedAt. `lastUsedAt` is the ' +
@@ -42,6 +43,7 @@ export const connectedAppsTools: ToolDef[] = [
   },
   {
     name: 'disconnect_app',
+    operation: 'deleteConnectedApp',
     description:
       "Disconnect a third-party app by GRANT id (from list_connected_apps — not the app id). Its access tokens " +
       'stop working immediately and anything it was doing on a schedule stops. The seller can reconnect later by ' +

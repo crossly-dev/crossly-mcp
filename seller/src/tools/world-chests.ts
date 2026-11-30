@@ -9,6 +9,7 @@ import { ToolDef } from './types.js';
 export const worldChestsTools: ToolDef[] = [
   {
     name: 'get_commons_chest',
+    operation: 'getWorldChest',
     description:
       'The Commons chest in Crossly World: this 20-minute window (UTC), where the chest stands on the plaza ([x, z] metres), when the ' +
       'next one comes, and yours -- whether you opened this one and how many windows you have opened one in (the Chest opener pin ' +

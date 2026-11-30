@@ -4,6 +4,7 @@ import { ToolDef } from '../types.js';
 export const cbxRewardDisbursements: ToolDef[] = [
   {
     name: 'get_cbx_disbursement_progress',
+    operation: 'listCbxDisbursementProgress',
     description:
       'How close each disbursement rule is to firing — safe to show users. A climbing counter '
       + 'toward a known number is why this uses cadence-plus-threshold rather than a pure '
@@ -14,6 +15,7 @@ export const cbxRewardDisbursements: ToolDef[] = [
   },
   {
     name: 'check_cbx_disbursement_rule',
+    operation: 'createCbxDisbursementRuleCheck',
     description:
       'Evaluate a disbursement rule now, firing it if every gate passes. Gates in order: '
       + 'cadence, threshold, coverage — `outcome` names the one that stopped it. '
@@ -44,6 +46,7 @@ export const cbxRewardDisbursements: ToolDef[] = [
   },
   {
     name: 'get_cbx_ad_credit_ledger',
+    operation: 'listCbxAdCreditLedger',
     description:
       'Movements on a merchant\'s CBX ad credit — purchases, spends and grants. '
       + 'This is GRANTED balance: in-platform spend ONLY and NEVER withdrawable, unlike '
@@ -59,6 +62,7 @@ export const cbxRewardDisbursements: ToolDef[] = [
   },
   {
     name: 'list_cbx_disbursement_rules',
+    operation: 'listCbxDisbursementRules',
     description:
       'Threshold rules that fire community distributions from the EVENTS POOL. '
       + 'Read this before `check_cbx_disbursement_rule`, which needs a ruleId. '
@@ -73,6 +77,7 @@ export const cbxRewardDisbursements: ToolDef[] = [
   },
   {
     name: 'create_cbx_disbursement_rule',
+    operation: 'createCbxDisbursementRule',
     description:
       'Create a threshold rule that fires a community distribution. '
       + 'APPLIES TO THE EVENTS POOL ONLY, never free reserve surplus — reserve surplus '
@@ -133,6 +138,7 @@ export const cbxRewardDisbursements: ToolDef[] = [
   },
   {
     name: 'set_cbx_disbursement_rule_active',
+    operation: 'createCbxDisbursementRuleActive',
     description:
       'Enable or disable a disbursement rule. Disabling stops it firing and changes '
       + 'nothing already distributed — there is no unwind.',

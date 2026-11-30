@@ -67,6 +67,7 @@ const indexSlug = {
 export const vaultMarketsPriceWidgetsTools: ToolDef[] = [
   {
     name: 'list_vault_price_widgets',
+    operation: 'listVaultMarketPriceWidgets',
     description:
       'The user price widgets, newest first, each with its iframe and script-tag snippets to paste. meta.codes lists the affiliate codes a widget can link through; meta.max is the cap on live widgets.',
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP }, additionalProperties: false },
@@ -74,6 +75,7 @@ export const vaultMarketsPriceWidgetsTools: ToolDef[] = [
   },
   {
     name: 'create_vault_price_widget',
+    operation: 'createVaultMarketPriceWidget',
     description:
       'Make an embeddable price widget for one vault market or one public index. Returns the widget with its iframe and script-tag snippets. Prices shown are always read from the Crossly order book.',
     inputSchema: {
@@ -133,6 +135,7 @@ export const vaultMarketsPriceWidgetsTools: ToolDef[] = [
   },
   {
     name: 'preview_vault_price_widget',
+    operation: 'createVaultMarketPriceWidgetPreview',
     description:
       'What a widget would show before saving it: the value, move, quality, n, as-of and link back, plus the exact HTML of its frame. Nothing is stored.',
     inputSchema: {
@@ -175,6 +178,7 @@ export const vaultMarketsPriceWidgetsTools: ToolDef[] = [
   },
   {
     name: 'get_vault_price_widget',
+    operation: 'getVaultMarketPriceWidget',
     description: 'One of the user price widgets, with its snippets and URLs.',
     inputSchema: {
       type: 'object',
@@ -189,6 +193,7 @@ export const vaultMarketsPriceWidgetsTools: ToolDef[] = [
   },
   {
     name: 'update_vault_price_widget',
+    operation: 'updateVaultMarketPriceWidget',
     description:
       'Change a widget: name, range, layout, theme, affiliate code (null for none) or allowed sites. The market or index it shows never changes; make a new widget for another.',
     inputSchema: {
@@ -230,6 +235,7 @@ export const vaultMarketsPriceWidgetsTools: ToolDef[] = [
   },
   {
     name: 'delete_vault_price_widget',
+    operation: 'deleteVaultMarketPriceWidget',
     description: 'Delete a widget. Pages that still paste it show that it is no longer available.',
     inputSchema: {
       type: 'object',

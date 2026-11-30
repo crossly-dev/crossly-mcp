@@ -13,6 +13,7 @@ const PRICE_ARG = { type: 'string', pattern: '^[0-9]{1,19}$', description: 'Aski
 export const worldCreatorTools: ToolDef[] = [
   {
     name: 'get_world_interactive_design',
+    operation: 'getWorldInteractiveDesign',
     description: 'One of your Crossly World interactive designs: its draft MML source, the last static check and every submitted version with its review state.',
     inputSchema: { type: 'object', properties: { id: ID_ARG }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -22,6 +23,7 @@ export const worldCreatorTools: ToolDef[] = [
   },
   {
     name: 'create_world_interactive_design',
+    operation: 'createWorldInteractiveDesign',
     description: 'Create a Crossly World interactive object design. It stays inactive until ops approve a submitted version.',
     inputSchema: {
       type: 'object',
@@ -41,6 +43,7 @@ export const worldCreatorTools: ToolDef[] = [
   },
   {
     name: 'save_world_interactive_draft',
+    operation: 'updateWorldInteractiveDesignDraft',
     description: 'Save the draft MML source of one of your interactive designs (up to 64 KB). The response carries its static check.',
     inputSchema: { type: 'object', properties: { id: ID_ARG, source: { type: 'string', maxLength: 65536, description: 'The MML document.' } }, required: ['id', 'source'], additionalProperties: false },
     handler: (args) => {
@@ -50,6 +53,7 @@ export const worldCreatorTools: ToolDef[] = [
   },
   {
     name: 'check_world_interactive_design',
+    operation: 'createWorldInteractiveDesignCheck',
     description: 'Check the draft of one of your interactive designs: static rules, that uploads exist, and a sandboxed dry run. Budgeted per person.',
     inputSchema: { type: 'object', properties: { id: ID_ARG }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -59,6 +63,7 @@ export const worldCreatorTools: ToolDef[] = [
   },
   {
     name: 'preview_world_interactive_design',
+    operation: 'createWorldInteractiveDesignPreview',
     description: 'A private preview token for the draft of one of your interactive designs and the socket path that runs it. Budgeted per person.',
     inputSchema: { type: 'object', properties: { id: ID_ARG }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -68,6 +73,7 @@ export const worldCreatorTools: ToolDef[] = [
   },
   {
     name: 'submit_world_interactive_design',
+    operation: 'createWorldInteractiveDesignSubmit',
     description: 'Freeze the draft of one of your interactive designs as a new version and send it to ops review (up to 10 a day).',
     inputSchema: { type: 'object', properties: { id: ID_ARG }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -77,6 +83,7 @@ export const worldCreatorTools: ToolDef[] = [
   },
   {
     name: 'remove_world_interactive_design',
+    operation: 'deleteWorldInteractiveDesign',
     description: 'Delete a draft interactive design, or archive a submitted one (off sale; owned copies keep working).',
     inputSchema: { type: 'object', properties: { id: ID_ARG }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -86,6 +93,7 @@ export const worldCreatorTools: ToolDef[] = [
   },
   {
     name: 'upload_world_interactive_asset',
+    operation: 'createWorldInteractiveAsset',
     description: 'Upload one asset: a glb or wav (4 MB) or png (1 MB), as base64 — for your interactive designs (purpose product, the default) or a Carnival Studio game (purpose game, e.g. a badge icon for create_worlds_badge). Answers its sha256 and the path to reference from MML.',
     inputSchema: {
       type: 'object',
@@ -101,18 +109,21 @@ export const worldCreatorTools: ToolDef[] = [
   },
   {
     name: 'reset_world_interactive_piece',
+    operation: 'createWorldInteractiveReset',
     description: 'Wipe the stored state of an interactive piece standing in a place you own (a home or your boutique).',
     inputSchema: { type: 'object', properties: { instanceId: { type: 'string', maxLength: 160, description: 'The placed piece instance id.' } }, required: ['instanceId'], additionalProperties: false },
     handler: (args) => apiPost('/v1/world/interactive/reset', args as Record<string, unknown>),
   },
   {
     name: 'list_world_decor_designs',
+    operation: 'listWorldDecorDesigns',
     description: 'Your Crossly World decor designs and their review state.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/world/decor/designs', {}),
   },
   {
     name: 'create_world_decor_design',
+    operation: 'createWorldDecorDesign',
     description: 'Author a Crossly World decor design: what it unlocks, a mesh profile and params, and an asking price. Inactive until an operator approves it.',
     inputSchema: {
       type: 'object',
@@ -134,6 +145,7 @@ export const worldCreatorTools: ToolDef[] = [
   },
   {
     name: 'create_world_wearable',
+    operation: 'createWorldAvatarWearable',
     description: 'Author a Crossly World wearable for a body slot. A submission: inactive until an operator approves it.',
     inputSchema: {
       type: 'object',
@@ -155,6 +167,7 @@ export const worldCreatorTools: ToolDef[] = [
   },
   {
     name: 'submit_world_decor_design',
+    operation: 'createWorldDecorDesignSubmit',
     description: 'Send one of your Crossly World decor designs to the review queue.',
     inputSchema: { type: 'object', properties: { id: ID_ARG }, required: ['id'], additionalProperties: false },
     handler: (args) => {

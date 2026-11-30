@@ -144,6 +144,7 @@ export const passportTools: ToolDef[] = [
   },
   {
     name: 'passport_drafts',
+    operation: 'createPassportDraft',
     description:
       'Seller: the passport create flow for several items. create starts a draft (up to 100 inventory items, one draft passport each with its code reserved); get reads it; update moves its step, sets its label template, adds items or removes passports; capture_link returns a no-sign-in link + QR any phone opens to add photos, serials and NFC tags; activate makes every passport of the draft live. Needs listings:write.',
     inputSchema: {

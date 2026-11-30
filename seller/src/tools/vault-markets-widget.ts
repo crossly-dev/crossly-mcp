@@ -12,6 +12,7 @@ const ID = { type: 'string', description: 'The widget token id (a UUID from list
 export const vaultMarketsWidgetTools: ToolDef[] = [
   {
     name: 'get_vault_widget_summary',
+    operation: 'getVaultMarketWidgetSummary',
     description: 'The home-screen widget summary: vault portfolio value at the mark (cents of US dollars) with its move since the previous marks and the share on reliable A/B marks, the three biggest movers among what you hold (or the market movers when you hold nothing), and one watchlist key with a 14-day sparkline. Each price carries its mark quality: A or B reliable, C indicative, none unmarked.',
     inputSchema: {
       type: 'object',
@@ -27,12 +28,14 @@ export const vaultMarketsWidgetTools: ToolDef[] = [
   },
   {
     name: 'list_vault_widget_tokens',
+    operation: 'listVaultMarketWidgetTokens',
     description: 'The phones showing the Vault Markets home-screen widget: each widget token with its id, name (the phone), public prefix, when it was made and last used. The secret is never shown again.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/widget/tokens', {}),
   },
   {
     name: 'mint_vault_widget_token',
+    operation: 'createVaultMarketWidgetToken',
     description: 'Make a widget token for one phone. It can read the widget summary and nothing else, and is returned once. The same deviceName and installId replace that phone earlier token. At most five phones.',
     inputSchema: {
       type: 'object',
@@ -50,6 +53,7 @@ export const vaultMarketsWidgetTools: ToolDef[] = [
   },
   {
     name: 'revoke_vault_widget_token',
+    operation: 'deleteVaultMarketWidgetTokenById',
     description: 'Turn the home-screen widget off on one phone: revokes that widget token at once. Only widget tokens can be revoked with this tool.',
     inputSchema: { type: 'object', properties: { id: ID }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -59,6 +63,7 @@ export const vaultMarketsWidgetTools: ToolDef[] = [
   },
   {
     name: 'revoke_all_vault_widget_tokens',
+    operation: 'deleteVaultMarketWidgetToken',
     description: 'Turn the home-screen widget off on every phone: revokes all your widget tokens. Returns how many were revoked.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiDelete('/v1/vault-markets/widget/tokens'),

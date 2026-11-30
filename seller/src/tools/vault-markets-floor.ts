@@ -9,6 +9,7 @@ import { ToolDef } from './types.js';
 export const vaultMarketsFloorTools: ToolDef[] = [
   {
     name: 'get_vault_markets_trading_floor',
+    operation: 'getVaultMarketWorldFloor',
     description:
       'The Trading Floor in Crossly World, where the Vault Markets tape streams as light. Returns trades (the newest trades on every vault book in the last day, newest first, at most 40: bookKey, name, priceCents in cents of US dollars, priceText, side and ageS in seconds. side is "buy" when a buyer took an ask, "sell" when a seller hit a bid, or "cross" for an auction), ' +
       'tickers (the big board of the most-traded markets: last trade price lastCents in cents of US dollars, changeBps from the last trade before today in basis points, trades24h, the display mark markCents with its quality "A", "B", "C" or "none", and href, the market page), ' +
@@ -18,6 +19,7 @@ export const vaultMarketsFloorTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_trading_floor_boards',
+    operation: 'getVaultMarketWorldFloorBoard',
     description:
       'The Trading Floor boards for the round-13 products. Returns odds (the probability ladder: the busiest open "Will it hit?" prediction markets with probabilityBps, the market’s own price as a probability in basis points), ' +
       'heat (option-chain heat: per listed options underlying, open interest and the last day’s volume in milli-contracts in strike buckets around the underlying, a 0..1 heat per bucket and the at-the-money implied vol) ' +

@@ -102,6 +102,7 @@ export const workflowVersions: ToolDef[] = [
   },
   {
     name: 'import_workflow',
+    operation: 'createWorkflowImport',
     description:
       'Import a crossly.workflow document (from export_workflow) as a new PAUSED workflow. Integration and workflow ' +
       'references belong to the exporting account, so they are cleared and listed in `stripped`; re-pick them ' +

@@ -23,6 +23,7 @@ const STATEMENT_ID = { type: 'string', description: 'The statement id (a UUID) f
 export const vaultMarketsValuationTools: ToolDef[] = [
   {
     name: 'preview_vault_valuation_statement',
+    operation: 'getVaultMarketValuationStatementPreview',
     description: 'Build an insurance or appraisal statement for a day without issuing it: every vault unit the user held that day with its mark (markCents and valueCents in cents of US dollars), mark quality (A, B, C or none), last trade, grade and cert, and the totals (totalCents in cents of US dollars). No id and no hash; nothing is stored.',
     inputSchema: {
       type: 'object',
@@ -43,6 +44,7 @@ export const vaultMarketsValuationTools: ToolDef[] = [
   },
   {
     name: 'issue_vault_valuation_statement',
+    operation: 'createVaultMarketValuationStatement',
     description: 'Issue an insurance or appraisal statement for a day: frozen with the sha256 of its record, sealed in the Crossly audit chain, with a public verify link (verifyUrl) an insurer can open. Returns the whole statement, money in cents of US dollars. Moves no money and places no order.',
     inputSchema: {
       type: 'object',
@@ -54,6 +56,7 @@ export const vaultMarketsValuationTools: ToolDef[] = [
   },
   {
     name: 'list_vault_valuation_statements',
+    operation: 'listVaultMarketValuationStatements',
     description: 'The insurance and appraisal statements the user issued, newest first: purpose, date, units, totalCents (cents of US dollars at the marks), hash and verify link.',
     inputSchema: {
       type: 'object',
@@ -67,6 +70,7 @@ export const vaultMarketsValuationTools: ToolDef[] = [
   },
   {
     name: 'get_vault_valuation_statement',
+    operation: 'getVaultMarketValuationStatement',
     description: 'One statement the user issued: every unit (markCents and valueCents in cents of US dollars, mark quality, last trade, grade, cert, unit id, receipt), totals by mark quality, the methodology, its sha256, its audit-chain seal and the verify link.',
     inputSchema: { type: 'object', properties: { statementId: STATEMENT_ID }, required: ['statementId'], additionalProperties: false },
     handler: (args) => {
@@ -76,6 +80,7 @@ export const vaultMarketsValuationTools: ToolDef[] = [
   },
   {
     name: 'verify_vault_valuation_statement',
+    operation: 'getVaultMarketValuationStatementVerify',
     description: 'Check any issued statement by its id, as an insurer would: purpose, date, totals by mark quality (totalCents in cents of US dollars) and the sha256; intact (the stored record still hashes to it), seal.ok (its audit-chain entry still carries it) and, given a hash, hashMatches. Verdict is "valid", "mismatch" (the hash given is not this statement) or "altered". Never shows the holder or the units.',
     inputSchema: {
       type: 'object',

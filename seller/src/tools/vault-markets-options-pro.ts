@@ -1,5 +1,6 @@
 import { apiGet, apiPost, apiPut } from '../api.js';
 import { ToolDef } from './types.js';
+import { deprecatedAliases } from '../deprecations.js';
 
 /**
  * Fractional options, round 14 (api routes/v1/write/vault-markets-options-pro.ts):
@@ -57,13 +58,15 @@ const COMBO_ORDER = {
 
 export const vaultMarketsOptionsProTools: ToolDef[] = [
   {
-    name: 'list_vault_option_strategies',
+    name: 'list_hub_vault_option_strategies',
+    operation: 'listVaultMarketOptionStrategies',
     description: 'The options strategies the picker builds (vertical, calendar, diagonal, straddle, strangle, butterfly, iron condor, collar), with how many strikes and expiries each takes and what it does.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/options/strategies'),
   },
   {
     name: 'preview_vault_option_strategy',
+    operation: 'createVaultMarketOptionStrategyPreview',
     description:
       'Preview an options strategy before placing it: by template (underlying, kind, direction, strikes, expiries) or by legs. Shows each leg at its bid / ask, the net per unit, payoff at the first expiry, max profit and max loss (null = unbounded), breakevens, net Greeks and the margin of the whole strategy next to its legs one by one. Places nothing.',
     inputSchema: {
@@ -87,6 +90,7 @@ export const vaultMarketsOptionsProTools: ToolDef[] = [
   },
   {
     name: 'place_vault_option_strategy',
+    operation: 'createVaultMarketOptionCombo',
     description:
       'Place an options strategy as ONE order at ONE net price: every leg fills at once or none does (the combo book first, then the legs\' own books). Margined on the combined scenario loss of its legs. Crossly venue only.',
     inputSchema: { type: 'object', properties: COMBO_ORDER, required: ['legs', 'quantity', 'limitNetCents'], additionalProperties: false },
@@ -94,6 +98,7 @@ export const vaultMarketsOptionsProTools: ToolDef[] = [
   },
   {
     name: 'list_vault_option_strategy_orders',
+    operation: 'listVaultMarketOptionCombos',
     description: 'Your options strategies: working (default), done or all, with legs, net per unit and fills.',
     inputSchema: {
       type: 'object',
@@ -108,6 +113,7 @@ export const vaultMarketsOptionsProTools: ToolDef[] = [
   },
   {
     name: 'cancel_vault_option_strategy',
+    operation: 'createVaultMarketOptionComboCancel',
     description: 'Cancel a working options strategy.',
     inputSchema: {
       type: 'object',
@@ -119,6 +125,7 @@ export const vaultMarketsOptionsProTools: ToolDef[] = [
   },
   {
     name: 'get_vault_option_combo_book',
+    operation: 'getVaultMarketOptionComboBook',
     description: 'One strategy\'s combo book by its canonical key (from a preview or an order): bids and asks by net price, recent strategy trades.',
     inputSchema: {
       type: 'object',
@@ -133,6 +140,7 @@ export const vaultMarketsOptionsProTools: ToolDef[] = [
   },
   {
     name: 'open_vault_option_strategy_rfq',
+    operation: 'createVaultMarketOptionComboRfq',
     description: 'Ask makers for a firm net price on a whole options strategy (anonymous; answers firm for 60 s). Crossly venue only.',
     inputSchema: {
       type: 'object',
@@ -150,24 +158,28 @@ export const vaultMarketsOptionsProTools: ToolDef[] = [
   },
   {
     name: 'list_vault_option_strategy_rfqs',
+    operation: 'listVaultMarketOptionComboRfq',
     description: 'Your strategy quote requests, newest first.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/options/combos/rfq'),
   },
   {
     name: 'list_vault_option_strategy_rfq_inbox',
+    operation: 'listVaultMarketOptionComboRfqInbox',
     description: 'Open strategy quote requests you may answer.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/options/combos/rfq/inbox'),
   },
   {
     name: 'get_vault_option_strategy_rfq',
+    operation: 'getVaultMarketOptionComboRfq',
     description: 'One strategy quote request with its answers.',
     inputSchema: { type: 'object', properties: { rfqId: RFQ_ID }, required: ['rfqId'], additionalProperties: false },
     handler: ({ rfqId }) => apiGet(`/v1/vault-markets/options/combos/rfq/${enc(String(rfqId))}`),
   },
   {
     name: 'respond_vault_option_strategy_rfq',
+    operation: 'createVaultMarketOptionComboRfqRespond',
     description: 'Answer a strategy quote request with a firm net price per unit (canonical terms, signed cents).',
     inputSchema: {
       type: 'object',
@@ -179,6 +191,7 @@ export const vaultMarketsOptionsProTools: ToolDef[] = [
   },
   {
     name: 'accept_vault_option_strategy_rfq',
+    operation: 'createVaultMarketOptionComboRfqAccept',
     description: 'Take a live, firm answer to your strategy quote request: every leg trades at once.',
     inputSchema: {
       type: 'object',
@@ -190,12 +203,14 @@ export const vaultMarketsOptionsProTools: ToolDef[] = [
   },
   {
     name: 'cancel_vault_option_strategy_rfq',
+    operation: 'createVaultMarketOptionComboRfqCancel',
     description: 'Cancel your open strategy quote request.',
     inputSchema: { type: 'object', properties: { rfqId: RFQ_ID }, required: ['rfqId'], additionalProperties: false },
     handler: ({ rfqId }) => apiPost(`/v1/vault-markets/options/combos/rfq/${enc(String(rfqId))}/cancel`, {}),
   },
   {
     name: 'withdraw_vault_option_strategy_rfq_response',
+    operation: 'createVaultMarketOptionComboRfqResponseWithdraw',
     description: 'Withdraw your live answer to a strategy quote request.',
     inputSchema: {
       type: 'object',
@@ -206,7 +221,8 @@ export const vaultMarketsOptionsProTools: ToolDef[] = [
     handler: ({ responseId }) => apiPost(`/v1/vault-markets/options/combos/rfq/responses/${enc(String(responseId))}/withdraw`, {}),
   },
   {
-    name: 'get_vault_options_analytics',
+    name: 'get_hub_vault_options_analytics',
+    operation: 'getVaultMarketOptionAnalytic',
     description:
       'Options analytics on an underlying: vol surface and one expiry\'s smile, IV rank and percentile, open interest and volume by strike and expiry, put/call ratios, expected move to each expiry, historical vol of the underlying\'s own series. Derived, display only.',
     inputSchema: {
@@ -222,6 +238,7 @@ export const vaultMarketsOptionsProTools: ToolDef[] = [
   },
   {
     name: 'get_vault_options_risk',
+    operation: 'getVaultMarketOptionRisk',
     description: 'Your options portfolio: aggregate Greeks per underlying and in total, a scenario\'s P&L, a price x vol P&L grid and the beta-weighted delta against an index.',
     inputSchema: {
       type: 'object',
@@ -239,6 +256,7 @@ export const vaultMarketsOptionsProTools: ToolDef[] = [
   },
   {
     name: 'roll_vault_option_position',
+    operation: 'createVaultMarketOptionRoll',
     description: 'Roll an options position to another contract as one order at one net price: the close and the open fill together or not at all.',
     inputSchema: {
       type: 'object',
@@ -258,12 +276,14 @@ export const vaultMarketsOptionsProTools: ToolDef[] = [
   },
   {
     name: 'get_vault_option_auto_close',
+    operation: 'getVaultMarketOptionAutoClose',
     description: 'Your options auto-close rule.',
     inputSchema: { type: 'object', properties: { subaccountId: SUB }, additionalProperties: false },
     handler: (args) => apiGet('/v1/vault-markets/options/auto-close', args),
   },
   {
     name: 'set_vault_option_auto_close',
+    operation: 'updateVaultMarketOptionAutoClose',
     description: 'Set your options auto-close rule: close positions (or only in-the-money ones) a set time before expiry with a marketable limit.',
     inputSchema: {
       type: 'object',
@@ -280,6 +300,7 @@ export const vaultMarketsOptionsProTools: ToolDef[] = [
   },
   {
     name: 'list_vault_option_notices',
+    operation: 'listVaultMarketOptionNotices',
     description: 'Your options notices: expiry warnings, auto-closes, exercises, assignments, expiries worthless and rolls.',
     inputSchema: {
       type: 'object',
@@ -290,12 +311,14 @@ export const vaultMarketsOptionsProTools: ToolDef[] = [
   },
   {
     name: 'place_vault_option_practice_strategy',
+    operation: 'createVaultMarketOptionPracticeCombo',
     description: 'A practice options strategy (play money), filled at the practice maker\'s quotes when the net is inside the limit.',
     inputSchema: { type: 'object', properties: COMBO_ORDER, required: ['legs', 'quantity', 'limitNetCents'], additionalProperties: false },
     handler: (args) => apiPost('/v1/vault-markets/options/practice/combos', args),
   },
   {
     name: 'list_vault_option_practice_strategies',
+    operation: 'listVaultMarketOptionPracticeCombos',
     description: 'Your practice options strategies.',
     inputSchema: {
       type: 'object',
@@ -308,3 +331,12 @@ export const vaultMarketsOptionsProTools: ToolDef[] = [
     handler: (args) => apiGet('/v1/vault-markets/options/practice/combos', args),
   },
 ];
+
+// Renamed so no tool name here is also a @crossly/buyer-mcp tool on another endpoint; the old names stay one
+// release (src/deprecations.ts).
+vaultMarketsOptionsProTools.push(
+  ...deprecatedAliases(vaultMarketsOptionsProTools, [
+    { name: 'list_vault_option_strategies', replacedBy: 'list_hub_vault_option_strategies' },
+    { name: 'get_vault_options_analytics', replacedBy: 'get_hub_vault_options_analytics' },
+  ]),
+);

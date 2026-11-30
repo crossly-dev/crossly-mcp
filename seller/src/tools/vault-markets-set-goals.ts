@@ -22,6 +22,7 @@ const SKU_IDS = { type: 'array', items: { type: 'string' }, description: 'Only t
 export const vaultMarketsSetGoalsTools: ToolDef[] = [
   {
     name: 'find_vault_sets',
+    operation: 'listVaultMarketSetGoalSets',
     description: 'Find catalogue sets to start a set goal on. With q (2 or more characters): a word-start search of every set (a card set, a comic series, a sneaker line). Without q: the sets the user holds pieces of in the vault, then the collections they are building. Each has category, brandSlug and modelSlug (what create_vault_set_goal needs), pieces when known, and goalId when the user already has a goal on it.',
     inputSchema: {
       type: 'object',
@@ -35,12 +36,14 @@ export const vaultMarketsSetGoalsTools: ToolDef[] = [
   },
   {
     name: 'list_vault_set_goals',
+    operation: 'listVaultMarketSetGoals',
     description: 'The user set goals: each set, the target a piece must meet, pieces held of the total (computed from the vault), complete or not, and the working basket bid (budgetCents, committedCents and spentCents in cents of US dollars; legs working and filled).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/set-goals', {}),
   },
   {
     name: 'create_vault_set_goal',
+    operation: 'createVaultMarketSetGoal',
     description: 'Start a set goal on a catalogue set (from find_vault_sets), optionally with a target: one condition, and any grade, ungraded, or one exact grade. One live goal per set, at most 20. Places no order and moves no money.',
     inputSchema: {
       type: 'object',
@@ -59,6 +62,7 @@ export const vaultMarketsSetGoalsTools: ToolDef[] = [
   },
   {
     name: 'get_vault_set_goal',
+    operation: 'getVaultMarketSetGoal',
     description: 'One set goal: every piece in set order, held (with the vault unit) or missing (bid: the cheapest marked book key that meets the target, markCents in cents of US dollars, or null when it has no price yet), the conditions and grades seen (options), and the working basket bid with each leg.',
     inputSchema: { type: 'object', properties: { goalId: GOAL_ID }, required: ['goalId'], additionalProperties: false },
     handler: (args) => {
@@ -68,6 +72,7 @@ export const vaultMarketsSetGoalsTools: ToolDef[] = [
   },
   {
     name: 'update_vault_set_goal',
+    operation: 'updateVaultMarketSetGoal',
     description: 'Change what a piece must be to count toward a set goal. Refused while a basket bid works on the goal: cancel it first. Moves no money.',
     inputSchema: {
       type: 'object',
@@ -82,6 +87,7 @@ export const vaultMarketsSetGoalsTools: ToolDef[] = [
   },
   {
     name: 'remove_vault_set_goal',
+    operation: 'deleteVaultMarketSetGoal',
     description: 'Remove a set goal. A working basket bid on it is cancelled first; whatever already filled stays in the vault. Ask the user before calling.',
     inputSchema: { type: 'object', properties: { goalId: GOAL_ID }, required: ['goalId'], additionalProperties: false },
     handler: (args) => {
@@ -91,6 +97,7 @@ export const vaultMarketsSetGoalsTools: ToolDef[] = [
   },
   {
     name: 'plan_vault_set_basket',
+    operation: 'getVaultMarketSetGoalBasketPlan',
     description: 'Preview the "complete my set" basket bid without placing anything: one leg per missing piece, cheapest first (limitCents = the mark plus maxBpsOverMark; costCents adds the worst-case buyer fee), the pieces skipped and why ("no_price", "over_budget", "not_chosen" or "too_many"), and committedCents, the most it can cost, never more than budgetCents. All money in cents of US dollars.',
     inputSchema: {
       type: 'object',
@@ -107,6 +114,7 @@ export const vaultMarketsSetGoalsTools: ToolDef[] = [
   },
   {
     name: 'place_vault_set_basket',
+    operation: 'createVaultMarketSetGoalBasket',
     description: 'Place the "complete my set" basket bid: one GTC limit buy for one unit of each planned missing piece, under the hard budget. Each leg is an ordinary order that passes pre-trade risk and the ID check, paid at the match by the chosen saved card or the custodian account; the legs are cancelled once the set is complete. Show the user plan_vault_set_basket first and ask before calling. Pass the same clientBasketId on a retry so it is never placed twice.',
     inputSchema: {
       type: 'object',
@@ -129,6 +137,7 @@ export const vaultMarketsSetGoalsTools: ToolDef[] = [
   },
   {
     name: 'cancel_vault_set_basket',
+    operation: 'createVaultMarketSetGoalBasketCancel',
     description: 'Cancel the working basket bid on a set goal: every working leg comes off the book; whatever already filled stays in the vault. Ask the user before calling.',
     inputSchema: { type: 'object', properties: { goalId: GOAL_ID }, required: ['goalId'], additionalProperties: false },
     handler: (args) => {
@@ -138,6 +147,7 @@ export const vaultMarketsSetGoalsTools: ToolDef[] = [
   },
   {
     name: 'list_vault_set_baskets',
+    operation: 'listVaultMarketSetGoalBaskets',
     description: 'A set goal basket bids, newest first: status ("working", "completed", "ended" or "cancelled"), budgetCents, committedCents and spentCents (cents of US dollars), and every leg (piece, book key, limitCents, the pro order id, status "pending", "working", "filled", "cancelled" or "rejected", and why).',
     inputSchema: {
       type: 'object',

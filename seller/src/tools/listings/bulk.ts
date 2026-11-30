@@ -2,15 +2,18 @@ import { apiPost } from '../../api.js';
 import { IDEMPOTENCY_PROP, ToolDef } from '../types.js';
 import { CHANNEL_LISTING_PROPS } from './channel-fields.js';
 import {
+  BULK_CROSSPOST_OPTION_PROPS,
   BULK_DELIST_PLATFORMS_PROP,
   BULK_FILTERS_PROP,
   BULK_LISTING_IDS_PROP,
   EBAY_QUOTA_PROP,
 } from './_shared.js';
+import { BULK_UPDATES_PROP } from './bulk-update-ops.js';
 
 export const listingsBulk: ToolDef[] = [
   {
     name: 'bulk_create_listings',
+    operation: 'createListingBulk',
     description:
       'Create up to 50 listings in one call (a channel app pushing a catalogue). Each item is a crosspost_listing body ' +
       'plus a required clientReferenceId — your own id for the product. Items run independently and the reply has one ' +
@@ -50,6 +53,7 @@ export const listingsBulk: ToolDef[] = [
   },
   {
     name: 'list_bulk_relist',
+    operation: 'createListingBulkRelist',
     description:
       'Bulk relist a selection across platforms. Posts the canonical listings + dispatches list jobs for each (listing, platform) ' +
       'pair. Body shape mirrors the web UI: { listingIds, platforms?, filters?, confirmOverFreeQuota? }. eBay free-tier quota + ' +
@@ -81,6 +85,7 @@ export const listingsBulk: ToolDef[] = [
   },
   {
     name: 'list_bulk_crosspost',
+    operation: 'createListingBulkCrosspost',
     description:
       'Bulk crosspost a selection to one or more NEW platforms (no delist phase). Unlike bulk-relist, this requires an explicit ' +
       '`platforms` array. Returns a bulkJobId you can poll for progress. eBay quota + selling-cap guards mirror bulk-relist. ' +
@@ -109,6 +114,7 @@ export const listingsBulk: ToolDef[] = [
         },
         ...BULK_FILTERS_PROP,
         ...EBAY_QUOTA_PROP,
+        ...BULK_CROSSPOST_OPTION_PROPS,
         ...IDEMPOTENCY_PROP,
       },
       required: ['listingIds', 'platforms'],
@@ -120,7 +126,37 @@ export const listingsBulk: ToolDef[] = [
     },
   },
   {
+    name: 'list_bulk_crosspost_preflight',
+    description:
+      'Before list_bulk_crosspost: per marketplace, whether the selection can go there and what fixes it. Each row has ' +
+      'accountStatus (active | needs_login | not_connected), ready, action ({ kind: connect | login | fix, message, ' +
+      'fixPath } when the whole marketplace is blocked, e.g. eBay\'s monthly selling cap), notice (a fee to accept: ' +
+      'pass confirmOverFreeQuota), readyCount, and blocked listings with reason (missing_fields with the field labels, ' +
+      'category_not_allowed, already_listed, no_title) and fixPath. Writes nothing and counts against no limit.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ...BULK_LISTING_IDS_PROP,
+        ...BULK_FILTERS_PROP,
+        platforms: {
+          type: 'array',
+          items: { type: 'string' },
+          maxItems: 64,
+          description: 'Marketplaces to check. Omit for every marketplace the seller has an account on, plus Crossly.',
+        },
+        ...IDEMPOTENCY_PROP,
+      },
+      required: ['listingIds'],
+      additionalProperties: false,
+    },
+    handler: (args) => {
+      const { idempotencyKey, ...body } = args as Record<string, unknown> & { idempotencyKey?: string };
+      return apiPost('/v1/listings/bulk-crosspost/preflight', body, idempotencyKey);
+    },
+  },
+  {
     name: 'list_bulk_delist',
+    operation: 'createListingBulkDelist',
     description:
       'Bulk delist a selection from platforms. Omit `platforms` to delist everywhere; supply an array to restrict. ' +
       'Returns a bulkJobId for progress polling. Pass an idempotencyKey on retries.',
@@ -142,6 +178,7 @@ export const listingsBulk: ToolDef[] = [
   },
   {
     name: 'list_bulk_delete',
+    operation: 'createListingBulkDelete',
     description:
       'Bulk archive (soft-delete) a selection. Local listings go to status=archived inline; platform delists fan out via the ' +
       'coordinator queue and surface as a bulkJobId. Use this for "tidy up" actions; for irrecoverable deletes use ' +
@@ -164,6 +201,7 @@ export const listingsBulk: ToolDef[] = [
   },
   {
     name: 'list_bulk_hard_delete',
+    operation: 'createListingBulkHardDelete',
     description:
       'Permanently delete archived (or sold) listings. Sales get soft-deleted with tombstones so the cookie-sales poller does ' +
       'not re-insert them. Refuses with 400/not_archived if any selected listing is still active — archive first via ' +
@@ -209,38 +247,20 @@ export const listingsBulk: ToolDef[] = [
   },
   {
     name: 'list_bulk_update',
+    operation: 'createListingBulkUpdate',
     description:
-      'Bulk text + price update across a listing selection. `updates` carries optional title/description/price ops — title and ' +
-      'description support set/insert_start/insert_end/find_replace/remove; price supports set/drop_percent/drop_amount/' +
-      'raise_percent/raise_amount with rounding=up|down|none. All in one SQL UPDATE — no per-platform fan-out. Pass an ' +
+      'Bulk field edit across a listing selection: text, price, condition, brand, category, size, colors, tags, quantity, ' +
+      'cost, SKU, policy preset, package, offers, offer floor and one marketplace’s own price, each an independent op in ' +
+      '`updates`. Master fields are written in one UPDATE and only the edited fields are pushed to the marketplaces; a ' +
+      'per-marketplace price writes that marketplace’s override, never the master. Returns { updated, bulkJobId, ' +
+      'changeSetId } (changeSetId undoes it). Run list_bulk_update_preview first on a large selection. Pass an ' +
       'idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
       properties: {
         ...BULK_LISTING_IDS_PROP,
         ...BULK_FILTERS_PROP,
-        updates: {
-          type: 'object',
-          description:
-            'The edit to apply, as up to three independent ops: { title?, description?, price? } — at '
-            + 'least one is needed for anything to change. `title` and `description` each take '
-            + '{ action: "set" | "insert_start" | "insert_end" | "find_replace" | "remove", value?, '
-            + 'find?, replace? }: set replaces outright, insert_start / insert_end concatenate `value` '
-            + 'onto the front or back, find_replace swaps every occurrence of `find` for `replace`, '
-            + 'remove strips every occurrence of `value`. `price` takes { action: "set" | "drop_percent" '
-            + '| "drop_amount" | "raise_percent" | "raise_amount", value, rounding?: "up" | "down" | '
-            + '"none" (default "none") }, where `value` is US DOLLARS for set / drop_amount / '
-            + 'raise_amount and a PERCENT for drop_percent / raise_percent (25 means 25%, not 0.25); the '
-            + 'result is floored at $0 and rounded to 2 decimal places. Every op runs against the '
-            + 'EFFECTIVE value (the listing\'s own field falling back to its inventory item default) and '
-            + 'writes the MASTER listing only — per-platform overrides are left untouched, and only the '
-            + 'fields named here are pushed out to the marketplaces afterwards.',
-          properties: {
-            title: { type: 'object' },
-            description: { type: 'object' },
-            price: { type: 'object' },
-          },
-        },
+        updates: BULK_UPDATES_PROP,
         ...IDEMPOTENCY_PROP,
       },
       required: ['listingIds', 'updates'],
@@ -252,7 +272,73 @@ export const listingsBulk: ToolDef[] = [
     },
   },
   {
+    name: 'list_bulk_update_rows',
+    operation: 'createListingBulkUpdate',
+    description:
+      'Bulk field edit where each listing gets its OWN values (a spreadsheet save: a new price on one, a SKU on ' +
+      'another): rows [{ id, fields }], where fields is the same op object as list_bulk_update’s `updates` ' +
+      '(e.g. { price: { action: "set", value: 24 }, sku: { set: "A-1" } }). At most 1000 rows; a listing may take ' +
+      'several rows only for different fields (two marketplaces’ platformPrice). ' +
+      'Rows with identical fields are written together; every row’s change is pushed to the marketplaces and logged. ' +
+      'Returns { updated, rows: [{ id, status: updated | not_found | error, error? }], bulkJobIds, changeSetId } ' +
+      '(changeSetId undoes the whole save). With stage: true nothing is written: the rows become a proposal the ' +
+      'seller approves in Crossly (only set ops; returns the proposal, see apply_listing_proposal). Pass an ' +
+      'idempotencyKey on retries.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        rows: {
+          type: 'array',
+          minItems: 1,
+          maxItems: 1000,
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', format: 'uuid', description: 'The listing id.' },
+              fields: BULK_UPDATES_PROP,
+            },
+            required: ['id', 'fields'],
+            additionalProperties: false,
+          },
+          description: 'One row per listing, each with its own ops.',
+        },
+        stage: {
+          type: 'boolean',
+          description: 'Stage the rows for the seller to approve instead of writing them (set ops only).',
+        },
+        ...IDEMPOTENCY_PROP,
+      },
+      required: ['rows'],
+      additionalProperties: false,
+    },
+    handler: (args) => {
+      const { idempotencyKey, stage, ...body } = args as Record<string, unknown> & { idempotencyKey?: string; stage?: boolean };
+      // Staged: the same rows become a proposal (POST /v1/listings/proposals { rows }); nothing is written yet.
+      if (stage === true) return apiPost('/v1/listings/proposals', body, idempotencyKey);
+      return apiPost('/v1/listings/bulk-update', body, idempotencyKey);
+    },
+  },
+  {
+    name: 'list_bulk_update_preview',
+    description:
+      'Preview a list_bulk_update without writing anything: the first 20 listings with their before / after values, and ' +
+      'how many listings a marketplace would refuse (title or description too long for it, a $0 price, an eBay ' +
+      'auction’s price) with the reason and count per marketplace. Same body as list_bulk_update. Read-only.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ...BULK_LISTING_IDS_PROP,
+        ...BULK_FILTERS_PROP,
+        updates: BULK_UPDATES_PROP,
+      },
+      required: ['listingIds', 'updates'],
+      additionalProperties: false,
+    },
+    handler: (args) => apiPost('/v1/listings/bulk-update/preview', args),
+  },
+  {
     name: 'list_bulk_check_status',
+    operation: 'createListingBulkCheckStatus',
     description:
       'Queue a status-refresh check against the originating marketplace for each selected listing. Useful for "is this still ' +
       'really live?" audits after extension issues. Returns a bulkJobId. Pass an idempotencyKey on retries.',
@@ -273,6 +359,7 @@ export const listingsBulk: ToolDef[] = [
   },
   {
     name: 'list_bulk_delist_preview',
+    operation: 'createListingBulkDelistPreview',
     description:
       'Preview which marketplaces a bulk delist would touch — returns per-marketplace activeCount + accountStatus so an agent ' +
       'can show the seller the blast radius before committing. Read-only. Pass an idempotencyKey for cache-replay safety.',
@@ -293,6 +380,7 @@ export const listingsBulk: ToolDef[] = [
   },
   {
     name: 'list_by_ids',
+    operation: 'createListingById',
     description:
       'Hydrated fetch — returns listing rows merged with their parent inventory item defaults + every platformListings row. ' +
       'Useful for "open this selection in an editor" workflows. Up to 200 ids per call. Pass an idempotencyKey for cache-replay.',

@@ -52,6 +52,7 @@ const SPEC_PROPS = {
 export const productionTools: ToolDef[] = [
   {
     name: 'list_production_ballot',
+    operation: 'getProductionBallot',
     description:
       'The production ballot: designs waiting for a physical run, most backed first, with your own votes and whether you may vote ' +
       '(voters must have bought on Crossly). The order is the queue factory quotes are sourced in; funding still decides a run.',
@@ -60,6 +61,7 @@ export const productionTools: ToolDef[] = [
   },
   {
     name: 'vote_production_design',
+    operation: 'createProductionCandidateVote',
     description: 'Back (support: true) or take back your vote on a design on the production ballot. One vote per person per design.',
     inputSchema: {
       type: 'object',
@@ -72,12 +74,14 @@ export const productionTools: ToolDef[] = [
   },
   {
     name: 'get_listing_provenance',
+    operation: 'getShopListingProvenance',
     description: 'Crossly provenance behind a shop listing: how many owners it has had on Crossly and since when (never who or for how much). Null when it was not bought here.',
     inputSchema: { type: 'object', properties: { slug: { type: 'string', description: 'The shop listing slug.' } }, required: ['slug'], additionalProperties: false },
     handler: (a: Record<string, unknown>) => apiGet(`/v1/shop/listings/${encodeURIComponent(String(a.slug))}/provenance`, {}),
   },
   {
     name: 'relist_purchase',
+    operation: 'createReceiptRelist',
     description:
       'Sell it again: create a DRAFT listing of something you bought on Crossly, from its purchase receipt, carrying that receipt so the ' +
       'next buyer inherits its provenance. Idempotent per receipt. Price and publish the draft afterwards.',
@@ -86,6 +90,7 @@ export const productionTools: ToolDef[] = [
   },
   {
     name: 'list_production_runs',
+    operation: 'getProductionRun',
     description:
       'Browse open limited-edition PHYSICAL runs — designs that proved enough demand that their earnings funded a real production run.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -93,12 +98,14 @@ export const productionTools: ToolDef[] = [
   },
   {
     name: 'list_production_candidates',
+    operation: 'getProductionCandidate',
     description: 'Your designs that have graduated toward a physical run (yours to accept terms on).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/production/candidates', {}),
   },
   {
     name: 'accept_production_terms',
+    operation: 'createProductionCandidateAccept',
     description:
       'Accept a graduated design\'s production terms: edition size, unit cost, retail price, and optional NFT-holder access (priority + holder price).',
     inputSchema: {
@@ -153,6 +160,7 @@ export const productionTools: ToolDef[] = [
   },
   {
     name: 'purchase_production_unit',
+    operation: 'createProductionRunPurchase',
     description: 'Buy a limited-edition unit of a physical run. Holder pricing applies automatically. Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
@@ -171,18 +179,21 @@ export const productionTools: ToolDef[] = [
   },
   {
     name: 'list_production_lines',
+    operation: 'getProductionLine',
     description: 'Your production-lines dashboard: each graduated design with its candidate, run and inventory.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/production/lines', {}),
   },
   {
     name: 'list_production_drops',
+    operation: 'getProductionDrop',
     description: 'Limited-edition physical units you own, with their fulfillment (ship/track/deliver) status.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/production/drops', {}),
   },
   {
     name: 'estimate_production_cost',
+    operation: 'createProductionEstimate',
     description: 'Estimate a run\'s landed cost from a spec + edition size. Overshoots deliberately (these are estimates).',
     inputSchema: {
       type: 'object',
@@ -207,12 +218,14 @@ export const productionTools: ToolDef[] = [
   },
   {
     name: 'get_production_earnings',
+    operation: 'getProductionEarning',
     description: 'Your CBX earnings from physical production: lifetime royalties, current CBX balance, recent credits, and the lines they came from.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/production/earnings', {}),
   },
   {
     name: 'get_design_prefs',
+    operation: 'getProductionDesignPref',
     description: 'Read a design\'s production preferences (spec, brief, opt-out).',
     inputSchema: {
       type: 'object',
@@ -229,6 +242,7 @@ export const productionTools: ToolDef[] = [
   },
   {
     name: 'set_design_spec',
+    operation: 'createProductionDesignSpec',
     description: 'Set a design\'s production spec (category, materials, complexity, packaging). Run cost self-determines from this.',
     inputSchema: {
       type: 'object',
@@ -249,6 +263,7 @@ export const productionTools: ToolDef[] = [
   },
   {
     name: 'set_design_brief',
+    operation: 'createProductionDesignBrief',
     description: 'Set a design\'s production brief — the designer\'s IRL direction (materials, finish, colorway, box, reference images).',
     inputSchema: {
       type: 'object',
@@ -297,6 +312,7 @@ export const productionTools: ToolDef[] = [
   },
   {
     name: 'set_design_consent',
+    operation: 'createProductionDesignConsent',
     description: 'Opt a design in or out of physical production.',
     inputSchema: {
       type: 'object',
@@ -317,6 +333,7 @@ export const productionTools: ToolDef[] = [
   },
   {
     name: 'list_production_pos',
+    operation: 'getProductionPo',
     description: 'OPS ONLY (admin PAT): list purchase orders, optionally for a single candidate.',
     inputSchema: {
       type: 'object',
@@ -332,6 +349,7 @@ export const productionTools: ToolDef[] = [
   },
   {
     name: 'reconcile_production_po',
+    operation: 'getProductionPoReconcile',
     description: 'OPS ONLY (admin PAT): reconcile a PO\'s actuals against the original landed-cost estimate.',
     inputSchema: {
       type: 'object',
@@ -348,6 +366,7 @@ export const productionTools: ToolDef[] = [
   },
   {
     name: 'create_production_po',
+    operation: 'createProductionCandidatePo',
     description: 'OPS ONLY (admin PAT): open a purchase order for a candidate.',
     inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Candidate UUID.' } }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -357,6 +376,7 @@ export const productionTools: ToolDef[] = [
   },
   {
     name: 'update_production_po',
+    operation: 'updateProductionPo',
     description: 'OPS ONLY (admin PAT): update a PO — supplier, freight mode, per-line actuals, QC and status. actualLandedCents recomputes.',
     inputSchema: {
       type: 'object',

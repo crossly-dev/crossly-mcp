@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut } from '../api.js';
+import { viaOperation } from './operation.js';
 import { ToolDef } from './types.js';
 
 /**
@@ -34,12 +34,14 @@ export const vaultMarketsMmTools: ToolDef[] = [
   /* Fees */
   {
     name: 'get_vault_markets_fee_schedule',
+    operation: 'getVaultMarketFeeSchedule',
     description: 'The Vault Markets fee schedule by role: maker and taker rates in basis points for retail, 30-day volume, Registered LPs and DMMs, the volume threshold in cents of US dollars, the CBX discount, the referral share, and the 2% net floor Crossly always keeps.',
     inputSchema: NO_ARGS,
-    handler: () => apiGet('/v1/vault-markets/fees/schedule'),
+    handler: viaOperation('getVaultMarketFeeSchedule'),
   },
   {
     name: 'quote_vault_markets_fee',
+    operation: 'getVaultMarketFeeQuote',
     description: 'Your fee for one order at a price, as maker (the order rests on the book) and as taker (it fills at once), with the programme that sets your rate and any Crossly One trim. paidOnTop=true means a buyer pays the fee on top of the price; a seller\'s fee comes out of the proceeds. All amounts are cents of US dollars.',
     inputSchema: {
       type: 'object',
@@ -52,12 +54,13 @@ export const vaultMarketsMmTools: ToolDef[] = [
       required: ['bookKey', 'side', 'priceCents'],
       additionalProperties: false,
     },
-    handler: (args) => apiGet('/v1/vault-markets/fees/quote', args as Record<string, unknown>),
+    handler: viaOperation('getVaultMarketFeeQuote'),
   },
 
   /* Quote requests */
   {
     name: 'open_vault_markets_rfq',
+    operation: 'createVaultMarketRfq',
     description: 'Ask for a firm quote on a block: dealers, the key\'s designated market maker and liquidity providers, and holders of the item are told, anonymously. Answers are firm for 60 seconds; your limit is never shown to them. Returns { id, expiresAt, invited }. Watch it with get_vault_markets_rfq and take an answer with accept_vault_markets_rfq.',
     inputSchema: {
       type: 'object',
@@ -73,38 +76,39 @@ export const vaultMarketsMmTools: ToolDef[] = [
       required: ['bookKey', 'side', 'quantity'],
       additionalProperties: false,
     },
-    handler: (args) => apiPost('/v1/vault-markets/rfq', args),
+    handler: viaOperation('createVaultMarketRfq'),
   },
   {
     name: 'list_vault_markets_rfqs',
+    operation: 'listVaultMarketRfq',
     description: 'Your quote requests, newest first, with status (open, filling, filled, expired, cancelled, failed), your limit in cents of US dollars and any fail reason.',
     inputSchema: NO_ARGS,
-    handler: () => apiGet('/v1/vault-markets/rfq'),
+    handler: viaOperation('listVaultMarketRfq'),
   },
   {
     name: 'list_vault_markets_rfq_inbox',
+    operation: 'listVaultMarketRfqInbox',
     description: 'Open quote requests you were sent (as a dealer, designated market maker, liquidity provider or holder), each with how you were invited and your live answer. Answer with respond_vault_markets_rfq.',
     inputSchema: NO_ARGS,
-    handler: () => apiGet('/v1/vault-markets/rfq/inbox'),
+    handler: viaOperation('listVaultMarketRfqInbox'),
   },
   {
     name: 'list_vault_markets_open_rfqs',
+    operation: 'listVaultMarketRfqOpen',
     description: 'Open quote requests on one book key (all-to-all: anyone with ID may answer). Anonymous: side, quantity and expiry only.',
     inputSchema: KEY_ONLY,
-    handler: (args) => apiGet('/v1/vault-markets/rfq/open', args as Record<string, unknown>),
+    handler: viaOperation('listVaultMarketRfqOpen'),
   },
   {
     name: 'get_vault_markets_rfq',
+    operation: 'getVaultMarketRfq',
     description: 'One quote request. The requester sees every answer (anonymous) with its price in cents of US dollars and firm-until time; a responder sees the request and their own answer.',
     inputSchema: idArg('Quote request'),
-    handler: (args) => {
-      const { id } = args as { id: string };
-      const rid = encodeURIComponent(id);
-      return apiGet(`/v1/vault-markets/rfq/${rid}`);
-    },
+    handler: viaOperation('getVaultMarketRfq'),
   },
   {
     name: 'respond_vault_markets_rfq',
+    operation: 'createVaultMarketRfqRespond',
     description: 'Answer a quote request with a firm price for its full quantity, good for 60 seconds (a new answer replaces your old one). Selling needs the units free in your vault; buying pays from your Vault Markets custodian account. ID check needed.',
     inputSchema: {
       type: 'object',
@@ -115,14 +119,11 @@ export const vaultMarketsMmTools: ToolDef[] = [
       required: ['id', 'priceCents'],
       additionalProperties: false,
     },
-    handler: (args) => {
-      const { id, priceCents } = args as { id: string; priceCents: number };
-      const rid = encodeURIComponent(id);
-      return apiPost(`/v1/vault-markets/rfq/${rid}/respond`, { priceCents });
-    },
+    handler: viaOperation('createVaultMarketRfqRespond'),
   },
   {
     name: 'accept_vault_markets_rfq',
+    operation: 'createVaultMarketRfqAccept',
     description: 'Take one live answer to your quote request: it fills as a block through the normal fill path (fees by role, self-trade prevention, halts, LULD band). Returns { filled, blockId, tradeIds, reason, rfq }. Only do this when the user explicitly asks to take that answer.',
     inputSchema: {
       type: 'object',
@@ -133,42 +134,34 @@ export const vaultMarketsMmTools: ToolDef[] = [
       required: ['id', 'responseId'],
       additionalProperties: false,
     },
-    handler: (args) => {
-      const { id, responseId } = args as { id: string; responseId: string };
-      const rid = encodeURIComponent(id);
-      return apiPost(`/v1/vault-markets/rfq/${rid}/accept`, { responseId });
-    },
+    handler: viaOperation('createVaultMarketRfqAccept'),
   },
   {
     name: 'cancel_vault_markets_rfq',
+    operation: 'createVaultMarketRfqCancel',
     description: 'Cancel your open quote request; any live answers expire.',
     inputSchema: idArg('Quote request'),
-    handler: (args) => {
-      const { id } = args as { id: string };
-      const rid = encodeURIComponent(id);
-      return apiPost(`/v1/vault-markets/rfq/${rid}/cancel`, {});
-    },
+    handler: viaOperation('createVaultMarketRfqCancel'),
   },
   {
     name: 'withdraw_vault_markets_rfq_response',
+    operation: 'createVaultMarketRfqResponseWithdraw',
     description: 'Withdraw your live answer to a quote request.',
     inputSchema: idArg('Your answer (response)'),
-    handler: (args) => {
-      const { id } = args as { id: string };
-      const rid = encodeURIComponent(id);
-      return apiPost(`/v1/vault-markets/rfq/responses/${rid}/withdraw`, {});
-    },
+    handler: viaOperation('createVaultMarketRfqResponseWithdraw'),
   },
 
   /* Midpoint blocks */
   {
     name: 'list_vault_markets_midpoints',
+    operation: 'listVaultMarketMidpoint',
     description: 'Your midpoint block orders: side, quantity, minimum match, filled so far, limit in cents of US dollars, status (open, filled, cancelled, expired) and expiry.',
     inputSchema: NO_ARGS,
-    handler: () => apiGet('/v1/vault-markets/midpoint'),
+    handler: viaOperation('listVaultMarketMidpoint'),
   },
   {
     name: 'place_vault_markets_midpoint',
+    operation: 'createVaultMarketMidpoint',
     description: 'Place a hidden block order that trades only at the firm-book midpoint, against another midpoint order of at least your minimum size. Nothing shows on the book. A sell needs the units free in your vault.',
     inputSchema: {
       type: 'object',
@@ -185,34 +178,34 @@ export const vaultMarketsMmTools: ToolDef[] = [
       required: ['bookKey', 'side', 'quantity'],
       additionalProperties: false,
     },
-    handler: (args) => apiPost('/v1/vault-markets/midpoint', args),
+    handler: viaOperation('createVaultMarketMidpoint'),
   },
   {
     name: 'cancel_vault_markets_midpoint',
+    operation: 'createVaultMarketMidpointCancel',
     description: 'Cancel an open midpoint block order.',
     inputSchema: idArg('Midpoint order'),
-    handler: (args) => {
-      const { id } = args as { id: string };
-      const mid = encodeURIComponent(id);
-      return apiPost(`/v1/vault-markets/midpoint/${mid}/cancel`, {});
-    },
+    handler: viaOperation('createVaultMarketMidpointCancel'),
   },
 
   /* Market makers */
   {
     name: 'get_vault_markets_mm_programs',
+    operation: 'getVaultMarketMm',
     description: 'Your market-maker programmes (liquidity provider or designated market maker, per key), the last 30 days of obligations (two-sided coverage, calls joined, quote requests answered in time, met or not), rebates in cents of US dollars (paid only from fees Crossly already took on that key that month), and the rules.',
     inputSchema: NO_ARGS,
-    handler: () => apiGet('/v1/vault-markets/mm'),
+    handler: viaOperation('getVaultMarketMm'),
   },
   {
     name: 'join_vault_markets_lp',
+    operation: 'createVaultMarketMmLp',
     description: 'Join a key as a Registered Liquidity Provider (ID check needed; active at once). Meeting coverage earns the LP fee rates the next day.',
     inputSchema: KEY_ONLY,
-    handler: (args) => apiPost('/v1/vault-markets/mm/lp', args),
+    handler: viaOperation('createVaultMarketMmLp'),
   },
   {
     name: 'apply_vault_markets_dmm',
+    operation: 'createVaultMarketMmDmm',
     description: 'Apply to be the designated market maker on a tier B or C key (one per key; Crossly approves). Obligations: two-sided quote inside the spread cap most of the trading time, every opening and re-opening call, and answering 60% of quote requests within 60 s.',
     inputSchema: {
       type: 'object',
@@ -224,32 +217,32 @@ export const vaultMarketsMmTools: ToolDef[] = [
       required: ['bookKey'],
       additionalProperties: false,
     },
-    handler: (args) => apiPost('/v1/vault-markets/mm/dmm', args),
+    handler: viaOperation('createVaultMarketMmDmm'),
   },
   {
     name: 'leave_vault_markets_mm_program',
+    operation: 'createVaultMarketMmLeave',
     description: 'Leave a market-maker programme; its fee rate and benefits stop with it.',
     inputSchema: idArg('Programme (from get_vault_markets_mm_programs)'),
-    handler: (args) => {
-      const { id } = args as { id: string };
-      const pid = encodeURIComponent(id);
-      return apiPost(`/v1/vault-markets/mm/${pid}/leave`, {});
-    },
+    handler: viaOperation('createVaultMarketMmLeave'),
   },
   {
     name: 'get_vault_markets_key_makers',
+    operation: 'getVaultMarketMmKey',
     description: 'A book key\'s designated market maker (by the name it chose, and whether it is meeting its obligations) and how many liquidity providers quote it.',
     inputSchema: KEY_ONLY,
-    handler: (args) => apiGet('/v1/vault-markets/mm/key', args as Record<string, unknown>),
+    handler: viaOperation('getVaultMarketMmKey'),
   },
   {
     name: 'get_vault_markets_mmp',
+    operation: 'getVaultMarketMmMmp',
     description: 'Your market-maker protection: the fill trigger (units or notional in cents of US dollars within a window of seconds), the freeze length, and whether you are frozen now.',
     inputSchema: NO_ARGS,
-    handler: () => apiGet('/v1/vault-markets/mm/mmp'),
+    handler: viaOperation('getVaultMarketMmMmp'),
   },
   {
     name: 'set_vault_markets_mmp',
+    operation: 'updateVaultMarketMmMmp',
     description: 'Set market-maker protection: when maxUnits units or maxNotionalCents filled on your quotes within windowSeconds, every quote is pulled at once and quoting freezes for freezeSeconds. Turning it on needs at least one of maxUnits / maxNotionalCents.',
     inputSchema: {
       type: 'object',
@@ -263,16 +256,18 @@ export const vaultMarketsMmTools: ToolDef[] = [
       required: ['enabled'],
       additionalProperties: false,
     },
-    handler: (args) => apiPut('/v1/vault-markets/mm/mmp', args),
+    handler: viaOperation('updateVaultMarketMmMmp'),
   },
   {
     name: 'reset_vault_markets_mmp',
+    operation: 'createVaultMarketMmMmpReset',
     description: 'End a market-maker protection freeze early.',
     inputSchema: NO_ARGS,
-    handler: () => apiPost('/v1/vault-markets/mm/mmp/reset', {}),
+    handler: viaOperation('createVaultMarketMmMmpReset'),
   },
   {
     name: 'mass_cancel_vault_markets_orders',
+    operation: 'createVaultMarketMmMassCancel',
     description: 'Cancel every open Vault Markets order (optionally on one key, or only market-making quotes) and every resting leg in one statement: nothing fills between the first cancel and the last. Returns { orders, legs }. Only on the user\'s explicit ask.',
     inputSchema: {
       type: 'object',
@@ -282,6 +277,6 @@ export const vaultMarketsMmTools: ToolDef[] = [
       },
       additionalProperties: false,
     },
-    handler: (args) => apiPost('/v1/vault-markets/mm/mass-cancel', args),
+    handler: viaOperation('createVaultMarketMmMassCancel'),
   },
 ];

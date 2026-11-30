@@ -11,6 +11,7 @@ import { ToolDef } from './types.js';
 export const spatialEmotesTools: ToolDef[] = [
   {
     name: 'get_my_emotes',
+    operation: 'getSpatialEmote',
     description:
       'Your Crossly World emotes: every emote pack (unlocked or not, with the quest that unlocks it), your 8-slot ' +
       'emote wheel as stored and as it shows (labels, locks, ready dots), and moments earned but not yet played.',
@@ -19,6 +20,7 @@ export const spatialEmotesTools: ToolDef[] = [
   },
   {
     name: 'list_my_moments',
+    operation: 'listSpatialMoments',
     description:
       'Your moment emotes, newest first: unbox (a Crossly purchase delivered), slab_flip (a card graded through ' +
       'Crossly Grading), handshake (a trade-table shake settled). Each plays once in a room; playedAt is null until then.',

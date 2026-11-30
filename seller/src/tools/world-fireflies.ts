@@ -11,6 +11,7 @@ import { ToolDef } from './types.js';
 export const worldFirefliesTools: ToolDef[] = [
   {
     name: 'get_world_fireflies',
+    operation: 'getWorldFirefly',
     description:
       'Fireflies on the Commons lawn in Crossly World: today\'s date (UTC), how many fireflies everyone has caught today, and yours -- ' +
       'how many you caught today (the jar holds perDay), and all your catches (the Firefly Catcher pin comes at 30). ' +

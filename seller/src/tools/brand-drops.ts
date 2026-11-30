@@ -22,6 +22,7 @@ const withKey = (args: Record<string, unknown>) => {
 export const brandDropsTools: ToolDef[] = [
   {
     name: 'get_brand_drop_partner',
+    operation: 'getBrandDropPartner',
     description:
       "The seller's drop-partner terms and this month's usage: fee (feeBps basis points; null = standard market fee, " +
       'not zero), promotion tier, maxDropsPerMonth and how many are used, maxUnitsPerDrop, and canSelfPublish (whether ' +
@@ -32,6 +33,7 @@ export const brandDropsTools: ToolDef[] = [
   },
   {
     name: 'list_brand_drops',
+    operation: 'listBrandDrops',
     description: `List the seller's brand drops, newest start time first, each with status, listingCount and any review note. ${STATUS_FLOW}`,
     inputSchema: {
       type: 'object',
@@ -49,12 +51,14 @@ export const brandDropsTools: ToolDef[] = [
   },
   {
     name: 'get_brand_drop',
+    operation: 'getBrandDrop',
     description: 'One brand drop by id, with its status and any note from Crossly review.',
     inputSchema: { type: 'object', properties: { dropId: DROP_ID }, required: ['dropId'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/brand-drops/${encodeURIComponent(String(args.dropId))}`),
   },
   {
     name: 'create_brand_drop',
+    operation: 'createBrandDrop',
     description:
       'Create a brand drop as a DRAFT. Approved partners only (403 drop_partner_required); counts against the monthly ' +
       'allowance (403 drop_quota_exhausted). Add listings with set_brand_drop_listings, then submit_brand_drop or ' +
@@ -78,6 +82,7 @@ export const brandDropsTools: ToolDef[] = [
   },
   {
     name: 'update_brand_drop',
+    operation: 'updateBrandDrop',
     description:
       'Edit a brand drop (name, dropAt, description, coverImageUrl, endsAt, perCustomerLimit, buyerApiEnabled — closing ' +
       `the buyer API needs canGateBuyerApi) and/or set status. ${STATUS_FLOW} Pass an idempotencyKey on retries.`,
@@ -110,6 +115,7 @@ export const brandDropsTools: ToolDef[] = [
   },
   {
     name: 'submit_brand_drop',
+    operation: 'updateBrandDrop',
     description: 'Submit a draft brand drop for Crossly review (needs a future dropAt). Once approved it is scheduled and goes live at dropAt.',
     inputSchema: { type: 'object', properties: { dropId: DROP_ID, ...IDEMPOTENCY_PROP }, required: ['dropId'], additionalProperties: false },
     handler: (args) =>
@@ -117,6 +123,7 @@ export const brandDropsTools: ToolDef[] = [
   },
   {
     name: 'schedule_brand_drop',
+    operation: 'updateBrandDrop',
     description:
       'Schedule a draft brand drop to go live at its dropAt WITHOUT review. Only for partners with canSelfPublish ' +
       '(check get_brand_drop_partner); others get 403 drop_review_required and should use submit_brand_drop.',
@@ -126,6 +133,7 @@ export const brandDropsTools: ToolDef[] = [
   },
   {
     name: 'cancel_brand_drop',
+    operation: 'updateBrandDrop',
     description: 'Cancel a brand drop that is not live yet. Permanent — a cancelled drop cannot be reopened; its listings stay on Crossly as normal listings.',
     inputSchema: { type: 'object', properties: { dropId: DROP_ID, ...IDEMPOTENCY_PROP }, required: ['dropId'], additionalProperties: false },
     handler: (args) =>
@@ -133,12 +141,14 @@ export const brandDropsTools: ToolDef[] = [
   },
   {
     name: 'get_brand_drop_listings',
+    operation: 'listBrandDropListings',
     description: 'The listings a brand drop releases when it goes live (title, image, price, master listingId).',
     inputSchema: { type: 'object', properties: { dropId: DROP_ID }, required: ['dropId'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/brand-drops/${encodeURIComponent(String(args.dropId))}/listings`),
   },
   {
     name: 'set_brand_drop_listings',
+    operation: 'updateBrandDropListing',
     description:
       'REPLACE the listings a brand drop releases with this set of master listing ids (from list_listings), up to 100. ' +
       'Each must already be listed on Crossly, or the call fails with listing_not_on_crossly naming them. Send [] to ' +

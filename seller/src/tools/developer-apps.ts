@@ -13,6 +13,7 @@ import type { ToolDef } from './types.js';
 export const developerAppsTools: ToolDef[] = [
   {
     name: 'list_developer_apps',
+    operation: 'listDeveloperApps',
     description:
       "List your stores' OAuth apps — software your stores built for other Crossly sellers — plus any of yours " +
       'still waiting for a store. Each has id, name, clientId, ownerStorefrontId + storeName (the store that owns it ' +
@@ -45,6 +46,7 @@ export const developerAppsTools: ToolDef[] = [
   },
   {
     name: 'get_developer_app',
+    operation: 'getDeveloperApp',
     description:
       "One of your stores' OAuth apps by id (from list_developer_apps): the same fields, with its owning store. " +
       'Its secret is never returned.',
@@ -58,6 +60,7 @@ export const developerAppsTools: ToolDef[] = [
   },
   {
     name: 'set_developer_app_store',
+    operation: 'updateDeveloperAppStore',
     description:
       'Choose (or change) the store that owns an OAuth app — for an app whose status is needs_store, this releases ' +
       'its held earnings to that store. The store must belong to the same business. The app keeps its client id, ' +

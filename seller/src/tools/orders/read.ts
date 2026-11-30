@@ -5,6 +5,7 @@ import { PAGINATION_PROPS, ToolDef } from '../types.js';
 export const orderReads: ToolDef[] = [
   {
     name: 'list_orders',
+    operation: 'listOrders',
     description:
       "List the seller's orders across all marketplaces. Use to find what's pending shipment, what shipped, " +
       'or to look up a buyer. Filter by status="pending"|"shipped"|"delivered"|"refunded"|"cancelled" and/or ' +
@@ -79,6 +80,7 @@ export const orderReads: ToolDef[] = [
   },
   {
     name: 'get_order',
+    operation: 'getOrder',
     description:
       'Fetch one order by UUID — full buyer details, shipping address, tracking, and its sale in the order.created ' +
       'webhook shape: salePrice / platformFee / taxCollected / shippingCharged in dollars, feeSource, sku, quantity and ' +
@@ -97,6 +99,7 @@ export const orderReads: ToolDef[] = [
   },
   {
     name: 'get_suggested_parcel',
+    operation: 'getOrderSuggestedParcel',
     description:
       'The parcel (weight in ounces, box size in inches, saved box) Crossly suggests for the shipping label of an order. ' +
       'source learned = what this item shipped in its last shipments (median weight, most-used saved box, at least 3; ' +
@@ -112,6 +115,7 @@ export const orderReads: ToolDef[] = [
   },
   {
     name: 'get_order_shipments',
+    operation: 'getOrderShipment',
     description:
       'List the PARCELS an order shipped in. An order is not always one box: eBay allows a second ' +
       'label, Poshmark sells up to ten additional ones, and a bundle can need two. get_order returns ' +
@@ -134,6 +138,7 @@ export const orderReads: ToolDef[] = [
   },
   {
     name: 'check_cancel_eligibility',
+    operation: 'getOrderCancelEligibility',
     description:
       'Ask the marketplace whether an order can still be cancelled and WHICH reason codes it will accept. ' +
       'Read-only — cancels nothing. ALWAYS call this before cancel_order: the accepted reasons vary per order ' +
@@ -150,6 +155,7 @@ export const orderReads: ToolDef[] = [
   },
   {
     name: 'order_print_label',
+    operation: 'getOrderLabelPrint',
     description:
       "The order's shipping label as a print-ready PDF (binary, content-type:application/pdf): cropped to the label, " +
       "turned upright and fitted to the paper — whatever sheet the marketplace or carrier issued it on (e.g. Whatnot's " +
@@ -179,6 +185,7 @@ export const orderReads: ToolDef[] = [
   },
   {
     name: 'order_packing_slip',
+    operation: 'getOrderPackingSlip',
     description:
       'Single-order packing slip as PDF (binary response — surfaced as a content-type:application/pdf body). Useful for ' +
       'shipping workflows when the seller wants to include a slip in the box.',
@@ -199,6 +206,7 @@ export const orderReads: ToolDef[] = [
   },
   {
     name: 'orders_counts',
+    operation: 'getOrderCount',
     description:
       'Tab badge counts by status (pending / needs_fulfillment / shipped / delivered / disputed / etc.) + an "all" rollup. ' +
       'Useful for showing the seller their fulfillment queue size before pulling rows.',
@@ -207,6 +215,7 @@ export const orderReads: ToolDef[] = [
   },
   {
     name: 'get_proof_of_delivery',
+    operation: 'getOrderProofOfDelivery',
     description:
       'Get proof-of-delivery evidence for an order, for when a buyer claims it never arrived. ' +
       "Built from the CARRIER's own record, not from our order status: the delivery scan with its date and " +

@@ -24,6 +24,7 @@ const store = (args: unknown) => ({ storefrontId: (args as { storefrontId?: stri
 export const vaultMarketsGradingOrdersTools: ToolDef[] = [
   {
     name: 'get_grading_price_book',
+    operation: 'getGradingPriceBook',
     description:
       'The grading price book: every grader with its services (tiers: per-card priceCents, null = paused; minCards; maxDeclaredCents; turnaroundDays), its add-ons (raw review, autograph authentication, crossover…) and Crossly handlingCents per card.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -31,6 +32,7 @@ export const vaultMarketsGradingOrdersTools: ToolDef[] = [
   },
   {
     name: 'list_grading_candidates',
+    operation: 'listVaultMarketGradingCandidates',
     description:
       'What you can send to grading: raw units in your vault (source vault) and inventory items (source inventory, sent into the vault first), each with declaredValueCents to start from, eligible and the reason when not.',
     inputSchema: {
@@ -42,6 +44,7 @@ export const vaultMarketsGradingOrdersTools: ToolDef[] = [
   },
   {
     name: 'list_grading_submissions_through_crossly',
+    operation: 'listVaultMarketGradingOrders',
     description:
       'Your grading submissions through Crossly, newest first, with each one’s contents (thumbnails, count, graded count). Filter by status, active, grader, tier, from/to (ISO dates); q searches the number, card names and cert numbers.',
     inputSchema: {
@@ -72,6 +75,7 @@ export const vaultMarketsGradingOrdersTools: ToolDef[] = [
   },
   {
     name: 'create_grading_submission',
+    operation: 'createVaultMarketGradingOrder',
     description:
       'Start a grading submission: cards to one grader at one service (from get_grading_price_book). Each card is a vault unit (source vault + vaultItemId) or an inventory item matched to a catalogue product (source inventory + inventoryItemId: it is sent into the vault first, graded there, and returns into the vault), with declaredValueCents, optional notes and per-card addOns. A draft: vault units are held, nothing is charged until pay_grading_submission.',
     inputSchema: {
@@ -114,6 +118,7 @@ export const vaultMarketsGradingOrdersTools: ToolDef[] = [
   },
   {
     name: 'get_grading_submission',
+    operation: 'getVaultMarketGradingOrder',
     description:
       'One grading submission: its timeline (draft, paid, cards at the vault, shipped to the grader, received, grading, graded, returned to your vault), every card with its grade, cert number and photos, the costs and the tracking.',
     inputSchema: orderId,
@@ -121,12 +126,14 @@ export const vaultMarketsGradingOrdersTools: ToolDef[] = [
   },
   {
     name: 'cancel_grading_submission',
+    operation: 'createVaultMarketGradingOrderCancel',
     description: 'Cancel a DRAFT grading submission; its vault units go back on their shelf. A paid one cannot be cancelled here.',
     inputSchema: orderId,
     handler: (args) => storeSend('POST', `/v1/vault-markets/grading/orders/${idOf(args)}/cancel`, store(args)),
   },
   {
     name: 'pay_grading_submission',
+    operation: 'createVaultMarketGradingOrderPay',
     description:
       'Pay a draft grading submission on your saved card (its total, from get_grading_submission). Needs a full-access token and an idempotencyKey (reuse it on retries). status requires_action means a 3-D Secure step: finish it, then confirm_grading_payment.',
     inputSchema: {
@@ -151,6 +158,7 @@ export const vaultMarketsGradingOrdersTools: ToolDef[] = [
   },
   {
     name: 'confirm_grading_payment',
+    operation: 'createVaultMarketGradingOrderPayConfirm',
     description: 'After a 3-D Secure step: check the PaymentIntent with Stripe and mark the grading submission paid.',
     inputSchema: {
       type: 'object',

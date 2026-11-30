@@ -14,12 +14,14 @@ const CHANNEL_WORDS = 'push, telegram, terminal (the Crossly desktop app), email
 export const vaultMarketsAlertsHubTools: ToolDef[] = [
   {
     name: 'get_vault_alert_settings',
+    operation: 'getVaultMarketAlertPref',
     description: 'Your Vault Markets alert settings: every kind of vault alert, every channel with whether it is set up (and what to do if not), the full on/off grid, the switches that cannot be turned off, and quiet hours.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/alert-prefs', {}),
   },
   {
     name: 'update_vault_alert_settings',
+    operation: 'updateVaultMarketAlertPref',
     description: 'Change which kinds of vault alert go to which channel, set or clear quiet hours, or flip the Telegram master switch. Returns the new settings.',
     inputSchema: {
       type: 'object',
@@ -49,6 +51,7 @@ export const vaultMarketsAlertsHubTools: ToolDef[] = [
   },
   {
     name: 'send_vault_test_alert',
+    operation: 'createVaultMarketAlertPrefTest',
     description: 'Send yourself one test vault alert of a kind, through your own switches. Returns { sent, kind, plan } where plan says per channel: send, off, quiet (held by quiet hours) or unavailable (not set up).',
     inputSchema: {
       type: 'object',
@@ -63,6 +66,7 @@ export const vaultMarketsAlertsHubTools: ToolDef[] = [
   },
   {
     name: 'list_vault_alert_log',
+    operation: 'listVaultMarketAlertLog',
     description: 'What the alerts hub did with your recent vault alerts: kind, title, the channels each went to, what was held and why (quiet hours, the daily cap, a switch, Telegram not linked) and the email digest state.',
     inputSchema: {
       type: 'object',

@@ -11,7 +11,13 @@
  *   bulk.ts       /v1/listings/bulk-* fan-out + the hydrated by-ids fetch
  *   discovery.ts  facets, id materialization, SKU + duplicate checks
  *   tags.ts       listing tags: vocabulary, bulk tag, rename/merge, delete, suggest
+ *   duplicate.ts  duplicate / list similar: one listing or a selection into drafts
+ *   csv.ts        listings CSV: column catalogue, export with chosen columns, import by Id, saved presets
+ *   automation.ts one-click bulk automations: offers to likers/watchers, share, relist, price drop
+ *   search.ts     Ask search: a request in words -> listings filters (parse_listings_query)
  *   readiness.ts  publish readiness: what each marketplace still needs before a publish
+ *   marketplace-fit.ts  which marketplace suits an item, ranked from the seller's own results
+ *   publish-tasks.ts  the Publishing queue: list publish tasks, retry or discard the failed ones
  *   ai-image.ts   BYOK AI listing photos (generate / preview prompt / image provider)
  *   _shared.ts    argument blocks reused across the bulk tools
  */
@@ -19,8 +25,15 @@ import { listingsCore } from './listings/core.js';
 import { listingsBulk } from './listings/bulk.js';
 import { listingsDiscovery } from './listings/discovery.js';
 import { listingsAiImage } from './listings/ai-image.js';
+import { listingsPhotos } from './listings/photos.js';
 import { listingsTags } from './listings/tags.js';
+import { listingsDuplicate } from './listings/duplicate.js';
+import { listingsAutomation } from './listings/automation.js';
+import { listingsCsv } from './listings/csv.js';
+import { listingsSearch } from './listings/search.js';
 import { listingsReadiness } from './listings/readiness.js';
+import { listingsMarketplaceFit } from './listings/marketplace-fit.js';
+import { listingsPublishTasks } from './listings/publish-tasks.js';
 import { ToolDef } from './types.js';
 
 export const listingsTools: ToolDef[] = [
@@ -29,5 +42,12 @@ export const listingsTools: ToolDef[] = [
   ...listingsDiscovery,
   ...listingsAiImage,
   ...listingsTags,
+  ...listingsPhotos,
+  ...listingsDuplicate,
+  ...listingsAutomation,
+  ...listingsCsv,
+  ...listingsSearch,
   ...listingsReadiness,
+  ...listingsMarketplaceFit,
+  ...listingsPublishTasks,
 ];

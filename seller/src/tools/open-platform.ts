@@ -21,6 +21,7 @@ const PLATFORMS = ['web', 'ios', 'android', 'windows', 'macos', 'linux', 'godot'
 export const openPlatformTools: ToolDef[] = [
   {
     name: 'get_app_health',
+    operation: 'getDeveloperAppHealth',
     description:
       "Your OAuth app's API health: write-request counts by status class (last 24 h and 7 d) across every seller using it, the top error codes with count, latest message, a sample route and advice, a retry-storm flag (one error repeated steadily for the last hour), the last 50 failed requests, and from Atlas (the sign-in server): how many people authorized the app, how many still do and which scopes they granted (counts, never who), plus the token endpoint's OAuth errors by code (invalid_grant, invalid_client, ...) with the latest one and advice. Messages and correlation ids appear only for requests made with your own account. Use it to find why calls fail and whether a client is retrying something that will never succeed.",
     inputSchema: { type: 'object', properties: { appId: APP }, required: ['appId'], additionalProperties: false },
@@ -31,6 +32,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'get_app_review',
+    operation: 'getDeveloperAppReview',
     description:
       "Your OAuth app's Crossly Carnival client certification (worlds:play), app verification (worlds:publish / worlds:monetize) and the review history.",
     inputSchema: { type: 'object', properties: { appId: APP }, required: ['appId'], additionalProperties: false },
@@ -41,6 +43,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'get_app_certification',
+    operation: 'getDeveloperAppCertification',
     description:
       "Your app's Crossly Carnival client certification application (null until created): status, client, evidence, the passing run and what still blocks submission.",
     inputSchema: { type: 'object', properties: { appId: APP }, required: ['appId'], additionalProperties: false },
@@ -51,6 +54,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'get_app_verification',
+    operation: 'getDeveloperAppVerification',
     description:
       "Your app's verification for worlds:publish / worlds:monetize (null until created): the DNS TXT record to add, domain proof, policies, justifications and Crossly's per-scope decisions.",
     inputSchema: { type: 'object', properties: { appId: APP }, required: ['appId'], additionalProperties: false },
@@ -61,6 +65,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'save_app_certification',
+    operation: 'updateDeveloperAppCertification',
     description:
       'Create or edit the Crossly Carnival client certification application: client name, platform, version, build/source URLs, description and evidence (a report_menu screenshot/video is required to submit). Changing the client clears its passing run.',
     inputSchema: {
@@ -103,6 +108,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'submit_app_certification',
+    operation: 'createDeveloperAppCertificationSubmit',
     description:
       'Send the Crossly Carnival client certification to Crossly review (needs a passing conformance run on this client version and report-menu evidence). Confirm with the user first.',
     inputSchema: { type: 'object', properties: { appId: APP }, required: ['appId'], additionalProperties: false },
@@ -113,6 +119,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'withdraw_app_certification',
+    operation: 'createDeveloperAppCertificationWithdraw',
     description: 'Take the certification application out of review to edit it.',
     inputSchema: { type: 'object', properties: { appId: APP }, required: ['appId'], additionalProperties: false },
     handler: (args) => {
@@ -122,6 +129,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'list_conformance_runs',
+    operation: 'listDeveloperAppConformanceRuns',
     description: "Your app's conformance runs, newest first, each with every check's verdict.",
     inputSchema: { type: 'object', properties: { appId: APP }, required: ['appId'], additionalProperties: false },
     handler: (args) => {
@@ -131,6 +139,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'start_conformance_run',
+    operation: 'createDeveloperAppConformanceRun',
     description:
       "Start a conformance run: returns a test experienceId only your app (signed in as you) can join, and the first instruction. A tester then plays it from the app: move, chat, report the bot's line, rejoin when kicked, and keep chat hidden when the Policy turns it off.",
     inputSchema: { type: 'object', properties: { appId: APP }, required: ['appId'], additionalProperties: false },
@@ -141,6 +150,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'get_conformance_run',
+    operation: 'getDeveloperAppConformanceRun',
     description:
       "A conformance run's current step, the instruction for the tester and every check (pass / fail / pending with the reason).",
     inputSchema: {
@@ -156,6 +166,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'abort_conformance_run',
+    operation: 'createDeveloperAppConformanceRunAbort',
     description: 'Abort an open conformance run.',
     inputSchema: {
       type: 'object',
@@ -170,6 +181,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'list_client_versions',
+    operation: 'listDeveloperAppClientVersions',
     description:
       'Releases of your certified Crossly Carnival client, newest first, each with its automatic re-certification status (awaiting_run, running, carried, ops_review, approved, rejected, failed, superseded), the rule that decided it and the checks of its run.',
     inputSchema: { type: 'object', properties: { appId: APP }, required: ['appId'], additionalProperties: false },
@@ -180,6 +192,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'register_client_version',
+    operation: 'createDeveloperAppClientVersion',
     description:
       'Register a new release of your certified client and start its conformance run (join run.experienceId from the NEW build and follow its instruction). A pass on the same major version carries the certification automatically; a new major version goes to Crossly review; a failure keeps the previous certified version. Supersedes any undecided older release.',
     inputSchema: {
@@ -207,6 +220,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'get_client_version',
+    operation: 'getDeveloperAppClientVersion',
     description: 'One client release: its re-certification status, rule, run and checks.',
     inputSchema: {
       type: 'object',
@@ -228,6 +242,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'rerun_client_version',
+    operation: 'createDeveloperAppClientVersionRun',
     description:
       'Start a new conformance run for a client release whose run failed, expired or was aborted; join the returned run from that build.',
     inputSchema: {
@@ -250,6 +265,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'save_app_verification',
+    operation: 'updateDeveloperAppVerification',
     description:
       'Create or edit the app verification for worlds:publish / worlds:monetize: your domain, the scopes with a justification each (40+ characters), privacy policy and terms URLs on that domain, a support email and an optional demo.',
     inputSchema: {
@@ -291,6 +307,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'check_app_domain',
+    operation: 'createDeveloperAppVerificationCheckDomain',
     description:
       "Look up the verification DNS TXT record (crossly-app-verification=<token>) on the app's domain or _crossly.<domain> now.",
     inputSchema: { type: 'object', properties: { appId: APP }, required: ['appId'], additionalProperties: false },
@@ -301,6 +318,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'submit_app_verification',
+    operation: 'createDeveloperAppVerificationSubmit',
     description:
       'Send the app verification to Crossly review (each requested scope is decided separately). Confirm with the user first.',
     inputSchema: { type: 'object', properties: { appId: APP }, required: ['appId'], additionalProperties: false },
@@ -311,6 +329,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'withdraw_app_verification',
+    operation: 'createDeveloperAppVerificationWithdraw',
     description: 'Take the app verification out of review to edit it.',
     inputSchema: { type: 'object', properties: { appId: APP }, required: ['appId'], additionalProperties: false },
     handler: (args) => {
@@ -320,6 +339,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'get_creator_rewards_formula',
+    operation: 'getCreatorRewardFormula',
     description:
       "The Creator Rewards formula: the pool's share of what Crossly keeps from Crossly Carnival purchases in force (5% at launch), counting rules, anti-fraud exclusions and any change scheduled with 90 days' notice.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -327,6 +347,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'list_creator_rewards_months',
+    operation: 'listCreatorRewardMonths',
     description:
       "Every calculated Creator Rewards month: Crossly's take, the funded share, the pool, what was distributed and carried, counted minutes and exclusions by reason.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -334,6 +355,7 @@ export const openPlatformTools: ToolDef[] = [
   },
   {
     name: 'get_creator_rewards_reconciliation',
+    operation: 'getPublicCreatorRewardReconciliation',
     description:
       "The public Creator Rewards reconciliation, generated from the ledger: for each posted month the pool funded from Crossly's take, carried in, distributed, paid (ledger credits), carried over, the formula version and retention/new-player weights, eligible experiences and whether every check reconciles; plus the formula in force and changes scheduled with 90 days' notice.",
     inputSchema: {

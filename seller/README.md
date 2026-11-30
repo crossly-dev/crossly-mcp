@@ -6,10 +6,62 @@
 
 Exposes Crossly's public API as MCP tools so an AI agent (Claude Desktop, Cursor, Cline, Continue, etc.) can drive a seller's store end-to-end: list new items, crosspost across Poshmark / Mercari / eBay / Etsy / Depop / Grailed / Vinted / Whatnot / Vestiaire / Facebook / OfferUp / Shopify, edit prices, submit tracking, reply to buyer messages, accept/counter offers, run analytics, and configure automation rules.
 
-> **Not on npm yet.** `@crossly/mcp` is unreleased — the install command below
-> will 404 until the first publish. To try it now, clone this repo and build from
-> source. Star or watch to hear when it lands.
+## Hosted server (no install)
 
+Crossly runs this same server at a URL, over Streamable HTTP (MCP 2025-06-18):
+
+```
+https://crossly.net/mcp
+```
+
+**Sign in with Crossly (OAuth).** Add the URL to your client and it does the rest: the first call answers `401` with `WWW-Authenticate: Bearer resource_metadata="https://crossly.net/.well-known/oauth-protected-resource/mcp"`, the client finds Crossly's authorization server there (`https://crossly.net/atlas`), registers itself, and opens your browser. You sign in with your Crossly account and approve the permissions it asks for; the client then holds a token for `https://crossly.net/mcp` and refreshes it on its own. No token to copy, nothing to install.
+
+By default the client asks for the day-to-day seller permissions: inventory, listings, orders and shipping, buyer messages and offers, sales and analytics (read), connected marketplaces (read), the activity log and the catalogue. The MCP server never gets permissions that move money (payouts, funding, billing, Vault Markets trading, ad spend) or that manage your team, apps or webhooks; use a personal access token for those. Disconnect a client by removing the server in it.
+
+The hosted server serves the `core` toolset by default (the day-to-day reselling surface: listings, inventory, orders, marketplaces, messaging, analytics). Choose others with `?toolsets=` (see [Toolsets](#toolsets)), e.g. `https://crossly.net/mcp?toolsets=core,storefront` or `?toolsets=all`. A tool that needs a permission you did not grant answers with a permission error.
+
+**Cursor** (Settings → MCP → Add new MCP server, or `~/.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "crossly": { "url": "https://crossly.net/mcp" }
+  }
+}
+```
+
+Cursor shows **Needs login**; click it and sign in.
+
+**Claude Code:**
+
+```bash
+claude mcp add --transport http crossly https://crossly.net/mcp
+```
+
+Then run `/mcp` in Claude Code, pick `crossly` and choose **Authenticate**.
+
+**Claude Desktop and claude.ai:** Settings → Connectors → **Add custom connector**, URL `https://crossly.net/mcp`, then **Connect** and sign in.
+
+**VS Code:** `MCP: Add Server` → HTTP → `https://crossly.net/mcp`; VS Code asks to sign in when the server starts.
+
+**With a token instead** (CI, scripts, clients without OAuth): send the same token the local server takes as a header, `Authorization: Bearer crossly_pat_…` (or an Atlas access token for the Crossly API). Every tool call runs as that token's account with its scopes.
+
+```bash
+claude mcp add --transport http crossly https://crossly.net/mcp --header "Authorization: Bearer crossly_pat_live_..."
+```
+
+```json
+{
+  "mcpServers": {
+    "crossly": {
+      "url": "https://crossly.net/mcp",
+      "headers": { "Authorization": "Bearer crossly_pat_live_..." }
+    }
+  }
+}
+```
+
+The hosted server is stateless: each POST stands alone, no `Mcp-Session-Id` is issued, and GET/DELETE answer `405`.
 
 ## Install
 
@@ -25,6 +77,36 @@ The server reads two environment variables:
 |-----|---|---|---|
 | `CROSSLY_PAT` | yes | — | Personal access token. Mint one in the Crossly web app at **Settings → Personal Access Tokens**. Also accepted: an Atlas access token (a JWT from `https://crossly.net/atlas/oauth2/token`) or a legacy `crossly_oat_…`. Atlas-held API keys have the `crossly_pat_` shape. |
 | `CROSSLY_API_BASE_URL` | no | `https://crossly.net/api` | Override for self-hosted or staging environments. No trailing slash. |
+| `CROSSLY_STOREFRONT_ID` | no | the default store | The store store-scoped tools act on when a call names none. |
+| `CROSSLY_TOOLSETS` | no | every tool | Comma-separated toolsets to serve (see below). Also `--toolsets=listings,orders`. |
+
+## Toolsets
+
+There are ~2,900 tools, more than most clients handle well (each tool's schema is sent to the model). Serve a slice:
+
+| Toolset | What |
+|---|---|
+| `core` | `listings`, `inventory`, `orders`, `marketplaces`, `messaging`, `analytics` (the hosted default) |
+| `all` | everything (the local default) |
+| `listings` | listings, bulk edits, templates, variations, presets, Magic List, repricing, imports, scans |
+| `inventory` | catalog items, holds, channel stock, restock, units, sourcing, grading |
+| `orders` | orders, sales, fulfillment, returns, offers, detected events, tax, books |
+| `marketplaces` | connected accounts, marketplace catalogs, categories, integrations, market comps |
+| `messaging` | inbox, conversations, CRM, customers, reputation |
+| `analytics` | analytics, the action log, seller ops, work assignment |
+| `automation` | automation rules, workflows, webhooks, AI helpers |
+| `account` | account, tokens, team, devices, developer apps, sandbox, embeds |
+| `storefront` | storefronts, seller profile, branding, feeds, lookbooks, discounts, loyalty, drops, live |
+| `ads` | ads, ad billing, listing and sponsored ads |
+| `money` | payouts, funding, the Crossly wallet |
+| `wholesale` | wholesale store, quotes, drops, terms |
+| `buyer` | buying-side tools |
+| `world` | Crossly World, Worlds, spatial, showrooms, creator tools |
+| `tcg` | Crossly TCG |
+| `vault-markets` | Vault Markets |
+| `web3` | Web3, NFT market, CBX, COSM, DAO |
+
+Names combine: `CROSSLY_TOOLSETS=core,storefront`. An unknown name is an error, not a smaller server.
 
 The PAT's scopes determine what the agent can do. A read-only token can only call `list_*` / `get_*` tools; a token without `listings:write` can't crosspost. Grant the minimum scopes the agent needs.
 

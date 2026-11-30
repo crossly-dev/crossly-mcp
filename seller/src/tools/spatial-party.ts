@@ -11,6 +11,7 @@ import { ToolDef } from './types.js';
 export const spatialPartyTools: ToolDef[] = [
   {
     name: 'get_my_party',
+    operation: 'getSpatialParty',
     description:
       'Your Crossly World party: null when you are in none, else its id, leader and up to 8 members, each with the ' +
       'place (and copy) they are in right now or null, plus the invites it has out; and the invites waiting for you.',
@@ -19,6 +20,7 @@ export const spatialPartyTools: ToolDef[] = [
   },
   {
     name: 'list_party_wishlist',
+    operation: 'listSpatialPartyWishlist',
     description:
       'Your party\'s shared wishlist, newest first: each listing (title, price in cents, image, shop slug while live), ' +
       'who added it, and every member\'s thumb up or down with the totals. Empty when you are in no party.',

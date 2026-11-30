@@ -11,12 +11,14 @@ import { ToolDef } from './types.js';
 export const vaultMarketsGradingTools: ToolDef[] = [
   {
     name: 'list_vault_markets_gradings',
+    operation: 'listVaultMarketGrading',
     description: 'Your vault units sent to grading: where each card is in its run, and the grade once it is back.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/grading', {}),
   },
   {
     name: 'send_vault_markets_unit_grading',
+    operation: 'createVaultMarketGrading',
     description: "Send a raw vault unit on the grading hub's shelf to a Grading Run. It is held until it comes back, graded, to the same vault item. The slot is free; your saved card is charged only if the run locks. Returns { submissionId, vaultItemId, status }.",
     inputSchema: {
       type: 'object',
@@ -43,6 +45,7 @@ export const vaultMarketsGradingTools: ToolDef[] = [
   },
   {
     name: 'pull_vault_markets_grading_unit',
+    operation: 'createVaultMarketGradingPull',
     description: 'Pull a vault unit out of its Grading Run before the run locks (nothing was charged). It goes back on the shelf. Returns { status }.',
     inputSchema: {
       type: 'object',

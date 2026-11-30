@@ -15,6 +15,7 @@ const ID_PROP = {
 export const orderChat: ToolDef[] = [
   {
     name: 'order_chat_list',
+    operation: 'getOrderOrderChat',
     description:
       "Read an order's buyer chat thread on the marketplace (Poshmark's order chat). Not listing or bundle comments. " +
       'Returns { orderId, platform, messages: [{ id, sender (buyer|seller|platform), body, sentAt (ISO), ' +
@@ -29,6 +30,7 @@ export const orderChat: ToolDef[] = [
   },
   {
     name: 'order_chat_send',
+    operation: 'createOrderOrderChat',
     description:
       "Send a message to an order's buyer chat on the marketplace (Poshmark's order chat). The sent message is " +
       "mirrored into the Crossly inbox. 409 when the order's marketplace has no order chat; use message_buyer or " +

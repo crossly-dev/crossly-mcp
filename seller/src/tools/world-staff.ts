@@ -17,12 +17,14 @@ const ID_PROP = { id: { type: 'string', description: 'The id.' } };
 export const worldStaffTools: ToolDef[] = [
   {
     name: 'list_world_job_postings',
+    operation: 'listWorldStaffPostings',
     description: 'Your job postings in Crossly World (showrooms, stalls, conventions) with their upcoming shifts, pay, rules and status.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/world/staff/postings', {}),
   },
   {
     name: 'create_world_job_posting',
+    operation: 'createWorldStaffPosting',
     description:
       'Post a job in Crossly World. `posting` is the full draft: targetKind (showroom|stall|convention) + targetId, role, title, visibility ' +
       '(public = on the Job Board; private = your Settings team only), pay {rail: cash|cbx|bucks, basis: hour|shift|commission, cents or bps}, ' +
@@ -33,18 +35,21 @@ export const worldStaffTools: ToolDef[] = [
   },
   {
     name: 'get_world_job_posting',
+    operation: 'getWorldStaffPosting',
     description: 'One of your job postings with its shifts.',
     inputSchema: { type: 'object', properties: ID_PROP, required: ['id'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/world/staff/postings/${id(args)}`, {}),
   },
   {
     name: 'update_world_job_posting',
+    operation: 'updateWorldStaffPosting',
     description: 'Replace one of your job postings (the full draft, as create_world_job_posting). Future unstaffed shifts are re-made.',
     inputSchema: { type: 'object', properties: { ...ID_PROP, posting: { type: 'object', description: 'The full replacement draft, same shape as create_world_job_posting (pay cents in CENTS).' } }, required: ['id', 'posting'], additionalProperties: false },
     handler: (args) => apiPut(`/v1/world/staff/postings/${id(args)}`, args?.posting),
   },
   {
     name: 'set_world_job_posting_status',
+    operation: 'createWorldStaffPostingStatus',
     description: 'Open, pause or close one of your job postings. Closing cancels its future unstaffed shifts.',
     inputSchema: {
       type: 'object',
@@ -56,12 +61,14 @@ export const worldStaffTools: ToolDef[] = [
   },
   {
     name: 'list_world_job_applicants',
+    operation: 'listWorldStaffApplicants',
     description: 'Who applied to your job postings (optionally one posting), with each applicant\'s worker reputation.',
     inputSchema: { type: 'object', properties: { postingId: { type: 'string', description: 'Only applicants to this job posting id (from list_world_job_postings); omit for all.' } }, additionalProperties: false },
     handler: (args) => apiGet('/v1/world/staff/applicants', args?.postingId ? { postingId: args.postingId } : {}),
   },
   {
     name: 'decide_world_job_application',
+    operation: 'createWorldStaffApplicationDecide',
     description: 'Accept or decline an application to one of your job postings.',
     inputSchema: {
       type: 'object',
@@ -73,18 +80,21 @@ export const worldStaffTools: ToolDef[] = [
   },
   {
     name: 'list_world_staff_shifts',
+    operation: 'listWorldStaffShifts',
     description: 'Your scheduled seats in Crossly World and who is on them.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/world/staff/shifts', {}),
   },
   {
     name: 'remove_world_staff_worker',
+    operation: 'deleteWorldStaffAssignment',
     description: 'Take a worker off a seat that has not started (by the assignment id).',
     inputSchema: { type: 'object', properties: ID_PROP, required: ['id'], additionalProperties: false },
     handler: (args) => apiDelete(`/v1/world/staff/assignments/${id(args)}`),
   },
   {
     name: 'rate_world_worker',
+    operation: 'createWorldStaffAssignmentRateWorker',
     description: 'Rate the worker of one of your seats, 1 to 5 for reliability, skill and conduct, with an optional comment.',
     inputSchema: {
       type: 'object',
@@ -108,12 +118,14 @@ export const worldStaffTools: ToolDef[] = [
   },
   {
     name: 'get_world_employer_reputation',
+    operation: 'getWorldStaffReputation',
     description: 'Your employer reputation: rated by the people who worked your public jobs (paid on time, accurate, conduct).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/world/staff/reputation', {}),
   },
   {
     name: 'search_world_job_board',
+    operation: 'listWorldJobBoard',
     description: 'The public Job Board of Crossly World: filter by role, rail (cash|cbx|bucks), basis (hour|shift|commission), place, minPayCents, minEmployerRep (tenths), after/before, q; sort soonest|pay|employer.',
     inputSchema: {
       type: 'object',
@@ -136,18 +148,21 @@ export const worldStaffTools: ToolDef[] = [
   },
   {
     name: 'get_my_world_work',
+    operation: 'getWorldWorkMine',
     description: 'Where you work in Crossly World: your seats, your applications and the open jobs of the teams you are on.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/world/work/mine', {}),
   },
   {
     name: 'apply_world_job',
+    operation: 'createWorldWorkPostingApply',
     description: 'Apply for a job on the Job Board (or a team job). Some postings auto-approve.',
     inputSchema: { type: 'object', properties: { ...ID_PROP, note: { type: 'string', maxLength: 500, description: 'Optional note to the employer with your application (up to 500 characters).' } }, required: ['id'], additionalProperties: false },
     handler: (args) => apiPost(`/v1/world/work/postings/${id(args)}/apply`, { note: args?.note ?? null }),
   },
   {
     name: 'rate_world_employer',
+    operation: 'createWorldWorkAssignmentRateEmployer',
     description: 'Rate the employer of a public-job shift you worked, 1 to 5 for paid on time, job as described and conduct, with an optional comment. Team-only shifts are not rated.',
     inputSchema: {
       type: 'object',
@@ -171,30 +186,35 @@ export const worldStaffTools: ToolDef[] = [
   },
   {
     name: 'get_my_world_earnings',
+    operation: 'getWorldWorkEarning',
     description: 'What your Crossly World shifts paid, by rail (cash, CBX, Bucks): paid, pending and held until payout setup.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/world/work/earnings', {}),
   },
   {
     name: 'get_world_attendant',
+    operation: 'getWorldAttendant',
     description: 'Your AI attendant in Crossly World (appearance, personality, knowledge, languages, showrooms and hours, allowed actions) and whether your own AI key is connected (it is BYOK).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/world/attendant', {}),
   },
   {
     name: 'put_world_attendant',
+    operation: 'updateWorldAttendant',
     description: 'Create or replace your AI attendant (the full draft from get_world_attendant). Switching the BYOK brain on needs your AI key in Settings > Integrations.',
     inputSchema: { type: 'object', properties: { attendant: { type: 'object', description: 'The full attendant draft (the shape get_world_attendant returns): appearance, personality, knowledge, languages, showrooms and hours, allowed actions.' } }, required: ['attendant'], additionalProperties: false },
     handler: (args) => apiPut('/v1/world/attendant', args?.attendant),
   },
   {
     name: 'get_world_attendant_usage',
+    operation: 'listWorldAttendantUsage',
     description: 'Your AI attendant\'s usage log: each answer, offer, hold or hand-off, with the tokens spent on your key.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/world/attendant/usage', {}),
   },
   {
     name: 'test_world_attendant',
+    operation: 'createWorldAttendantTestChat',
     description: 'Ask your AI attendant one test question and get its answer. It runs on YOUR OWN AI key (BYOK; 409 ai_key_required without one). sceneId picks which showroom it answers for.',
     inputSchema: {
       type: 'object',
@@ -206,12 +226,14 @@ export const worldStaffTools: ToolDef[] = [
   },
   {
     name: 'list_world_job_places',
+    operation: 'listWorldStaffPlaces',
     description: 'The showrooms, stalls and conventions you can post a Crossly World job at, and which pay rails (cash, CBX, Bucks) are live.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/world/staff/places', {}),
   },
   {
     name: 'list_world_staff_people',
+    operation: 'listWorldStaffPeople',
     description: 'Everyone working for you in Crossly World: your Settings team and public workers, with their seats.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/world/staff/people', {}),

@@ -4,6 +4,7 @@ import { ToolDef } from '../types.js';
 export const cosmCosmetics: ToolDef[] = [
   {
     name: 'list_cosm_cosmetics',
+    operation: 'listCosmCosmetics',
     description:
       'The cosmetics catalogue. TIERS ARE DISJOINT and no SKU has two prices: `premium` '
       + 'is CASH only (`priceCents`), `earned` is COSM only (`priceBaseUnits`), and '
@@ -37,6 +38,7 @@ export const cosmCosmetics: ToolDef[] = [
   },
   {
     name: 'buy_cosm_cosmetic',
+    operation: 'createCosmCosmeticBuy',
     description:
       'Buy an earned-tier cosmetic with COSM. THE COSM IS DESTROYED — it is not credited '
       + 'to Crossly, and it no longer exists afterwards. '
@@ -60,6 +62,7 @@ export const cosmCosmetics: ToolDef[] = [
   },
   {
     name: 'list_cosm_inventory',
+    operation: 'listCosmInventory',
     description:
       'Cosmetics a subject holds. `bound` true means it can NEVER be traded or fused — '
       + 'that applies to stake-exclusive grants and make-goods, and is enforced by a '
@@ -80,6 +83,7 @@ export const cosmCosmetics: ToolDef[] = [
   },
   {
     name: 'list_cosm_unlocks',
+    operation: 'listCosmUnlocks',
     description:
       'Which spatial cosmetic values a subject may apply to their rooms. Values no SKU '
       + 'claims — the stock walls, floors and themes — are FREE and are not listed here, '

@@ -4,6 +4,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const restockTools: ToolDef[] = [
   {
     name: 'list_restock_prompts',
+    operation: 'listRestockPrompts',
     description:
       'List pending restock prompts — banners surfaced after a sale-cascade leaves a multi-quantity item out-of-stock on ' +
       'one platform while inventory remains. Each row carries listingId, inventoryItemId, eligible platforms[], ' +
@@ -13,6 +14,7 @@ export const restockTools: ToolDef[] = [
   },
   {
     name: 'dismiss_restock_prompt',
+    operation: 'createRestockPromptDismiss',
     description:
       'Dismiss a pending restock prompt without republishing. Marks status=dismissed. Pass an idempotencyKey on retries.',
     inputSchema: {
@@ -39,6 +41,7 @@ export const restockTools: ToolDef[] = [
   },
   {
     name: 'republish_restock_prompt',
+    operation: 'createRestockPromptRepublish',
     description:
       'Republish a restock prompt to one or more platforms. `platforms` must be a subset of the prompt\'s eligible list — ' +
       "anything else is silently dropped. eBay republishes go through the same quota / selling-cap guards as a normal " +
@@ -90,6 +93,7 @@ export const restockTools: ToolDef[] = [
   },
   {
     name: 'get_restock_settings',
+    operation: 'getRestockPromptSetting',
     description:
       'Deprecated (removed next release): the setting is per platform account now; read it with ' +
       'get_channel_account_settings (restock.autoRepublish). This reads true only while every account of the store has it on. ' +
@@ -101,6 +105,7 @@ export const restockTools: ToolDef[] = [
   },
   {
     name: 'set_restock_auto_republish',
+    operation: 'updateRestockPromptSetting',
     description:
       'Deprecated (removed next release): sets every platform account of the store at once; use ' +
       'set_channel_account_settings { autoRepublish } per account. Turn automatic republish of restocked items on or off. true: an item that sold out is republished to the ' +

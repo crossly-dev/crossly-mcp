@@ -9,6 +9,9 @@
  * confusing bug.
  *
  * One definition, two surfaces, no second list to keep in step.
+ *
+ * This server is the single home for buyer-principal endpoints: the seller
+ * server (`@crossly/mcp`) only keeps the buyer tools that can spend money.
  */
 import { buyerTools } from './tools/buyer.js';
 import { passportTools } from './tools/passports.js';
@@ -20,6 +23,22 @@ import { loyaltyTools } from './tools/loyalty.js';
 import { groupBuyTools } from './tools/group-buys.js';
 import { storeTools } from './tools/stores.js';
 import { companyTools } from './tools/companies.js';
+import { catalogTools } from './tools/catalog.js';
+import { commerceTools } from './tools/commerce.js';
+import { creationReviewTools } from './tools/creation-reviews.js';
+import { dropTools } from './tools/drops.js';
+import { eventTools } from './tools/events.js';
+import { friendsBoardsClubsTools } from './tools/friends-boards-clubs.js';
+import { giftCardTools } from './tools/gift-cards.js';
+import { listTools } from './tools/lists.js';
+import { liveShopTools } from './tools/live-shop.js';
+import { liveShowTools } from './tools/live-shows.js';
+import { orderTools } from './tools/orders.js';
+import { tradeDropTools } from './tools/trade-drops.js';
+import { w7Tools } from './tools/w7.js';
+import { wave3Tools } from './tools/wave3.js';
+import { xmarketExtraTools } from './tools/xmarket-fit-breaks-room.js';
+import { xmarketTools } from './tools/xmarket.js';
 import type { ToolDef } from './tools/types.js';
 
 export type { ToolDef } from './tools/types.js';
@@ -35,6 +54,24 @@ export const ALL_TOOLS: ToolDef[] = [
   ...groupBuyTools,
   ...storeTools,
   ...companyTools,
+  // Moved from the seller server's buyer tools (they stay there, deprecated, for one release). The ones that
+  // can spend money did not move: this server never spends (see registry.test.ts).
+  ...catalogTools,
+  ...commerceTools,
+  ...creationReviewTools,
+  ...dropTools,
+  ...eventTools,
+  ...friendsBoardsClubsTools,
+  ...giftCardTools,
+  ...listTools,
+  ...liveShopTools,
+  ...liveShowTools,
+  ...orderTools,
+  ...tradeDropTools,
+  ...w7Tools,
+  ...wave3Tools,
+  ...xmarketExtraTools,
+  ...xmarketTools,
 ];
 
 /** Lookup by name, for dispatchers on both frontends. */

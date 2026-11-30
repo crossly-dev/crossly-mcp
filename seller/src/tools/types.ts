@@ -6,9 +6,17 @@
  * `handler` returns anything JSON-serializable; we wrap it as a text
  * content block at the call site.
  */
+import type { OperationId } from '../generated/operations.js';
+
 export interface ToolDef {
   name: string;
   description: string;
+  /**
+   * The v1 operation this tool wraps (its operationId in the published OpenAPI, a key of
+   * `OPERATIONS` / `INPUT_SCHEMAS` in src/generated/). `__tests__/operation-agreement.test.ts` checks
+   * that the handler really calls it and that `inputSchema` agrees with the route's schema.
+   */
+  operation?: OperationId;
   inputSchema: {
     type: 'object';
     properties: Record<string, unknown>;

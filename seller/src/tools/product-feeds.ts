@@ -60,6 +60,7 @@ type A = Record<string, unknown> & { id: string; idempotencyKey?: string };
 export const productFeedTools: ToolDef[] = [
   {
     name: 'list_product_feeds',
+    operation: 'listProductFeeds',
     description:
       "List the store's hosted product feeds — one secret URL per feed that Google Merchant Center, Meta Commerce " +
       'Manager (Facebook Shops + Instagram), TikTok, Pinterest, Microsoft, Snapchat or any RSS / JSON / CSV reader ' +
@@ -72,6 +73,7 @@ export const productFeedTools: ToolDef[] = [
   },
   {
     name: 'get_product_feed',
+    operation: 'getProductFeed',
     description: 'One feed with its store (name, domain, url) and when each scheduled copy was last built.',
     inputSchema: idOnly,
     handler: (args) => {
@@ -81,6 +83,7 @@ export const productFeedTools: ToolDef[] = [
   },
   {
     name: 'get_product_feed_report',
+    operation: 'getProductFeedReport',
     description:
       'Validate a feed item by item without waiting for the channel: stats (items sent, itemsWithErrors held back, ' +
       'counts per issue code), up to 200 flagged items (errors first), a sample of rendered items, the store domain and ' +
@@ -95,6 +98,7 @@ export const productFeedTools: ToolDef[] = [
   },
   {
     name: 'list_product_feed_issues',
+    operation: 'getProductFeedIssue',
     description:
       'The feed’s flagged items one page at a time, optionally only one issue code or severity. Returns { items, ' +
       'nextCursor, scanned }; pass nextCursor back as after for the next page (null = the end).',
@@ -122,6 +126,7 @@ export const productFeedTools: ToolDef[] = [
   },
   {
     name: 'preview_product_feed',
+    operation: 'getProductFeedPreview',
     description:
       'A page of the feed exactly as the channel reads it: columns, one row per item with every column value, whether ' +
       'it is included, its issues, and raw (the document text of the included rows in the chosen format).',
@@ -144,6 +149,7 @@ export const productFeedTools: ToolDef[] = [
   },
   {
     name: 'list_product_feed_fetches',
+    operation: 'getProductFeedFetch',
     description:
       'Who fetched the feed and when (kept 90 days): fetcher (google, meta, tiktok, pinterest, bing, snapchat, ' +
       'feed_reader, browser, other), status (200 / 304), servedFrom (live, snapshot, not_modified), tokenKind (current, ' +
@@ -166,6 +172,7 @@ export const productFeedTools: ToolDef[] = [
   },
   {
     name: 'create_product_feed',
+    operation: 'createProductFeed',
     description:
       'Create a hosted product feed in the store and get its secret URL. Facebook Shops / Instagram Shopping = channel ' +
       '"meta", then paste url into Commerce Manager → Catalogue → Data sources → Data feed → Use a URL. Up to 10 feeds ' +
@@ -192,6 +199,7 @@ export const productFeedTools: ToolDef[] = [
   },
   {
     name: 'update_product_feed',
+    operation: 'updateProductFeed',
     description:
       'Edit a feed (PATCH): any of name, format, enabled, filters, settings. enabled=false makes the URL answer 404 ' +
       'until switched back on, without changing it. A scheduled feed’s stored copy is rebuilt on the next fetch.',
@@ -217,6 +225,7 @@ export const productFeedTools: ToolDef[] = [
   },
   {
     name: 'rotate_product_feed_token',
+    operation: 'createProductFeedRotate',
     description:
       "Give a feed a new secret URL. The old URL keeps answering for graceHours (default: the feed's " +
       'rotationGraceHours setting; 0 = it stops at once) so the seller can paste the new url into the channel. Use ' +
@@ -239,6 +248,7 @@ export const productFeedTools: ToolDef[] = [
   },
   {
     name: 'revoke_product_feed_previous_url',
+    operation: 'createProductFeedRevokePrevious',
     description: 'End a rotation’s grace window now: the previous URL stops answering.',
     inputSchema: idWrite,
     handler: (args) => {
@@ -248,6 +258,7 @@ export const productFeedTools: ToolDef[] = [
   },
   {
     name: 'refresh_product_feed',
+    operation: 'createProductFeedRefresh',
     description: 'Drop a scheduled feed’s stored copy so the next fetch builds it fresh (no effect on a live feed).',
     inputSchema: idWrite,
     handler: (args) => {
@@ -257,6 +268,7 @@ export const productFeedTools: ToolDef[] = [
   },
   {
     name: 'copy_product_feed_to_stores',
+    operation: 'createProductFeedCopy',
     description:
       'Copy the feed’s channel, format, filters and settings to other stores of the seller as NEW feeds, each with its ' +
       'own secret URL (listing-id filters and per-item overrides stay with the source). Returns { created, skipped }.',
@@ -278,6 +290,7 @@ export const productFeedTools: ToolDef[] = [
   },
   {
     name: 'list_product_feed_overrides',
+    operation: 'getProductFeedItem',
     description: 'The feed’s per-item overrides: values one listing sends to THIS feed only (the listing is unchanged).',
     inputSchema: idOnly,
     handler: (args) => {
@@ -287,6 +300,7 @@ export const productFeedTools: ToolDef[] = [
   },
   {
     name: 'set_product_feed_item_override',
+    operation: 'updateProductFeedItem',
     description:
       'Fix one listing for this feed only — e.g. a GTIN, a shorter title for Google, a Google category, a custom label ' +
       'for an ad campaign. Wins over the field mapping and the listing. All fields empty removes the override.',
@@ -324,6 +338,7 @@ export const productFeedTools: ToolDef[] = [
   },
   {
     name: 'delete_product_feed_item_override',
+    operation: 'deleteProductFeedItem',
     description: 'Remove one listing’s override from this feed (it goes back to the mapping and the listing).',
     inputSchema: {
       type: 'object',
@@ -343,6 +358,7 @@ export const productFeedTools: ToolDef[] = [
   },
   {
     name: 'delete_product_feed',
+    operation: 'deleteProductFeed',
     description:
       'Delete a feed; its URL stops answering at once. The channel keeps the items it already ingested until its own ' +
       'expiry (Google ~30 days, Meta until the data source is removed) — remove the data source there too.',

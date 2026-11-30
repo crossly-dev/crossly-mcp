@@ -14,12 +14,14 @@ const PLAY = 'Play money only: never real money, never convertible. ';
 export const vaultMarketsMissionsTools: ToolDef[] = [
   {
     name: 'list_vault_markets_paper_missions',
+    operation: 'listVaultMarketPaperMissions',
     description: `${PLAY}The user paper-trading missions: each with what to do (goal, how), count toward target, done and doneAt, and action (where to do it: "market", "paper", "mark_check", "assistant" or "sets"). meta.markCheck suggests a market for the "Read the mark" mission. Missions earn world quest pins only, never money.`,
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/paper/missions', {}),
   },
   {
     name: 'answer_vault_markets_mark_check',
+    operation: 'createVaultMarketPaperMissionMarkCheck',
     description: `${PLAY}Answer the "Read the mark" mission for the user: the quality letter they read beside a market mark, checked against the stored mark. One answer per market and 10 a day, so only send the letter the user read; never guess for them.`,
     inputSchema: {
       type: 'object',

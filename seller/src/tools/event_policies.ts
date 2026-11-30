@@ -49,6 +49,7 @@ const ACTION_DESC =
 export const eventPoliciesTools: ToolDef[] = [
   {
     name: 'list_event_policies',
+    operation: 'getEventPolicy',
     description:
       'DEPRECATED: use get_detected_events_overview (what happens today in each situation) and list_detection_situations. ' +
       'Show what Crossly does with each detected marketplace event (sale, listing_ended, offer, order_cancelled, ' +
@@ -74,6 +75,7 @@ export const eventPoliciesTools: ToolDef[] = [
   },
   {
     name: 'set_event_policy',
+    operation: 'updateEventPolicyRule',
     description:
       "DEPRECATED: use update_detection_rule with id default:<key> and a choice card's body from list_detection_situations. " +
       'Set what Crossly does with one kind of detected event for one kind of item. scope global (no scopeValue), ' +
@@ -104,6 +106,7 @@ export const eventPoliciesTools: ToolDef[] = [
   },
   {
     name: 'reset_event_policy',
+    operation: 'deleteEventPolicyRule',
     description:
       'DEPRECATED: use reset_default_detection_rules with the situation key. ' +
       'Delete one event-policy rule (id from list_event_policies rules) so its cell falls back to the next scope: ' +
@@ -118,6 +121,7 @@ export const eventPoliciesTools: ToolDef[] = [
   },
   {
     name: 'list_event_decisions',
+    operation: 'listEventPolicyDecisions',
     description:
       'DEPRECATED: use list_detected_events (statuses=asked for what waits on the seller; older rows carry legacy: true). ' +
       'The event-policy decision log, newest first: for each detected event, what the rule or default asked for, ' +
@@ -153,12 +157,14 @@ export const eventPoliciesTools: ToolDef[] = [
   },
   {
     name: 'confirm_event_decision',
+    operation: 'createEventPolicyDecisionConfirm',
     description:
-      'DEPRECATED: use confirm_detected_event. ' +
+      'DEPRECATED: use confirm_detected_event (it takes this same id; list_detected_events shows these rows). ' +
       'Confirm a review decision (one list_event_decisions shows with canConfirm true: a sale or ended listing from a ' +
       "webhook, order poller or app that the seller's policy sent to review). The event runs again as confirmed, so " +
       'a review rule runs the strongest allowed action (e.g. record the sale and delist it elsewhere). Returns the ' +
-      'new decision. Each decision confirms once; email review decisions are confirmed on their review card instead.',
+      'decision itself (detail.confirmedAction says what ran). Each decision confirms once; email review decisions ' +
+      'are confirmed on their review card instead.',
     inputSchema: {
       type: 'object',
       properties: { id: { type: 'string', description: 'Decision UUID from list_event_decisions.' } },

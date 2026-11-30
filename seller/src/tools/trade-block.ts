@@ -24,6 +24,7 @@ const ITEM_SCHEMA = {
 export const tradeBlockTools: ToolDef[] = [
   {
     name: 'list_trade_block_posts',
+    operation: 'getTradeBlockPost',
     description:
       'Browse open Trade Block posts on the Crossly Market — WANTs (someone looking for an item) and OFFERs ' +
       '(items up for trade). Filter by `kind`, `categorySlug`, or a text `q`. Each post lists the items on the ' +
@@ -50,6 +51,7 @@ export const tradeBlockTools: ToolDef[] = [
   },
   {
     name: 'list_my_trades',
+    operation: 'getTradeBlockTrade',
     description: 'List the Trade Block trades you are a party to, newest first, with their status and cross-verification state.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/trade-block/trades', {}),
@@ -102,6 +104,7 @@ export const tradeBlockTools: ToolDef[] = [
   },
   {
     name: 'create_trade_block_offer',
+    operation: 'createTradeBlockPostOffer',
     description:
       'Respond to a post with a concrete swap: the items you give (`fromItems`, 0..N) and the items you want ' +
       'back (`toItems`, 0..N), plus optional cash (`cashCents` + `cashPayer`). At least one item must exist across ' +
@@ -142,6 +145,7 @@ export const tradeBlockTools: ToolDef[] = [
   },
   {
     name: 'respond_to_trade_block_offer',
+    operation: 'createTradeBlockOfferRespond',
     description:
       'Accept, decline, counter, or withdraw a Trade Block offer. `accept` charges both parties and opens the ' +
       'two auth intakes (pass your `stripePaymentMethodId` if you are the accepting party). `counter` opens a ' +
@@ -192,6 +196,7 @@ export const tradeBlockTools: ToolDef[] = [
   },
   {
     name: 'get_trade_block_post',
+    operation: 'getTradeBlockPostById',
     description: 'Get one Trade Block post with its items and open-offer count.',
     inputSchema: {
       type: 'object',
@@ -206,6 +211,7 @@ export const tradeBlockTools: ToolDef[] = [
   },
   {
     name: 'close_trade_block_post',
+    operation: 'createTradeBlockPostClose',
     description: 'Close one of your Trade Block posts so it stops taking offers.',
     inputSchema: {
       type: 'object',
@@ -220,6 +226,7 @@ export const tradeBlockTools: ToolDef[] = [
   },
   {
     name: 'list_trade_block_evolutions',
+    operation: 'getTradeBlockEvolution',
     description:
       'List your Trade Evolution unlocks — completed swaps that unlocked a designer-authored evolved or set-master cosmetic you can mint by burning COSM.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -227,6 +234,7 @@ export const tradeBlockTools: ToolDef[] = [
   },
   {
     name: 'claim_trade_block_evolution',
+    operation: 'createTradeBlockEvolutionClaim',
     description:
       'Burn COSM and mint the evolved (or set-master) NFT for one of your evolution unlocks. Pass an idempotencyKey on retries.',
     inputSchema: {
@@ -242,6 +250,7 @@ export const tradeBlockTools: ToolDef[] = [
   },
   {
     name: 'create_trade_block_evolution_recipe',
+    operation: 'createTradeBlockEvolutionRecipe',
     description:
       'Author a Trade Evolution recipe: a graded item (or a pair) that, when swapped, unlocks an evolved cosmetic you designed. Born unreviewed until ops approves.',
     inputSchema: {
@@ -284,6 +293,7 @@ export const tradeBlockTools: ToolDef[] = [
   },
   {
     name: 'create_trade_block_set_recipe',
+    operation: 'createTradeBlockSetRecipe',
     description:
       'Author a set-completion recipe: a set of items (2–60) that, once a trader assembles the whole set through trading, unlocks a set-master cosmetic you designed. Born unreviewed until ops approves.',
     inputSchema: {

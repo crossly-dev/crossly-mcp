@@ -4,6 +4,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const accountsTools: ToolDef[] = [
   {
     name: 'list_platform_accounts',
+    operation: 'listAccounts',
     description:
       'List the seller\'s connected marketplace accounts (one row per slot — sellers can have multiple eBay/ ' +
       'Poshmark accounts e.g. for a side-hustle vs primary store). Each row has platform, label, username, ' +
@@ -18,6 +19,7 @@ export const accountsTools: ToolDef[] = [
   },
   {
     name: 'add_platform_account',
+    operation: 'createAccount',
     description:
       'Add a new platform account slot. This does NOT perform OAuth — for API platforms (eBay/Etsy/Shopify) ' +
       'the user must complete OAuth in the web UI; for cookie platforms (Poshmark/Mercari/etc.) they must log ' +
@@ -53,6 +55,7 @@ export const accountsTools: ToolDef[] = [
   },
   {
     name: 'remove_platform_account',
+    operation: 'deleteAccount',
     description:
       'Disconnect a platform account slot. For API platforms this also revokes the stored OAuth token. ' +
       'Active listings on that account remain published on the marketplace itself (we can no longer manage them). ' +
@@ -77,6 +80,7 @@ export const accountsTools: ToolDef[] = [
   // ── Presence + per-platform limits ─────────────────────────────────────
   {
     name: 'extension_online',
+    operation: 'getConnectionExtensionOnline',
     description:
       "Check whether the browser extension is currently online. Returns { online: boolean }. Cookie-platform jobs only " +
       "drain while the extension is online — use this to decide whether to crosspost now or queue. The extension writes a " +
@@ -87,6 +91,7 @@ export const accountsTools: ToolDef[] = [
   // list_email_connections lives in email_connections.ts (store-scoped, with each mailbox's health).
   {
     name: 'get_platform_limits',
+    operation: 'getPlatformLimit',
     description:
       'Per-platform listing-limit summary — eBay free-tier usage + Etsy month-to-date fees. Pass connection_id to scope to ' +
       'one connection (matches the per-account settings dialog).',
@@ -106,6 +111,7 @@ export const accountsTools: ToolDef[] = [
   // ── Connection lifecycle (cookie + OAuth) ──────────────────────────────
   {
     name: 'connect_platform',
+    operation: 'createPlatformAccountConnect',
     description:
       'Revive or initiate a connection for a cookie platform. If an active row already exists, returns status=already_active. ' +
       'If an archived row exists, it gets revived. Otherwise returns status=no_row_yet (the extension must finish first ' +
@@ -138,6 +144,7 @@ export const accountsTools: ToolDef[] = [
   },
   {
     name: 'disconnect_platform',
+    operation: 'createPlatformAccountDisconnect',
     description:
       "Archive every active account row for a platform. Releases the proxy reservation, decrements overage billing, fires " +
       "the platform.disconnected automation trigger. Pass an idempotencyKey on retries.",
@@ -169,6 +176,7 @@ export const accountsTools: ToolDef[] = [
   },
   {
     name: 'disconnect_oauth_connection',
+    operation: 'deleteConnectionById',
     description:
       'Disconnect a specific OAuth connection row by its connection id (NOT the by-platform path). Use when a seller ' +
       'has multiple connections on the same platform — list_oauth_connections first to find the id. Sets is_active=false ' +
@@ -196,6 +204,7 @@ export const accountsTools: ToolDef[] = [
   },
   {
     name: 'connect_cardnexus',
+    operation: 'createConnectionCardnexusApiKey',
     description:
       "Connect the seller's CardNexus (TCG marketplace) account with a personal API key. The seller mints it in " +
       'CardNexus Settings -> API keys (it starts with cnk_live_ and is shown once) with the scopes account:read, ' +
@@ -226,6 +235,7 @@ export const accountsTools: ToolDef[] = [
   },
   {
     name: 'set_history_import_window',
+    operation: 'createPlatformAccountHistoryImport',
     description:
       'Set how far back to backfill order history + active listings, and run it now. Call this once a platform ' +
       "connects (list_platform_accounts / list_oauth_connections shows initialLedgerAt/listingsImportedAt null for a " +
@@ -273,6 +283,7 @@ export const accountsTools: ToolDef[] = [
   },
   {
     name: 'refresh_account_status',
+    operation: 'createPlatformAccountRefreshStatus',
     description:
       'Run on-demand healthchecks across every cookie account. Each one calls the platform\'s getMe equivalent — a 200 marks ' +
       'the account active; a 401/403 marks it needs_reauth and pushes a WebSocket event. Returns one row per checked ' +
@@ -287,6 +298,7 @@ export const accountsTools: ToolDef[] = [
   },
   {
     name: 'oauth_init_url',
+    operation: 'getOauthInit',
     description:
       'Get the OAuth authorize URL for an API-track platform (eBay / Shopify / Amazon / Reverb / Squarespace / StockX / ' +
       "TikTok Shop / Wix / Instagram Shop / BigCommerce). Hand this URL to the user to complete OAuth in their browser. " +
@@ -336,6 +348,7 @@ export const accountsTools: ToolDef[] = [
   // ── IMAP CRUD ──────────────────────────────────────────────────────────
   {
     name: 'imap_create',
+    operation: 'createConnectionEmailImap',
     description:
       'Add an IMAP mailbox connection. Password is encrypted at rest with the JWT_SECRET-derived key. Used by the IMAP ' +
       "sale-fallback scanner. Pass an idempotencyKey on retries.",
@@ -379,6 +392,7 @@ export const accountsTools: ToolDef[] = [
   },
   {
     name: 'imap_update',
+    operation: 'updateConnectionEmailImap',
     description:
       'Edit an IMAP mailbox connection. Any field may be PATCHed (host/port/username/password/isActive). Pass an ' +
       'idempotencyKey on retries.',
@@ -435,6 +449,7 @@ export const accountsTools: ToolDef[] = [
   },
   {
     name: 'imap_delete',
+    operation: 'deleteConnectionEmailImap',
     description: 'Remove an IMAP mailbox connection by id. Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
@@ -459,6 +474,7 @@ export const accountsTools: ToolDef[] = [
   },
   {
     name: 'imap_test',
+    operation: 'createConnectionEmailImapTest',
     description:
       'Validate IMAP credentials by attempting a connect+logout WITHOUT persisting them. Returns success/422. Use this ' +
       'before imap_create to avoid storing bad creds.',
@@ -501,6 +517,7 @@ export const accountsTools: ToolDef[] = [
   // ── Per-platform preferences ───────────────────────────────────────────
   {
     name: 'update_platform_preferences',
+    operation: 'updatePlatformPreference',
     description:
       'Update per-platform connection preferences. Currently supported fields: freeListingTier (nullable int), ' +
       "respectFreeQuota (bool). Pass connectionId to scope to a single eBay/Etsy connection when the seller has multiple. " +

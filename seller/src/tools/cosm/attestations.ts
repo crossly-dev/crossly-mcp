@@ -4,6 +4,7 @@ import { ToolDef } from '../types.js';
 export const cosmAttestations: ToolDef[] = [
   {
     name: 'list_cosm_attestations',
+    operation: 'listCosmAttestations',
     description:
       'Published Merkle commitments \u2014 what somebody can CHECK instead of trusting '
       + 'Crossly. `cosm_emission` commits an epoch of activity claims (so emission can be '
@@ -39,6 +40,7 @@ export const cosmAttestations: ToolDef[] = [
   },
   {
     name: 'get_cosm_attestation_proof',
+    operation: 'getCosmAttestationProof',
     description:
       "A Merkle inclusion proof for one subject against a published root. Returns the "
       + 'canonical leaf, the sibling path, and the root. '
@@ -75,6 +77,7 @@ export const cosmAttestations: ToolDef[] = [
   },
   {
     name: 'record_cosm_manual_anchor',
+    operation: 'createCosmAttestationAnchor',
     description:
       'Record the chain signature for a commitment that was anchored BY HAND. '
       + 'AN OPS TOOL, NOT A TRUST BOUNDARY. It writes a signature somebody else '

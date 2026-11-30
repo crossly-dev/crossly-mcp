@@ -19,6 +19,7 @@ const MODE_PROSE =
 export const policyDetailTools: ToolDef[] = [
   {
     name: 'get_policy_preset',
+    operation: 'getPolicyPreset',
     description:
       'One policy preset in full: the row (summary, incomplete, listingCount), how many listings use it, and for every ' +
       'connected account where it applies — the stored row if any, what happens now (`resolved` mode and its source), ' +
@@ -36,6 +37,7 @@ export const policyDetailTools: ToolDef[] = [
   },
   {
     name: 'list_policy_accounts',
+    operation: 'listPolicyPresetAccounts',
     description:
       'Every connected marketplace account a policy can apply to: { platform, platformName, accountSlot (cookie-track ' +
       'slot, null for an API account), connectionId (API account id, null for cookie-track), label, managedPlatform, ' +
@@ -46,6 +48,7 @@ export const policyDetailTools: ToolDef[] = [
   },
   {
     name: 'set_policy_applications',
+    operation: 'updatePolicyPresetApplication',
     description:
       'Set where a policy applies, account by account (PUT, up to 200 rows; returns the updated detail like ' +
       'get_policy_preset). ' +
@@ -115,6 +118,7 @@ export const policyDetailTools: ToolDef[] = [
   },
   {
     name: 'duplicate_policy_preset',
+    operation: 'createPolicyPresetDuplicate',
     description:
       'Copy a policy preset (same kind and body, a "(copy)" name, never the default, no account rows). Returns the new ' +
       'preset (201); edit it with update_policy_preset and place it with set_policy_applications. Pass an ' +
@@ -135,6 +139,7 @@ export const policyDetailTools: ToolDef[] = [
   },
   {
     name: 'get_general_policies',
+    operation: 'getPolicyGeneral',
     description:
       'Policies › General: vacation mode — { enabled, message, startsAt, endsAt, startedAt, scope ("all" = every ' +
       'account, "accounts" = only `accounts`), accounts [{ platform, accountSlot }], actions { closeShop, ' +
@@ -144,6 +149,7 @@ export const policyDetailTools: ToolDef[] = [
   },
   {
     name: 'set_general_policies',
+    operation: 'updatePolicyGeneral',
     description:
       'Save vacation mode (Policies › General): on now or scheduled (startsAt in the future), everywhere or on chosen ' +
       'accounts, the message buyers see, and what it does while on. Returns { vacation, platforms } where platforms is ' +

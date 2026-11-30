@@ -4,6 +4,7 @@ import { IDEMPOTENCY_PROP, PAGINATION_PROPS, ToolDef } from './types.js';
 export const salesTools: ToolDef[] = [
   {
     name: 'list_sales',
+    operation: 'listSales',
     description:
       'List unique sale events across every connected marketplace (one row per item-sold, deduped against the ' +
       'idempotency key the sale-cascade uses). Each row has salePrice, platformFee, platform, detectedAt, and ' +
@@ -24,6 +25,7 @@ export const salesTools: ToolDef[] = [
   },
   {
     name: 'sales_bulk_delete',
+    operation: 'createSaleBulkDelete',
     description:
       'Bulk soft-delete sales rows by id. The cookie-sales poller dedupes on (platform, platformOrderId, userId) including ' +
       "soft-deleted rows, so we won't re-pull a sale the user explicitly removed on the next 5-min tick. Pass an " +

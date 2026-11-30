@@ -54,6 +54,7 @@ const ruleBody = (args: Record<string, unknown>) => {
 export const detectedEventsTools: ToolDef[] = [
   {
     name: 'list_detection_rules',
+    operation: 'listDetectedEventRules',
     description:
       "The seller's detection rules in evaluation order: what Crossly does when it detects an event (a sale, a " +
       'cancelled order, a listing ended or changed elsewhere, an offer, a message). First match wins top-down unless ' +
@@ -64,6 +65,7 @@ export const detectedEventsTools: ToolDef[] = [
   },
   {
     name: 'create_detection_rule',
+    operation: 'createDetectedEventRule',
     description:
       'Create a detection rule: which events (filter + optional condition) and what Crossly does (then / else). ' +
       'Without order it is placed most-specific-first above the defaults. Try it first with simulate_detected_event ' +
@@ -78,6 +80,7 @@ export const detectedEventsTools: ToolDef[] = [
   },
   {
     name: 'update_detection_rule',
+    operation: 'updateDetectedEventRule',
     description:
       'Replace a detection rule (every field; read it from list_detection_rules first). An id default:<key> ' +
       'stores your edit of that shipped default.',
@@ -91,6 +94,7 @@ export const detectedEventsTools: ToolDef[] = [
   },
   {
     name: 'delete_detection_rule',
+    operation: 'deleteDetectedEventRule',
     description:
       'Delete a detection rule. Deleting your edit of a default brings the shipped default back; deleting a ' +
       'translated event-policy rule deletes that policy rule too.',
@@ -104,6 +108,7 @@ export const detectedEventsTools: ToolDef[] = [
   },
   {
     name: 'reorder_detection_rules',
+    operation: 'createDetectedEventRuleReorder',
     description:
       'Set the evaluation order of the detection rules: every rule id top-down, defaults included. Rules are ' +
       're-numbered 10, 20, 30…; a default moved above one of your rules becomes your edit of it.',
@@ -119,6 +124,7 @@ export const detectedEventsTools: ToolDef[] = [
   },
   {
     name: 'reset_default_detection_rules',
+    operation: 'createDetectedEventRuleResetDefault',
     description: 'Drop your edits of the shipped default detection rules, so the shipped ones apply again.',
     inputSchema: {
       type: 'object',
@@ -136,6 +142,7 @@ export const detectedEventsTools: ToolDef[] = [
   },
   {
     name: 'simulate_detected_event',
+    operation: 'createDetectedEventSimulate',
     description:
       'Run one detected event through the detection rules WITHOUT acting: the winning rule, the rules it shadowed, ' +
       'the evaluation trace, the guards that held actions back, and the plan per target with how each would run ' +
@@ -168,6 +175,7 @@ export const detectedEventsTools: ToolDef[] = [
   },
   {
     name: 'simulate_detection_rules_impact',
+    operation: 'createDetectedEventSimulateImpact',
     description:
       'What a rule edit would change: your detected events of the last days (default 30, at most 500) re-resolved ' +
       'against a draft rule list and against the stored rules, nothing executed. Per event: the winning rule and ' +
@@ -193,6 +201,7 @@ export const detectedEventsTools: ToolDef[] = [
   },
   {
     name: 'place_detection_rule',
+    operation: 'createDetectedEventRulePlace',
     description:
       'Save one detection rule and the whole evaluation order in one step: rule.id is an existing id (replace) or ' +
       'any new id you make up (create); ids is every rule id top-down with the rule named by that id.',
@@ -209,6 +218,7 @@ export const detectedEventsTools: ToolDef[] = [
   },
   {
     name: 'list_detected_events',
+    operation: 'listDetectedEventEvents',
     description:
       'Every event Crossly detected, newest first, with the rule that decided it, the plan, how each action went, ' +
       'canConfirm (an open ask waiting for the seller: answer with confirm_detected_event) and canUndo ' +
@@ -266,6 +276,7 @@ export const detectedEventsTools: ToolDef[] = [
   },
   {
     name: 'get_detected_event',
+    operation: 'getDetectedEventEvent',
     description:
       'One detected event in full: every report of it (first and corroborations, correlation, contradictions), the ' +
       "guards, the plan, each action's outcome and whether it can be undone, and match candidate titles for an ask.",
@@ -279,6 +290,7 @@ export const detectedEventsTools: ToolDef[] = [
   },
   {
     name: 'confirm_detected_event',
+    operation: 'createDetectedEventEventConfirm',
     description:
       'Answer an open ask (an event with canConfirm true): which item it is (itemId, one of the match candidates) ' +
       "and/or which actions to run instead of the ask's preselected ones. Returns the event as it stands after.",
@@ -304,6 +316,7 @@ export const detectedEventsTools: ToolDef[] = [
   },
   {
     name: 'undo_detected_event',
+    operation: 'createDetectedEventEventUndo',
     description:
       'Undo what Crossly did for a detected event (canUndo true): the inverse of every executed action runs, newest ' +
       'first (restore stock, relist, unlink the sale…). Returns the event as it stands after.',

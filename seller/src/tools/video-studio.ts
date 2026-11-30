@@ -8,6 +8,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const videoStudioTools: ToolDef[] = [
   {
     name: 'create_video_upload_url',
+    operation: 'createVideoStudioUploadUrl',
     description:
       'Presign an upload URL for ONE listing video. Returns `{ uploadUrl, objectKey, publicUrl, contentType, ' +
       'expiresAt, maxBytes }`. PUT the MP4 to `uploadUrl` with the header `Content-Type: video/mp4` within 15 ' +
@@ -17,6 +18,7 @@ export const videoStudioTools: ToolDef[] = [
   },
   {
     name: 'finalize_video_upload',
+    operation: 'createVideoStudioFinalize',
     description:
       'After the PUT to a create_video_upload_url URL: check the uploaded video (it must exist, be video/mp4 and ' +
       "fit the listing-video size limit) and, with `listingId`, set it as that listing's video. Returns " +

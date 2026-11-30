@@ -1,0 +1,57 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "net.crossly/crossly-buyer",
+  "title": "Crossly Buyer",
+  "description": "A shopper's Crossly account: cart, orders, wishlists, offers and cashback. Never checks out.",
+  "version": "0.2.1",
+  "websiteUrl": "https://crossly.net/shop/docs/mcp",
+  "repository": {
+    "url": "https://github.com/crossly-dev/crossly-mcp",
+    "source": "github",
+    "id": "1372224069",
+    "subfolder": "buyer"
+  },
+  "icons": [
+    {
+      "src": "https://crossly.net/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    },
+    {
+      "src": "https://crossly.net/icon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@crossly/buyer-mcp",
+      "version": "0.2.1",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "CROSSLY_BUYER_TOKEN",
+          "description": "Buyer OAuth token (an Atlas access token with buyer:* scopes) from the Crossly consent screen. Not a seller PAT.",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "CROSSLY_API_BASE_URL",
+          "description": "API base override, no trailing slash (default: https://crossly.net/api)",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,7 @@ const EMPTY = { type: 'object', properties: {}, additionalProperties: false } as
 export const worldHuntTools: ToolDef[] = [
   {
     name: 'get_my_great_hunt',
+    operation: 'getWorldHunt',
     description:
       'Your Great Hunt this season in Crossly World: the season (name, start, end, its title and how many earn it), whether you started, ' +
       'how many keys you hold (0-3, always Copper then Jade then Crystal), each key with its riddle once it is yours to read and when you ' +
@@ -22,6 +23,7 @@ export const worldHuntTools: ToolDef[] = [
   },
   {
     name: 'get_great_hunt_scoreboard',
+    operation: 'getWorldHuntScoreboard',
     description:
       'The Great Hunt Scoreboard (the monolith in the Commons): the first ten through the Gate this season in order, with rank, name, ' +
       'when, and whether they earned the title, plus how many have cleared it in all. A name shows only for somebody who chose to be ' +
@@ -31,6 +33,7 @@ export const worldHuntTools: ToolDef[] = [
   },
   {
     name: 'start_great_hunt',
+    operation: 'createWorldHuntStart',
     description:
       'Start the Great Hunt this season by reading its first riddle (the Copper key\'s). Idempotent. Answers your hunt as get_my_great_hunt ' +
       'does. Fails with 409 when no season is running. Finding the keys is done in the world, not here.',

@@ -21,6 +21,7 @@ const PL_IDS = {
 export const listingAdsTools: ToolDef[] = [
   {
     name: 'list_platform_ad_programs',
+    operation: 'listListingAdPlatforms',
     description:
       'The ads registry: per marketplace, whether it sells promotion, its programs (promoted_listing_rate = a % of the sale, cpc_campaign = cost per click with a budget, bump, boost) with their campaign and listing fields, which verbs are wired / need a capture / are unsupported, and whether the seller is connected.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -28,6 +29,7 @@ export const listingAdsTools: ToolDef[] = [
   },
   {
     name: 'list_platform_ad_campaigns',
+    operation: 'listListingAdCampaigns',
     description: "The seller's ad campaigns on one marketplace (id, name, program, status, rate or budget, listing count).",
     inputSchema: {
       type: 'object',
@@ -39,6 +41,7 @@ export const listingAdsTools: ToolDef[] = [
   },
   {
     name: 'create_platform_ad_campaign',
+    operation: 'createListingAdCampaign',
     description:
       'Create an ad campaign on a marketplace. eBay: program promoted_listing_rate with ratePct (2–100, the % of the sale charged when an ad-attributed sale happens) or cpc_campaign with dailyBudgetCents. Confirm the rate or budget with the seller first.',
     inputSchema: {
@@ -69,6 +72,7 @@ export const listingAdsTools: ToolDef[] = [
   },
   {
     name: 'update_platform_ad_campaign',
+    operation: 'updateListingAdCampaign',
     description: 'Change a marketplace campaign: name, dailyBudgetCents, endsAt (null clears), status paused | running | ended. Ending is final on eBay.',
     inputSchema: {
       type: 'object',
@@ -121,6 +125,7 @@ export const listingAdsTools: ToolDef[] = [
   },
   {
     name: 'remove_listings_from_platform_campaign',
+    operation: 'createListingAdCampaignListingRemove',
     description: 'Stop promoting listings in a marketplace campaign. One result per listing.',
     inputSchema: {
       type: 'object',
@@ -135,6 +140,7 @@ export const listingAdsTools: ToolDef[] = [
   },
   {
     name: 'set_platform_ad_rate',
+    operation: 'updateListingAdListingRate',
     description: "Change one promoted listing's ad rate (percent of the sale) in the campaign it is in.",
     inputSchema: {
       type: 'object',
@@ -150,6 +156,7 @@ export const listingAdsTools: ToolDef[] = [
   },
   {
     name: 'get_listing_ad_status',
+    operation: 'getListingAdListing',
     description:
       'Every promotion of one listing: its Crossly Sponsored Listings campaigns and Boost, and each marketplace ad (platform, program, status live | pending | paused | ended | failed, campaign, rate, last synced).',
     inputSchema: {

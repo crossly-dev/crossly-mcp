@@ -51,6 +51,7 @@ const COMMAND_ID = { commandId: { type: 'string', description: 'The listing comm
 export const appManagedTools: ToolDef[] = [
   {
     name: 'link_listing',
+    operation: 'createListingLink',
     description:
       'Link ONE live marketplace listing the app already manages into Crossly (idempotent: relinking returns outcome "already_linked"). ' +
       "Direct channel: Crossly holds the seller's own connection and verifies the item by id. Relayed channel: only the app can reach the marketplace, so send a snapshot; Crossly then sends commands (delist/update/relist) to the app. " +
@@ -68,6 +69,7 @@ export const appManagedTools: ToolDef[] = [
   },
   {
     name: 'link_listings_bulk',
+    operation: 'createListingLinkBulk',
     description:
       'Link up to 100 live marketplace listings in one call. Failures are per item in data[] (ok:false with error.code), not an HTTP error; meta counts linked / alreadyLinked / failed. ' +
       FEE + AUTH + 'Pass an idempotencyKey on retries.',
@@ -93,6 +95,7 @@ export const appManagedTools: ToolDef[] = [
   },
   {
     name: 'get_listing_management',
+    operation: 'getListingManagement',
     description:
       'Read the managed-listing record for a Crossly listing: managing app, platform + externalId, channel (direct|relayed), verification (verified|attested|mismatch), open commands, any command needing attention, and crosslyShopFeeBps. Returns { data: null } when the listing is not managed. ' +
       FEE + 'Scope listings:read (app or seller token).',
@@ -106,6 +109,7 @@ export const appManagedTools: ToolDef[] = [
   },
   {
     name: 'unlink_listing',
+    operation: 'createListingUnlink',
     description:
       'Stop the app managing a listing. The listing stays live everywhere; pending commands are cancelled; the Crossly Shop fee ends for future sales. On a relayed link the platform row is kept but Crossly cannot act on it until the seller connects that platform (platformConnection: "not_connected"). ' +
       FEE + 'App token needs listings:manage; a seller token needs listings:write. Pass an idempotencyKey on retries.',
@@ -120,6 +124,7 @@ export const appManagedTools: ToolDef[] = [
   },
   {
     name: 'send_listing_event',
+    operation: 'createListingEvent',
     description:
       'Report ONE marketplace event (item.updated / item.ended / item.sold / item.relisted) for a managed listing. ' +
       'Result status: "applied", "duplicate" (eventId already seen), "stale" (a newer sequence was already applied; ignored, do not retry) or "rejected" (error.code event_invalid). ' +
@@ -137,6 +142,7 @@ export const appManagedTools: ToolDef[] = [
   },
   {
     name: 'send_listing_events',
+    operation: 'createListingEvent2',
     description:
       'Report up to 100 marketplace events at once, each addressed by platform + externalId. Returns one result per event in order (applied | duplicate | stale | rejected). ' +
       FEE + AUTH,
@@ -166,6 +172,7 @@ export const appManagedTools: ToolDef[] = [
   },
   {
     name: 'list_listing_commands',
+    operation: 'listListingCommands',
     description:
       'List the open listing commands Crossly has sent this app (relayed channel): delist, update or relist, with state pending|acked. The poll fallback for the listing.*_requested webhooks. ' +
       'Ack within 15 minutes or the command expires; once acked, complete or fail within 24 hours. ' + FEE + AUTH,
@@ -183,6 +190,7 @@ export const appManagedTools: ToolDef[] = [
   },
   {
     name: 'ack_listing_command',
+    operation: 'createListingCommandAck',
     description: 'Acknowledge a listing command (pending -> acked) to say the app is working on it. Do this within 15 minutes of creation or it expires and the seller is told. ' + AUTH,
     inputSchema: { type: 'object', properties: { ...COMMAND_ID, ...IDEMPOTENCY_PROP }, required: ['commandId'], additionalProperties: false },
     handler: (args) =>
@@ -190,6 +198,7 @@ export const appManagedTools: ToolDef[] = [
   },
   {
     name: 'complete_listing_command',
+    operation: 'createListingCommandComplete',
     description:
       'Report a listing command done on the marketplace (acked -> completed). Pass newExternalId when a relist issued a new marketplace id (eBay). Completing an expired or cancelled command is command_state_conflict. ' + AUTH,
     inputSchema: {
@@ -209,6 +218,7 @@ export const appManagedTools: ToolDef[] = [
   },
   {
     name: 'fail_listing_command',
+    operation: 'createListingCommandFail',
     description:
       'Report a listing command failed (state failed) with a reason the seller will see. Set permanent:true when the app will not retry (e.g. the item no longer exists). ' + AUTH,
     inputSchema: {

@@ -1,23 +1,62 @@
 import { apiDelete, apiGet, apiPatch, apiPost } from '../api.js';
 import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 
+/** shared/saved-views.ts SAVED_VIEW_RESOURCES (keep in step: the tool schema is static JSON). */
+const RESOURCES = [
+  'listings',
+  'inventory',
+  'sales',
+  'orders',
+  'returns',
+  'customers',
+  'inbox',
+  'offers',
+  'automation_runs',
+  'publishing',
+  'issues',
+] as const;
+
+const RESOURCE_WORDS =
+  "'listings' = the crossposted-listings list; 'inventory' = the inventory-item list; 'sales' = the sales list; " +
+  "'orders' = the buyer-order list; 'returns' = the returns list; 'customers' = the customer list; 'inbox' = the " +
+  "message inbox; 'offers' = the offers inbox; 'automation_runs' = the automation runs list; 'publishing' = the " +
+  "publishing queue; 'issues' = the listing issues page.";
+
+const VISIBILITY_PROP = {
+  type: 'string',
+  enum: ['private', 'store'],
+  description:
+    "'private' = only you see the view; 'store' = every teammate working in the same store sees it (the store is " +
+    "the X-Storefront-Id the token works in, else the default store). Only the view's creator, the account owner or " +
+    'a team admin can change it.',
+} as const;
+
+const PINNED_PROP = {
+  type: 'boolean',
+  description:
+    "true = show the view as a tab on its list page, after the page's own status tabs. At most 3 pinned views per " +
+    'page in a store; pinning a fourth is refused (400) until one is unpinned.',
+} as const;
+
 export const savedViewsTools: ToolDef[] = [
   {
     name: 'list_saved_views',
+    operation: 'listSavedViews',
     description:
-      "List the seller's saved view presets (per-resource filter+sort+viewMode combos). Optional `resource` filter narrows " +
-      'to one of listings / inventory / sales / orders / returns. Ordered by sortOrder then name.',
+      "List the saved views you see in the store (per-page filter+sort+viewMode combos): your private views and the " +
+      "store's shared ones. Each row carries visibility, pinned, canEdit and isDefault (YOUR default for that page). " +
+      'Optional `resource` narrows to one list page. Ordered by sortOrder then name. A listings view id can be used ' +
+      "as an automation scope (a repricing assignment's saved_view scope, a workflow find.listings node's viewId).",
     inputSchema: {
       type: 'object',
       properties: {
         resource: {
           type: 'string',
-          enum: ['listings', 'inventory', 'sales', 'orders', 'returns'],
+          enum: [...RESOURCES],
           description:
             'Optional: return only the views saved for one list page. Omit for every resource. ' +
-            "'listings' = the crossposted-listings list; 'inventory' = the inventory-item list; " +
-            "'sales' = the sales list; 'orders' = the buyer-order list; 'returns' = the returns list. " +
-            'Matched exactly against the stored string, so an unknown value returns an empty list ' +
+            RESOURCE_WORDS +
+            ' Matched exactly against the stored string, so an unknown value returns an empty list ' +
             'rather than an error.',
         },
       },
@@ -28,22 +67,24 @@ export const savedViewsTools: ToolDef[] = [
   },
   {
     name: 'create_saved_view',
+    operation: 'createSavedView',
     description:
-      'Create a saved view preset. resource picks which page it belongs to. filters is the filter blob the page already ' +
-      'understands. viewMode is the per-resource display mode (grid/table/etc.). Setting isDefault=true clears any other ' +
-      'default for the same (user, resource) tuple — there\'s at most one default per resource. Pass an idempotencyKey on ' +
+      'Create a saved view in the store. resource picks which page it belongs to. filters is the filter blob the page ' +
+      'already understands. viewMode is the per-resource display mode (grid/table/etc.); layout (listings only) the grid ' +
+      'columns and density. visibility private (default) or store (shared with the team); pinned shows it as a tab (max 3 ' +
+      'per page). isDefault=true makes it YOUR default for that page, clearing your other one. Pass an idempotencyKey on ' +
       'retries.',
     inputSchema: {
       type: 'object',
       properties: {
         resource: {
           type: 'string',
-          enum: ['listings', 'inventory', 'sales', 'orders', 'returns'],
+          enum: [...RESOURCES],
           description:
             'Which list page this view belongs to — required, and it decides which page can ever ' +
-            "recall it. 'listings' = the crossposted-listings list; 'inventory' = the inventory-item " +
-            "list; 'sales' = the sales list; 'orders' = the buyer-order list; 'returns' = the returns " +
-            'list. Also the scope of the one-default-per-resource rule below.',
+            'recall it. ' +
+            RESOURCE_WORDS +
+            ' Also the scope of the one-default-per-page rule below.',
         },
         name: {
           type: 'string',
@@ -70,14 +111,34 @@ export const savedViewsTools: ToolDef[] = [
             "writes 'row' (dense table rows) or 'grid' (photo tiles). Pass null, or omit, to leave " +
             "the page's current display mode alone when the view is applied.",
         },
+        layout: {
+          type: ['object', 'null'],
+          description:
+            "The listings grid layout to restore with the view (resource 'listings' only; other pages ignore it): " +
+            '`columns` (ordered right-hand cells: sku, price, quantity, days_listed, engagement, quality, tags, labels, ' +
+            'updated_at, or `<platform>:price` for a pinned marketplace price, e.g. "ebay:price"), `photo` (boolean), ' +
+            "`density` ('comfortable' | 'compact') and optional `mobileMeta` (up to two of sku, quantity, days_listed, " +
+            'engagement, quality, tags, labels, updated_at: the seller app tile second line). Send the whole layout. ' +
+            "Null, or omit, to leave the seller's current layout alone when the view is applied.",
+          properties: {
+            columns: { type: 'array', items: { type: 'string' }, maxItems: 40, description: 'Ordered right-hand cells, each once.' },
+            photo: { type: 'boolean', description: 'Show the listing photo as the leading cell.' },
+            density: { type: 'string', enum: ['comfortable', 'compact'], description: 'Row height.' },
+            mobileMeta: { type: 'array', items: { type: 'string' }, maxItems: 2, description: 'The app tile second line, up to two fields.' },
+          },
+          required: ['columns', 'photo', 'density'],
+          additionalProperties: false,
+        },
         isDefault: {
           type: 'boolean',
           default: false,
           description:
-            'true = make this the view that loads automatically when the seller opens that page. ' +
-            'The server first clears isDefault on every other view for the same (user, resource), ' +
-            'so there is at most one default per resource. Default false.',
+            'true = make this the view that loads automatically when YOU open that page (defaults ' +
+            'are per teammate). Your other default for the same page in this store is cleared first, ' +
+            'so you have at most one per page. Default false.',
         },
+        visibility: VISIBILITY_PROP,
+        pinned: PINNED_PROP,
         ...IDEMPOTENCY_PROP,
       },
       required: ['resource', 'name'],
@@ -90,17 +151,19 @@ export const savedViewsTools: ToolDef[] = [
   },
   {
     name: 'update_saved_view',
+    operation: 'updateSavedView',
     description:
-      'Update a saved view preset (PATCH). Any subset of name / filters / viewMode / isDefault / sortOrder may be supplied. ' +
-      'Setting isDefault=true clears any other default for the same resource. Pass an idempotencyKey on retries.',
+      'Update a saved view (PATCH). Any subset of name / filters / viewMode / layout / visibility / pinned / sortOrder / ' +
+      'isDefault may be supplied. isDefault alone ("set as my default") works on any view you see; the other fields need ' +
+      "the view's creator, the account owner or a team admin (else 403). Pass an idempotencyKey on retries.",
     inputSchema: {
       type: 'object',
       properties: {
         id: {
           type: 'string',
           description:
-            'UUID of the saved view to update, from list_saved_views. Must belong to the calling ' +
-            "seller — anything else 404s. The view's `resource` cannot be changed; create a new view " +
+            'UUID of the saved view to update, from list_saved_views. Must be a view the caller ' +
+            "sees in the store — anything else 404s. The view's `resource` cannot be changed; create a new view " +
             'to move a filter set to another page.',
         },
         name: {
@@ -124,13 +187,33 @@ export const savedViewsTools: ToolDef[] = [
             "or 'grid' (photo tiles). Pass null to clear it so applying the view leaves the page's " +
             'display mode alone. Omit to keep the existing value.',
         },
+        layout: {
+          type: ['object', 'null'],
+          description:
+            "The listings grid layout to restore with the view (resource 'listings' only; other pages ignore it): " +
+            '`columns` (ordered right-hand cells: sku, price, quantity, days_listed, engagement, quality, tags, labels, ' +
+            'updated_at, or `<platform>:price` for a pinned marketplace price, e.g. "ebay:price"), `photo` (boolean), ' +
+            "`density` ('comfortable' | 'compact') and optional `mobileMeta` (up to two of sku, quantity, days_listed, " +
+            'engagement, quality, tags, labels, updated_at: the seller app tile second line). Send the whole layout. ' +
+            "Null, or omit, to leave the seller's current layout alone when the view is applied.",
+          properties: {
+            columns: { type: 'array', items: { type: 'string' }, maxItems: 40, description: 'Ordered right-hand cells, each once.' },
+            photo: { type: 'boolean', description: 'Show the listing photo as the leading cell.' },
+            density: { type: 'string', enum: ['comfortable', 'compact'], description: 'Row height.' },
+            mobileMeta: { type: 'array', items: { type: 'string' }, maxItems: 2, description: 'The app tile second line, up to two fields.' },
+          },
+          required: ['columns', 'photo', 'density'],
+          additionalProperties: false,
+        },
         isDefault: {
           type: 'boolean',
           description:
-            'true = make this the auto-loading view for its resource, clearing isDefault on every ' +
-            'other view of the same resource first (at most one default per resource). false = stop ' +
-            'being the default, leaving that resource with none. Omit to leave as-is.',
+            'true = make this YOUR auto-loading view for its page, clearing your other default for ' +
+            'that page in this store (defaults are per teammate). false = stop it being your default, ' +
+            'leaving that page with none for you. Omit to leave as-is.',
         },
+        visibility: VISIBILITY_PROP,
+        pinned: PINNED_PROP,
         sortOrder: {
           type: 'integer',
           description:
@@ -153,6 +236,7 @@ export const savedViewsTools: ToolDef[] = [
   },
   {
     name: 'delete_saved_view',
+    operation: 'deleteSavedView',
     description: 'Delete a saved view preset by id. Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',

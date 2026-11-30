@@ -11,6 +11,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const catalogMatchesTools: ToolDef[] = [
   {
     name: 'list_catalog_matches',
+    operation: 'listCatalogMatches',
     description:
       "List pending catalog-match suggestions across the seller's inventory: items that look like a Crossly " +
       'catalog product (by photo, title and brand, or by an identifier that matched several products). Each has ' +
@@ -35,6 +36,7 @@ export const catalogMatchesTools: ToolDef[] = [
   },
   {
     name: 'get_item_catalog_matches',
+    operation: 'getInventoryCatalogMatch',
     description:
       "One inventory item's catalog link: the confirmed catalog product (if linked) and any pending suggestions.",
     inputSchema: {
@@ -48,6 +50,7 @@ export const catalogMatchesTools: ToolDef[] = [
   },
   {
     name: 'refresh_item_catalog_matches',
+    operation: 'createInventoryCatalogMatchRefresh',
     description:
       'Run catalog matching for one inventory item now. A UPC / style code / catalogue number that resolves to ' +
       'exactly one product links the item automatically; otherwise likely products come back as suggestions for ' +
@@ -70,6 +73,7 @@ export const catalogMatchesTools: ToolDef[] = [
   },
   {
     name: 'confirm_catalog_match',
+    operation: 'createCatalogMatchConfirm',
     description:
       'Confirm a catalog-match suggestion the SELLER has agreed is the same product. Links the item to the ' +
       'catalog product (sets its market_sku_id), after which sold comps and market pricing use that product. ' +
@@ -92,6 +96,7 @@ export const catalogMatchesTools: ToolDef[] = [
   },
   {
     name: 'dismiss_catalog_match',
+    operation: 'createCatalogMatchDismiss',
     description:
       'Dismiss a catalog-match suggestion (not the same product). That product is never suggested for the item again.',
     inputSchema: {

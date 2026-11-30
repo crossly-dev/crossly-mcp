@@ -20,12 +20,14 @@ const q = (args: Record<string, unknown>) => Object.fromEntries(Object.entries(a
 export const vaultMarketsP2pTools: ToolDef[] = [
   {
     name: 'get_p2p_loans_dashboard',
+    operation: 'getVaultMarketP2pDashboard',
     description: 'Peer-to-peer vault loans at a glance: as a borrower what you owe now (principal plus interest to the second) and daily interest; as a lender what you are owed; called loans on each side; your open offers and the cash they still offer; the gates (custody, lending) and the rules (refinancing auction hours, rate ceiling, size bounds, call grace).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/p2p/dashboard'),
   },
   {
     name: 'list_p2p_loan_offers',
+    operation: 'listVaultMarketP2pOffers',
     description: 'The open P2P loan offers book, lowest rate first: cents per loan, rate (bps a year), loans left, expiry, and the item (book key) or one unit each lends against. Lender identities are never shown.',
     inputSchema: {
       type: 'object',
@@ -39,12 +41,14 @@ export const vaultMarketsP2pTools: ToolDef[] = [
   },
   {
     name: 'list_my_p2p_loan_offers',
+    operation: 'listVaultMarketP2pOfferMine',
     description: 'Your own P2P loan offers, newest first, with status (open, filled, cancelled, expired) and how many loans each has funded.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/p2p/offers/mine'),
   },
   {
     name: 'create_p2p_loan_offer',
+    operation: 'createVaultMarketP2pOffer',
     description: 'Offer to lend to other collectors against their vault units: principalCents per loan at aprBps a year, against an item (bookKey) or one unit (vaultItemId), for up to maxLoans loans. Nothing is held: the custodian pays from your own account when a borrower takes it. You can call a loan after a day; if it is not repaid or refinanced by the end of the ~30 hour auction, the unit becomes yours. Needs a verified ID, an active Vault Markets account and the current lending terms.',
     inputSchema: {
       type: 'object',
@@ -64,12 +68,14 @@ export const vaultMarketsP2pTools: ToolDef[] = [
   },
   {
     name: 'cancel_p2p_loan_offer',
+    operation: 'createVaultMarketP2pOfferCancel',
     description: 'Withdraw one of your open P2P loan offers. Loans already taken from it carry on.',
     inputSchema: { type: 'object', properties: { offerId: { type: 'string', description: 'The offer id (uuid).' } }, required: ['offerId'], additionalProperties: false },
     handler: (args) => { const { offerId } = args as { offerId: string }; return apiPost(`/v1/vault-markets/p2p/offers/${encodeURIComponent(offerId)}/cancel`, {}); },
   },
   {
     name: 'take_p2p_loan_offer',
+    operation: 'createVaultMarketP2pOfferTake',
     description: 'Borrow from another collector: take a P2P loan offer against one of your stored vault units. The unit is pledged (it cannot be listed, lent or withdrawn) and the principal is paid into your custodian account. Interest accrues by the second; repay any time. If the lender calls it and nobody refinances it and you do not repay within about 30 hours, the unit goes to the lender. Needs a verified ID, an active account and the current lending terms.',
     inputSchema: {
       type: 'object',
@@ -85,12 +91,14 @@ export const vaultMarketsP2pTools: ToolDef[] = [
   },
   {
     name: 'get_my_p2p_units',
+    operation: 'listVaultMarketP2pUnits',
     description: 'Your vault units for P2P borrowing: whether each can be pledged now (and why not), the best offers covering it (lowest rate first), and its P2P loan when it has one.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/p2p/units'),
   },
   {
     name: 'list_my_p2p_loans',
+    operation: 'listVaultMarketP2pLoans',
     description: 'Your P2P loans: what is owed now, daily interest, status, the refinancing auction when called (rate now, payoff now, end time) and the item mark for information only (no price ever triggers anything on these loans).',
     inputSchema: {
       type: 'object',
@@ -104,12 +112,14 @@ export const vaultMarketsP2pTools: ToolDef[] = [
   },
   {
     name: 'get_p2p_loan',
+    operation: 'getVaultMarketP2pLoan',
     description: 'One P2P loan with its money log (fund, repay, refinance and their custodian status). A loan in a running refinancing auction can be read by any lender, without the log.',
     inputSchema: LOAN_ID,
     handler: (args) => { const { loanId } = args as { loanId: string }; return apiGet(`/v1/vault-markets/p2p/loans/${encodeURIComponent(loanId)}`); },
   },
   {
     name: 'repay_p2p_loan',
+    operation: 'createVaultMarketP2pLoanRepay',
     description: 'Borrower: repay a P2P loan from your custodian account to the lender. Without amountCents, in full: principal plus interest to the second, and the unit is free once the custodian has the payment. With amountCents below what is owed, a part payment: interest first, then principal; it must be at least the interest owed now and at least $1, and the loan stays open on the principal left.',
     inputSchema: {
       type: 'object',
@@ -125,18 +135,21 @@ export const vaultMarketsP2pTools: ToolDef[] = [
   },
   {
     name: 'call_p2p_loan',
+    operation: 'createVaultMarketP2pLoanCall',
     description: 'Lender: call a P2P loan (once it is a day old). A refinancing auction runs for about 30 hours, the rate a new lender gets climbing to the ceiling. Repaid or refinanced, you are paid in full; neither by the end, the unit moves to your vault.',
     inputSchema: LOAN_ID,
     handler: (args) => { const { loanId } = args as { loanId: string }; return apiPost(`/v1/vault-markets/p2p/loans/${encodeURIComponent(loanId)}/call`, {}); },
   },
   {
     name: 'cancel_p2p_loan_call',
+    operation: 'createVaultMarketP2pLoanCancelCall',
     description: 'Lender: take back your call on a P2P loan before any other lender has taken it over. The refinancing auction stops and the loan carries on as before on its terms.',
     inputSchema: LOAN_ID,
     handler: (args) => { const { loanId } = args as { loanId: string }; return apiPost(`/v1/vault-markets/p2p/loans/${encodeURIComponent(loanId)}/cancel-call`, {}); },
   },
   {
     name: 'open_p2p_refi_auction',
+    operation: 'createVaultMarketP2pLoanRefiAuction',
     description: 'Borrower: look for a cheaper lender for your P2P loan. A refinancing auction runs; the yearly rate a new lender gets climbs from startAprBps to just under your loan rate now, so the first lender to take it gives you the lowest rate anyone would. They pay your lender off and the loan carries on at that rate. If nobody takes it by the end, nothing changes.',
     inputSchema: {
       type: 'object',
@@ -152,18 +165,21 @@ export const vaultMarketsP2pTools: ToolDef[] = [
   },
   {
     name: 'cancel_p2p_refi_auction',
+    operation: 'createVaultMarketP2pLoanRefiAuctionCancel',
     description: 'Borrower: stop looking for a cheaper lender for your P2P loan before anyone has taken it over. The loan carries on unchanged.',
     inputSchema: LOAN_ID,
     handler: (args) => { const { loanId } = args as { loanId: string }; return apiPost(`/v1/vault-markets/p2p/loans/${encodeURIComponent(loanId)}/refi-auction/cancel`, {}); },
   },
   {
     name: 'list_p2p_refinancing_auctions',
+    operation: 'listVaultMarketP2pAuctions',
     description: 'Running P2P refinancing auctions, soonest to end first: lender calls (auction) and borrowers looking for a cheaper lender (refiAuction). The payoff now in cents, the yearly rate a new lender gets now (bps), when it ends, and the item.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/p2p/auctions'),
   },
   {
     name: 'refinance_p2p_loan',
+    operation: 'createVaultMarketP2pLoanRefinance',
     description: 'Take over a P2P loan in a refinancing auction (a lender call or a borrower search for a cheaper lender): you pay the old lender everything owed now from your custodian account, and it becomes your loan to the same borrower at the auction rate now. Needs a verified ID, an active account and the current lending terms.',
     inputSchema: {
       type: 'object',

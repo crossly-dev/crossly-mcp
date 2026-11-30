@@ -56,6 +56,18 @@ describe('billing tools', () => {
     expect(calls).toEqual([{ verb: 'GET', path: '/v1/billing/usage', query: {}, store: STORE }]);
   });
 
+  it('get_billing_usage_policy reads the named store', async () => {
+    await tool('get_billing_usage_policy').handler({ storefrontId: STORE });
+    expect(calls).toEqual([{ verb: 'GET', path: '/v1/billing/usage-policy', query: {}, store: STORE }]);
+  });
+
+  it('set_billing_usage_policy PUTs the choice with the store as the header', async () => {
+    await tool('set_billing_usage_policy').handler({ storefrontId: STORE, atLimit: 'pause_low_priority' });
+    expect(calls).toEqual([
+      { verb: 'PUT', path: '/v1/billing/usage-policy', body: { atLimit: 'pause_low_priority' }, store: STORE },
+    ]);
+  });
+
   it('list_invoices passes the filters as the query and the store as the header', async () => {
     await tool('list_invoices').handler({ storefrontId: STORE, status: 'paid', from: '2026-01-01', min: 500, cursor: 'c1' });
     expect(calls).toEqual([

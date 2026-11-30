@@ -4,6 +4,7 @@ import { ToolDef } from '../types.js';
 export const cbxRewardAdCredit: ToolDef[] = [
   {
     name: 'get_cbx_ad_credit',
+    operation: 'getCbxAdCredit',
     description:
       'Unspent advertising budget, in cents. Advertising is payable in CBX and NOTHING ELSE — '
       + 'there is no dollar path. The budget is denominated in dollars, priced when the payment '
@@ -16,6 +17,7 @@ export const cbxRewardAdCredit: ToolDef[] = [
   },
   {
     name: 'quote_cbx_ad_credit',
+    operation: 'createCbxAdCreditQuote',
     description:
       'How much advertising a given number of tokens buys. Credit is 1:1 with market value at '
       + 'confirmation — with CBX the only way to pay, there is nothing to discount against.',
@@ -33,6 +35,7 @@ export const cbxRewardAdCredit: ToolDef[] = [
   },
   {
     name: 'purchase_cbx_ad_credit',
+    operation: 'createCbxAdCreditPurchase',
     description:
       'Claim an advertising budget against a CBX transfer the advertiser already sent. '
       + 'They transfer to the merchant\'s reserve themselves and present the signature; the '
@@ -53,6 +56,7 @@ export const cbxRewardAdCredit: ToolDef[] = [
   },
   {
     name: 'spend_cbx_ad_credit',
+    operation: 'createCbxAdCreditSpend',
     description:
       'Consume advertising budget for a billing period. Spends what the balance covers and '
       + 'reports the rest as shortfallCents — the campaign should stop there rather than '

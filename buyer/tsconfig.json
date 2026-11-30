@@ -1,14 +1,15 @@
 {
+  // Complete on purpose: a public package builds outside the monorepo (no `extends`;
+  // tools/ci/check-standalone-packages.mjs). The shared options match ../../tsconfig.base.json (read its notes).
   "compilerOptions": {
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": [
-      "ES2022"
-    ],
+    "lib": ["ES2022"],
     "strict": true,
     "noUnusedLocals": true,
     "esModuleInterop": true,
+    "incremental": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
@@ -17,11 +18,8 @@
     "sourceMap": true,
     "outDir": "./dist",
     "rootDir": "./src",
-    "types": [
-      "node"
-    ]
+    // tsgo (TS 7) includes no @types by default; vitest 2's typings used to pull node in implicitly.
+    "types": ["node"]
   },
-  "include": [
-    "src/**/*"
-  ]
+  "include": ["src/**/*"]
 }

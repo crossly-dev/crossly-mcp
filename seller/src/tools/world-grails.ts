@@ -10,6 +10,7 @@ const ids = { type: 'array', items: { type: 'string' }, maxItems: 400 } as const
 export const worldGrailsTools: ToolDef[] = [
   {
     name: 'match_world_grails',
+    operation: 'createWorldGrailMatch',
     description:
       'Grail glints in Crossly World: given ids on show (listingIds, inventoryIds, skuIds -- catalogue market SKUs), returns the ones the caller ' +
       'already wants: an open bid, a watched or wishlisted listing (or one selling the same SKU), a market watch, or a card their deck is missing. Read-only.',

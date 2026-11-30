@@ -23,6 +23,7 @@ const ADDRESS_SCHEMA = {
 export const geoTools: ToolDef[] = [
   {
     name: 'search_metro_areas',
+    operation: 'listReferenceMetros',
     description:
       'Search US metro areas for a metro location rule: Combined Statistical Areas (3-digit CSA codes, the whole ' +
       'commuting region) first, then Core-Based Statistical Areas (5-digit CBSA codes). At most 20. Use the result ' +
@@ -42,6 +43,7 @@ export const geoTools: ToolDef[] = [
   },
   {
     name: 'lookup_postal_code',
+    operation: 'getReferencePostal',
     description:
       "A postal code's canonical shape (GB sw1a1aa → SW1A 1AA) and whether it is valid there; for a US ZIP also " +
       'the state, county FIPS and metro areas (cbsa/csa with titles). Territories come back as country US with ' +
@@ -63,6 +65,7 @@ export const geoTools: ToolDef[] = [
   },
   {
     name: 'check_ship_to_location',
+    operation: 'createGeoLocationCheck',
     description:
       'Would a shipping policy ship to an address? Exactly the verdict checkout reaches. Pass `policy` (an unsaved ' +
       'draft shipping body, e.g. with `locationRules`) or `presetId` (one of your shipping presets); with neither, ' +
@@ -91,6 +94,7 @@ export const geoTools: ToolDef[] = [
   },
   {
     name: 'list_marketplace_policy_management',
+    operation: 'listConnectionPolicyManagement',
     description:
       'Every connected eBay and Etsy account with whether Crossly manages its policies. Unmanaged (the default), ' +
       "Crossly never overwrites the account's own eBay Seller Hub policies or Etsy shipping profiles; your default " +
@@ -102,6 +106,7 @@ export const geoTools: ToolDef[] = [
   },
   {
     name: 'set_marketplace_policy_management',
+    operation: 'updateConnectionPolicyManagement',
     description:
       'Turn "Manage my policies from Crossly" on or off for one eBay or Etsy account. On: Crossly keeps that ' +
       "account's policies (eBay) or shipping profiles (Etsy) in step with your default presets, overwriting edits " +
@@ -126,6 +131,7 @@ export const geoTools: ToolDef[] = [
   },
   {
     name: 'list_marketplace_policy_options',
+    operation: 'getConnectionPolicyManagementOption',
     description:
       'The live choices a marketplace policy field offers for one managed connection, for a preset’s ' +
       '`policy.platformFields.<platform>` (e.g. Allegro delivery methods: source "delivery-methods"; Trade Me carrier ' +

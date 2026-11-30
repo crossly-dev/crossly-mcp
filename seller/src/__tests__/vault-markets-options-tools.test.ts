@@ -32,8 +32,8 @@ describe('fractional options tools', () => {
     calls.length = 0;
     const order = { contractId: 'c1', side: 'buy', quantity: 0.5, quoteMode: 'iv', iv: 0.6 };
     await tool('get_vault_options_overview').handler({});
-    await tool('get_vault_option_chain').handler({ underlying: 'a:b/c', expiry: '2026-10-30' });
-    await tool('get_vault_option_implied_vol').handler({ underlying: 'pokemon' });
+    await tool('get_hub_vault_option_chain').handler({ underlying: 'a:b/c', expiry: '2026-10-30' });
+    await tool('get_hub_vault_option_implied_vol').handler({ underlying: 'pokemon' });
     await tool('get_vault_option_contract').handler({ contractId: 'c 1' });
     await tool('get_vault_option_book').handler({ contractId: 'c1', levels: 5 });
     await tool('list_vault_option_daily_prices').handler({ contractId: 'c1' });

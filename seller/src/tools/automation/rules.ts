@@ -13,6 +13,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from '../types.js';
 export const automationRules: ToolDef[] = [
   {
     name: 'list_automation_rules',
+    operation: 'listAutomationRules',
     description:
       'List the seller\'s automation rules (e.g. "every 12h re-share my top 50 Poshmark closet items", ' +
       '"auto-decline offers below 60% of asking", "send a thank-you message after every sale"). ' +
@@ -28,10 +29,11 @@ export const automationRules: ToolDef[] = [
   },
   {
     name: 'create_automation_rule',
+    operation: 'createAutomationRule',
     description:
       'Create a new automation rule: triggerType decides WHEN it fires, the optional conditionType gates ' +
       'WHETHER the action runs, actionType decides WHAT happens. All three are dotted catalog ids — call ' +
-      'get_automation_catalog first and read each entry\'s configSchema, because the matching *Config object ' +
+      "get_automation_catalog first and read each entry's configSchema, because the matching *Config object " +
       'is validated against it. NOTE: this create path stores the row without computing nextRunAt, so a ' +
       'schedule.* rule does not start ticking until it is armed by update_automation_rule, ' +
       'toggle_automation_rule or run_automation_rule_now. Event-driven triggers (listing.sold, ' +
@@ -42,7 +44,7 @@ export const automationRules: ToolDef[] = [
         name: {
           type: 'string',
           maxLength: 120,
-          description: 'Human-readable rule name shown in the seller\'s automation list. 1–120 characters.',
+          description: "Human-readable rule name shown in the seller's automation list. 1–120 characters.",
         },
         triggerType: {
           type: 'string',
@@ -80,7 +82,7 @@ export const automationRules: ToolDef[] = [
             '"inbox.archive_scam". Lifecycle: "listing.auto_relist", "listing.delist", ' +
             '"listing.archive_stale", "listing.expand_platforms", "listing.update_field", ' +
             '"listing.add_tag", "order.cancel", "account.toggle_vacation". Notifications: "notify.slack", ' +
-            '"notify.discord", "notify.telegram", "notify.webhook", "notify.email_user".',
+            '"notify.discord", "notify.basecamp", "notify.telegram", "notify.webhook", "notify.email_user".',
         },
         actionConfig: {
           type: 'object',
@@ -93,7 +95,7 @@ export const automationRules: ToolDef[] = [
             'CENTS; strategy is undercut_lowest | match_market | scheduled_decay | raise_back | sold_median, and ' +
             '{ strategy: "sold_median", percentile: "median", requireApproval: true } with triggerType ' +
             'listing.age_reached { ageDays: 30 } drops a still-unsold listing to what the same catalog product sold ' +
-            'for — down only, holding when the listing has no market SKU or too few sales); { integrationId, template } for notify.slack / notify.discord / notify.webhook, where ' +
+            'for — down only, holding when the listing has no market SKU or too few sales); { integrationId, template } for notify.slack / notify.discord / notify.basecamp / notify.webhook, where ' +
             'integrationId is a notification_integrations UUID from list_notification_integrations and the ' +
             'template supports {{listingTitle}} / {{price}} / {{buyerName}} / {{platform}} / {{saleAmount}}.',
         },
@@ -140,6 +142,7 @@ export const automationRules: ToolDef[] = [
   },
   {
     name: 'get_automation_rule',
+    operation: 'getAutomationRule',
     description: 'Get a single automation rule by id, with its full trigger / condition / action config.',
     inputSchema: {
       type: 'object',
@@ -149,11 +152,11 @@ export const automationRules: ToolDef[] = [
       required: ['id'],
       additionalProperties: false,
     },
-    handler: (args) =>
-      apiGet(`/v1/automation/rules/${encodeURIComponent(args.id as string)}`),
+    handler: (args) => apiGet(`/v1/automation/rules/${encodeURIComponent(args.id as string)}`),
   },
   {
     name: 'update_automation_rule',
+    operation: 'updateAutomationRule',
     description:
       'Full-replace update of an automation rule (PUT). Body shape mirrors create — pass every field, because ' +
       'omitted ones are not preserved. Unlike create, this path validates triggerType / conditionType / ' +
@@ -234,6 +237,7 @@ export const automationRules: ToolDef[] = [
   },
   {
     name: 'toggle_automation_rule',
+    operation: 'createAutomationRuleToggle',
     description:
       'Flip an automation rule between active and inactive. Schedule-trigger rules also get their nextRunAt recomputed when ' +
       'flipping back to active. Pass an idempotencyKey on retries.',
@@ -260,6 +264,7 @@ export const automationRules: ToolDef[] = [
   },
   {
     name: 'run_automation_rule_now',
+    operation: 'createAutomationRuleRunNow',
     description:
       'Fire an automation rule immediately, regardless of its trigger. Useful for "test this rule" workflows. Returns the ' +
       "queued jobId. Updates lastRunAt + runCount on the rule. Pass an idempotencyKey on retries — but note that 'run-now' " +
@@ -287,6 +292,7 @@ export const automationRules: ToolDef[] = [
   },
   {
     name: 'delete_automation_rule',
+    operation: 'deleteAutomationRule',
     description:
       'Permanently delete an automation rule. Past actions it took remain in the audit log. ' +
       'If you just want to pause a rule, toggle_automation_rule (or update it to isActive=false) instead. ' +
@@ -308,6 +314,7 @@ export const automationRules: ToolDef[] = [
   },
   {
     name: 'list_automation_runs',
+    operation: 'listAutomationRuns',
     description:
       'Per-fire log for automation rules and workflow chains. Each row carries status (success / partial / ' +
       'failure / skipped), actionType, durationMs, errorMessage (when failed), and a summary jsonb. Filter by ' +

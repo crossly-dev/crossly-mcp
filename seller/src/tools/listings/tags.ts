@@ -8,6 +8,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from '../types.js';
 export const listingsTags: ToolDef[] = [
   {
     name: 'list_listing_tags',
+    operation: 'listListingTags',
     description:
       "The seller's listing tags with how many listings carry each, most used first. `q` filters by substring. " +
       'Use it before tagging so new tags reuse the existing spelling.',
@@ -29,6 +30,7 @@ export const listingsTags: ToolDef[] = [
   },
   {
     name: 'suggest_listing_tags',
+    operation: 'listListingTagSuggest',
     description:
       'Deterministic tag suggestions for one listing (brand, category path, size, condition, colors, marketplace ' +
       "style tags, era words like 90s / y2k / vintage in the title), minus tags it has. `known` = the seller already " +
@@ -43,6 +45,7 @@ export const listingsTags: ToolDef[] = [
   },
   {
     name: 'bulk_tag_listings',
+    operation: 'createListingTagBulk',
     description:
       'Add and/or remove tags on many listings at once (only the seller\'s own count). Removes apply first, then ' +
       'adds the missing ones up to 30 a listing. dryRun=true reports matched / changed / capped and the tags on the ' +
@@ -70,6 +73,7 @@ export const listingsTags: ToolDef[] = [
   },
   {
     name: 'rename_listing_tag',
+    operation: 'createListingTagRename',
     description:
       'Rename a tag on every listing. When a listing already carries `to` (any case) the two merge into one. ' +
       'Storefront rails pointing at the old tag must be repointed by the seller.',
@@ -90,6 +94,7 @@ export const listingsTags: ToolDef[] = [
   },
   {
     name: 'delete_listing_tag',
+    operation: 'deleteListingTag',
     description: 'Remove a tag (any case) from every listing of the seller. Confirm with the seller first.',
     inputSchema: {
       type: 'object',

@@ -4,6 +4,7 @@ import { ToolDef } from './types.js';
 export const taxonomyTools: ToolDef[] = [
   {
     name: 'list_platform_categories',
+    operation: 'getTaxonomyCategory',
     description:
       'Top-level categories for a marketplace. eBay + Etsy return live taxonomy from the platform; cookie platforms ' +
       '(Poshmark, Mercari, Depop, Grailed, Vinted, Whatnot, Vestiaire, OfferUp, Facebook, Curtsy) return the static ' +
@@ -25,6 +26,7 @@ export const taxonomyTools: ToolDef[] = [
   },
   {
     name: 'list_platform_category_children',
+    operation: 'getTaxonomyCategoryChildren',
     description:
       'One level of children under a category node. Walks deeper into the platform taxonomy. eBay nodes are string ' +
       'ids; Etsy nodes are numeric ids; cookie platforms typically return [] (no real tree).',
@@ -62,6 +64,7 @@ export const taxonomyTools: ToolDef[] = [
   },
   {
     name: 'get_platform_category_aspects',
+    operation: 'getTaxonomyCategoryAspect',
     description:
       'Item-specific aspects (eBay) / properties (Etsy) / hard-coded enums (cookie platforms) for a category. Each ' +
       'aspect carries: name, required, dataType, selectionOnly, enumValues (when constrained), cardinality. The ' +
@@ -97,6 +100,7 @@ export const taxonomyTools: ToolDef[] = [
   },
   {
     name: 'suggest_platform_categories',
+    operation: 'listTaxonomySuggest',
     description:
       'Reverse lookup — suggest categories for a search phrase (a listing title works). eBay uses its Taxonomy API; ' +
       "Poshmark, Mercari, Depop, Grailed, Vinted, Whatnot, Vestiaire, OfferUp, Facebook and Curtsy search Crossly's " +
@@ -125,6 +129,7 @@ export const taxonomyTools: ToolDef[] = [
   },
   {
     name: 'get_platform_required_fields',
+    operation: 'getTaxonomyRequiredField',
     description:
       'Normalized listing schema for a platform — the union of master fields (title/description/price/condition/' +
       'images/brand/size/color) and platform-specific overrides (e.g. Poshmark department, Mercari shipping class). ' +
@@ -159,6 +164,7 @@ export const taxonomyTools: ToolDef[] = [
   },
   {
     name: 'search_ebay_charities',
+    operation: 'listTaxonomyEbayCharities',
     description:
       'Search the eBay for Charity directory by name or keyword. Each result has `charityOrgId`, `name`, ' +
       '`missionStatement`, `location` and `website`. To make an eBay listing donate part of its sale, send the ' +

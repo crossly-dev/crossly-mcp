@@ -14,6 +14,7 @@ const BLOCKHASH = { type: 'string', description: 'A recent Solana blockhash from
 export const web3LaunchToolsTools: ToolDef[] = [
   {
     name: 'get_web3_launch_tools',
+    operation: 'getWeb3LaunchTool',
     description: "A launch's creator tools: allowlist size and root (and whether the contract has it yet), uploaded art and whether it is revealed, supply minted.",
     inputSchema: { type: 'object', properties: { id: ID }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -23,6 +24,7 @@ export const web3LaunchToolsTools: ToolDef[] = [
   },
   {
     name: 'set_web3_launch_allowlist',
+    operation: 'updateWeb3LaunchAllowlist',
     description: 'Replace the wallets allowed in the early phase (up to 10,000). On a live EVM launch the answer carries rootTx, the setAllowlistRoot transaction for the owner wallet to send.',
     inputSchema: {
       type: 'object',
@@ -37,6 +39,7 @@ export const web3LaunchToolsTools: ToolDef[] = [
   },
   {
     name: 'get_web3_launch_allowlist_root_tx',
+    operation: 'getWeb3LaunchAllowlistRootTx',
     description: "The setAllowlistRoot transaction for the allowlist Crossly holds, for a live EVM launch: { chain, from, to, data }.",
     inputSchema: { type: 'object', properties: { id: ID }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -46,6 +49,7 @@ export const web3LaunchToolsTools: ToolDef[] = [
   },
   {
     name: 'add_web3_launch_art',
+    operation: 'createWeb3LaunchArt',
     description: 'Append per-token art before the reveal, up to the supply. Until the reveal every token shows the launch placeholder.',
     inputSchema: {
       type: 'object',
@@ -75,6 +79,7 @@ export const web3LaunchToolsTools: ToolDef[] = [
   },
   {
     name: 'reveal_web3_launch',
+    operation: 'createWeb3LaunchReveal',
     description: "Reveal a launch's art: one random offset maps every token to its asset for good (nobody can aim a rare one at a chosen token).",
     inputSchema: { type: 'object', properties: { id: ID }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -84,6 +89,7 @@ export const web3LaunchToolsTools: ToolDef[] = [
   },
   {
     name: 'plan_web3_launch_airdrop',
+    operation: 'createWeb3LaunchAirdrop',
     description: 'Plan an airdrop of free NFTs (one each, up to 500) to a list and/or the holders of a collection. Returns the transactions for the owner wallet; no payment moves.',
     inputSchema: {
       type: 'object',
@@ -102,6 +108,7 @@ export const web3LaunchToolsTools: ToolDef[] = [
   },
   {
     name: 'list_web3_solana_tensor_bids',
+    operation: 'getWeb3SolanaCollectionTensorBid',
     description: "A Solana collection's Tensor bids (collection-wide and by trait), best first. Needs your Tensor key in Settings.",
     inputSchema: { type: 'object', properties: { collection: SOL('The collection') }, required: ['collection'], additionalProperties: false },
     handler: (args) => {
@@ -111,6 +118,7 @@ export const web3LaunchToolsTools: ToolDef[] = [
   },
   {
     name: 'place_web3_solana_tensor_bid',
+    operation: 'createWeb3SolanaTensorBidPlaceTx',
     description: 'Build a Tensor bid on any NFT of a Solana collection (or only ones with a trait) for your Solana wallet to sign.',
     inputSchema: {
       type: 'object',
@@ -130,6 +138,7 @@ export const web3LaunchToolsTools: ToolDef[] = [
   },
   {
     name: 'accept_web3_solana_tensor_bid',
+    operation: 'createWeb3SolanaTensorBidAcceptTx',
     description: 'Build the transaction that sells one of your Solana NFTs into a Tensor bid, never below minLamports.',
     inputSchema: {
       type: 'object',
@@ -141,6 +150,7 @@ export const web3LaunchToolsTools: ToolDef[] = [
   },
   {
     name: 'cancel_web3_solana_tensor_bid',
+    operation: 'createWeb3SolanaTensorBidCancelTx',
     description: 'Build the transaction that cancels your Tensor bid.',
     inputSchema: {
       type: 'object',
@@ -152,6 +162,7 @@ export const web3LaunchToolsTools: ToolDef[] = [
   },
   {
     name: 'confirm_web3_solana_tensor_bid',
+    operation: 'createWeb3SolanaTensorBidConfirm',
     description: 'After your wallet sends a Tensor bid place, cancel or accept transaction and it confirms: checks it on chain and records it in your Activity. Accept needs listings:write; place and cancel need buyer:offers:write.',
     inputSchema: {
       type: 'object',

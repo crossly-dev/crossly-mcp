@@ -9,6 +9,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 export const marketplaceCatalogTools: ToolDef[] = [
   {
     name: 'list_marketplaces',
+    operation: 'listPlatforms',
     description:
       'List every marketplace the seller can connect, each in exactly one state: "connect" (Crossly\'s app or a ' +
       'cookie platform: connect normally), "own_app" (connect with the seller\'s own developer app or seller keys; ' +

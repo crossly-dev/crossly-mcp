@@ -17,6 +17,7 @@ const ID_ONLY = (what: string): ToolDef['inputSchema'] => ({ type: 'object', pro
 export const vaultMarketsCreditTools: ToolDef[] = [
   {
     name: 'list_vault_markets_credit',
+    operation: 'listVaultMarketCredit',
     description: 'Your vault loans and advances: what is owed, interest accrued (in cents), loan-to-value, the liquidation line and the collateral value it is called at.',
     inputSchema: {
       type: 'object',
@@ -33,6 +34,7 @@ export const vaultMarketsCreditTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_credit',
+    operation: 'getVaultMarketCredit',
     description: 'One loan or advance with its pledged units and its money log (draws, interest, repayments, sale proceeds).',
     inputSchema: ID_ONLY('Loan or advance'),
     handler: (args) => {
@@ -42,6 +44,7 @@ export const vaultMarketsCreditTools: ToolDef[] = [
   },
   {
     name: 'repay_vault_markets_credit',
+    operation: 'createVaultMarketCreditRepay',
     description: 'Repay a loan or advance from your custodian account, interest first. Leave amountCents out to repay everything. Repaid in full, the items are free.',
     inputSchema: {
       type: 'object',
@@ -60,6 +63,7 @@ export const vaultMarketsCreditTools: ToolDef[] = [
   },
   {
     name: 'quote_vault_markets_loan',
+    operation: 'getVaultMarketLoanQuote',
     description: "How much you can borrow against vault units: each unit's tier, mark (in cents) and limit, the pool's rate and yours.",
     inputSchema: { type: 'object', properties: { vaultItemIds: { ...UNIT_IDS('Units to quote'), description: 'Optional: up to 50 vault unit ids (uuids) to quote. Leave out to quote every stored unit you hold.' } }, additionalProperties: false },
     handler: (args) => {
@@ -69,6 +73,7 @@ export const vaultMarketsCreditTools: ToolDef[] = [
   },
   {
     name: 'open_vault_markets_loan',
+    operation: 'createVaultMarketLoan',
     description: 'Borrow against stored vault units: they are pledged (no listing, lending or withdrawal) and the market pool lends amountCents into your custodian account. Needs a verified ID.',
     inputSchema: {
       type: 'object',
@@ -83,6 +88,7 @@ export const vaultMarketsCreditTools: ToolDef[] = [
   },
   {
     name: 'pledge_vault_markets_loan_units',
+    operation: 'createVaultMarketLoanUnit',
     description: 'Pledge more stored units to a loan (answers a loan call, or makes room to borrow more).',
     inputSchema: { type: 'object', properties: { id: ID('Loan'), vaultItemIds: UNIT_IDS('Units to add') }, required: ['id', 'vaultItemIds'], additionalProperties: false },
     handler: (args) => {
@@ -92,6 +98,7 @@ export const vaultMarketsCreditTools: ToolDef[] = [
   },
   {
     name: 'release_vault_markets_loan_unit',
+    operation: 'createVaultMarketLoanUnitRelease',
     description: "Free one pledged unit from a loan, if what is owed still fits inside the other units' limit.",
     inputSchema: { type: 'object', properties: { id: ID('Loan'), vaultItemId: ID('Pledged vault unit') }, required: ['id', 'vaultItemId'], additionalProperties: false },
     handler: (args) => {
@@ -101,6 +108,7 @@ export const vaultMarketsCreditTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_loan_unit_sale_floor',
+    operation: 'getVaultMarketLoanUnitSaleFloor',
     description: "The lowest price a pledged unit can be sold at to repay its loan: after the sale (less the vault fee and storage) what is still owed must fit inside the other units' limit. Returns { floorCents, owedCents, otherUnitsCarryCents }, in cents.",
     inputSchema: { type: 'object', properties: { id: ID('Loan'), vaultItemId: ID('Pledged vault unit') }, required: ['id', 'vaultItemId'], additionalProperties: false },
     handler: (args) => {
@@ -110,6 +118,7 @@ export const vaultMarketsCreditTools: ToolDef[] = [
   },
   {
     name: 'sell_vault_markets_loan_unit',
+    operation: 'createVaultMarketLoanUnitSell',
     description: 'Sell a pledged unit to repay its loan: it is listed at priceCents (at least the sale floor) and stays pledged until it sells; the proceeds repay the loan first and the rest is yours. Calling it again re-prices it.',
     inputSchema: {
       type: 'object',
@@ -128,6 +137,7 @@ export const vaultMarketsCreditTools: ToolDef[] = [
   },
   {
     name: 'quote_vault_markets_advance',
+    operation: 'getVaultMarketAdvanceQuote',
     description: 'What an advance on a vault unit listed for sale could be: up to half of the lower of its mark and asking price (in cents), free for 60 days.',
     inputSchema: { type: 'object', properties: { vaultItemId: ID('Listed vault unit') }, required: ['vaultItemId'], additionalProperties: false },
     handler: (args) => {
@@ -137,6 +147,7 @@ export const vaultMarketsCreditTools: ToolDef[] = [
   },
   {
     name: 'open_vault_markets_advance',
+    operation: 'createVaultMarketAdvance',
     description: 'Take an advance against a vault unit listed for sale: paid into your custodian account, netted from the sale. Free for 60 days, then the pool rate. Needs a verified ID.',
     inputSchema: {
       type: 'object',
@@ -151,6 +162,7 @@ export const vaultMarketsCreditTools: ToolDef[] = [
   },
   {
     name: 'relist_vault_markets_advance',
+    operation: 'createVaultMarketAdvanceRelist',
     description: "Relist an advance's unit at a new price (never so low its sale could not repay the advance).",
     inputSchema: {
       type: 'object',

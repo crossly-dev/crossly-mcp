@@ -9,8 +9,8 @@ import { describe, it, expect } from 'vitest';
 import { ALL_TOOLS, TOOL_INDEX } from '../registry.js';
 
 describe('registry shape', () => {
-  it('has the 95 buyer tools (15 + 2 saved cards + the shopping agent tools + 8 vault reads + 3 Vault Shares + 7 Vault Shares round 14 + 9 options + 8 prediction reads + 21 wholesale buying + 10 Your World home (2 pets) + 2 passports + 1 wallet perks + 4 loyalty + 1 group buy share link + 1 store browse + 12 buyer companies and invoice pay)', () => {
-    expect(ALL_TOOLS).toHaveLength(114);
+  it('has the 95 buyer tools (15 + 2 saved cards + the shopping agent tools + 8 vault reads + 3 Vault Shares + 7 Vault Shares round 14 + 9 options + 8 prediction reads + 21 wholesale buying + 10 Your World home (2 pets) + 2 passports + 1 wallet perks + 1 store credit + 4 loyalty + 1 group buy share link + 1 store browse + 12 buyer companies and invoice pay + 89 moved from the seller server)', () => {
+    expect(ALL_TOOLS).toHaveLength(204);
   });
 
   it('has no duplicate tool names', () => {
@@ -99,5 +99,57 @@ describe('it targets the buyer API only', () => {
     for (const sellerish of ['crosspost', 'delist', 'listing_create', 'submit_tracking']) {
       expect(names.some((n) => n.includes(sellerish)), `found ${sellerish}`).toBe(false);
     }
+  });
+});
+
+describe('the buyer tools moved from the seller server', () => {
+  // The seller server (@crossly/mcp) kept a full buyer surface beside this one. Those tools now live here; the
+  // seller copies are deprecated for one release (packages/mcp/src/tools/buyer-moved.ts names each of them).
+  it.each([
+    'search_catalog',
+    'list_buyer_monitors',
+    'list_my_offers',
+    'list_my_auctions',
+    'get_my_cases',
+    'leave_feedback',
+    'saved_for_later',
+    'scan_item',
+    'list_my_gift_cards',
+    'gift_registries',
+    'rsvp_event',
+    'join_drop',
+    'buyer_prebooks',
+    'live_show_buyer',
+    'get_shop_the_look',
+  ])('has %s', (name) => {
+    expect(TOOL_INDEX.has(name)).toBe(true);
+  });
+
+  it('did not bring over the seller-server tools that spend money', () => {
+    for (const name of [
+      'buy_listing',
+      'bid_on_auction',
+      'manage_auction_bid',
+      'set_buyer_checkout_controls',
+      'tip_seller',
+      'purchase_gift_card',
+      'packs',
+      'layaways',
+      'rentals',
+      'subscriptions',
+      'split_purchase',
+      'hunts',
+      'group_buy',
+      'market_orders',
+      'vault',
+      'purchase_extras',
+    ]) {
+      expect(TOOL_INDEX.has(name), name).toBe(false);
+    }
+  });
+
+  it('asks for buyer:checkout:write nowhere', () => {
+    // That scope is what spending needs; a tool that names it is one that can spend.
+    for (const tool of ALL_TOOLS) expect(tool.description, tool.name).not.toContain('checkout:write');
   });
 });

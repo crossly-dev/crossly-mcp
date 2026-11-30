@@ -25,14 +25,22 @@ const STORE = {
 const PERMISSIONS = {
   type: 'array',
   items: { type: 'string', maxLength: 60 },
-  minItems: 1,
   maxItems: 160,
   description:
     "Permission ids from the store permission catalog, e.g. 'listings.view', 'listings.create', 'listings.price', " +
     "'listings.delete', 'orders.ship', 'orders.labels', 'orders.refund', 'offers.counter', 'messages.send', " +
     "'crosspost.publish', 'connections.manage', 'analytics.money', 'finance.view', 'ads.manage', 'team.invite', " +
     "'billing.manage'. Presets the dashboard offers: Viewer, Lister, Shipper, Customer service, Manager, Admin. " +
+    "With roleId, the role's permissions are always held and these ADD to them; without it, give at least one. " +
     'An unknown id fails the call with `unknown permission`.',
+} as const;
+
+const ROLE_ID = {
+  type: ['string', 'null'],
+  format: 'uuid',
+  description:
+    'A saved custom team role to follow (id from list_team_roles). Its later edits reach this store access; the ' +
+    'permissions you pass are kept on top of it. null or omitted = custom access (the permissions alone).',
 } as const;
 
 const LIMITS = {
@@ -59,6 +67,7 @@ const LIMITS = {
 export const teamStoreTools: ToolDef[] = [
   {
     name: 'list_team_members',
+    operation: 'listTeamMembers',
     description:
       'List team members with the stores each staffs: { id, memberUserId, email, displayName, role, addedAt, ' +
       'lastActiveAt, stores: [{ key, storeName, permissions, limits, preset, summary }] }. Envelope { data, pagination }.',
@@ -98,6 +107,7 @@ export const teamStoreTools: ToolDef[] = [
   },
   {
     name: 'list_team_invites',
+    operation: 'listTeamInvites',
     description: 'List team invitations with the stores each adds the person to. status defaults to pending.',
     inputSchema: {
       type: 'object',
@@ -128,18 +138,21 @@ export const teamStoreTools: ToolDef[] = [
   },
   {
     name: 'list_team_stores',
+    operation: 'listTeamStores',
     description: 'The stores whose team you may see, invite to (canInvite) and manage (canManage).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/team/stores'),
   },
   {
     name: 'get_team_member',
+    operation: 'getTeamMember',
     description: 'One team member: added date, last active, the stores they staff, and the stores they can be added to.',
     inputSchema: { type: 'object', properties: { memberId: MEMBER_ID }, required: ['memberId'], additionalProperties: false },
     handler: (args) => apiGet(`/v1/team/members/${encodeURIComponent(String(args.memberId))}`),
   },
   {
     name: 'get_team_store_access',
+    operation: 'getTeamMemberStore',
     description: "A member's permissions and limits in one store, and whether you can change them.",
     inputSchema: {
       type: 'object',
@@ -152,6 +165,7 @@ export const teamStoreTools: ToolDef[] = [
   },
   {
     name: 'invite_team_member_to_stores',
+    operation: 'createTeamInvite',
     description:
       'Invite someone to one or more stores, each with its own permissions and limits. Returns a ONE-TIME acceptUrl to ' +
       'share; nothing is emailed. The stores apply when they accept. Pass an idempotencyKey on retries.',
@@ -166,7 +180,7 @@ export const teamStoreTools: ToolDef[] = [
           description: 'The stores to add them to, 1-100, each { store, permissions, limits? }.',
           items: {
             type: 'object',
-            properties: { store: STORE, permissions: PERMISSIONS, limits: LIMITS },
+            properties: { store: STORE, permissions: PERMISSIONS, limits: LIMITS, roleId: ROLE_ID },
             required: ['store', 'permissions'],
             additionalProperties: false,
           },
@@ -183,10 +197,11 @@ export const teamStoreTools: ToolDef[] = [
   },
   {
     name: 'add_team_member_to_store',
+    operation: 'createTeamMemberStore',
     description: 'Add an existing team member to a store with its permissions. 409 when they are already in it.',
     inputSchema: {
       type: 'object',
-      properties: { memberId: MEMBER_ID, store: STORE, permissions: PERMISSIONS, limits: LIMITS, ...IDEMPOTENCY_PROP },
+      properties: { memberId: MEMBER_ID, store: STORE, permissions: PERMISSIONS, limits: LIMITS, roleId: ROLE_ID, ...IDEMPOTENCY_PROP },
       required: ['memberId', 'store', 'permissions'],
       additionalProperties: false,
     },
@@ -197,10 +212,11 @@ export const teamStoreTools: ToolDef[] = [
   },
   {
     name: 'set_team_member_store_access',
+    operation: 'updateTeamMemberStore',
     description: "Replace a member's permissions and limits in one store. You can't change your own access.",
     inputSchema: {
       type: 'object',
-      properties: { memberId: MEMBER_ID, store: STORE, permissions: PERMISSIONS, limits: LIMITS, ...IDEMPOTENCY_PROP },
+      properties: { memberId: MEMBER_ID, store: STORE, permissions: PERMISSIONS, limits: LIMITS, roleId: ROLE_ID, ...IDEMPOTENCY_PROP },
       required: ['memberId', 'store', 'permissions'],
       additionalProperties: false,
     },
@@ -211,6 +227,7 @@ export const teamStoreTools: ToolDef[] = [
   },
   {
     name: 'remove_team_member_from_store',
+    operation: 'deleteTeamMemberStore',
     description: 'Remove a member from one store; their other stores and their team seat stay (revoke_team removes the seat).',
     inputSchema: {
       type: 'object',

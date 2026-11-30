@@ -16,6 +16,7 @@ const TYPES = [
 export const searchTools: ToolDef[] = [
   {
     name: 'search',
+    operation: 'getSearch',
     description:
       "Search everything in the seller's business with ONE query: inventory, listings, orders, sales, customers, " +
       'inbox conversations, offers, shipments and returns. Use it FIRST when the user mentions a thing by an ' +

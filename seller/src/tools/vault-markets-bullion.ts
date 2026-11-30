@@ -29,6 +29,7 @@ const CAP = { type: 'integer', minimum: 100, description: 'Optional highest pric
 export const vaultMarketsBullionTools: ToolDef[] = [
   {
     name: 'list_vault_markets_bullion_keys',
+    operation: 'listVaultMarketBullionKeys',
     description: 'Bullion key families (metal, form, size, mint or any mint) with vault units, best resting bid and ask across their books in cents of US dollars, and spot as a labelled reference (never a Crossly price) with one unit of metal valued at it.',
     inputSchema: {
       type: 'object',
@@ -47,6 +48,7 @@ export const vaultMarketsBullionTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_bullion_key',
+    operation: 'getVaultMarketBullionKey',
     description: 'One bullion key family: its catalogue products, every live book key with best bid, best ask, vault units and its mark (built from the book only; spot never sets it), live pegged quote counts, and spot as a labelled reference.',
     inputSchema: {
       type: 'object',
@@ -62,12 +64,14 @@ export const vaultMarketsBullionTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_bullion_families_for',
+    operation: 'getVaultMarketBullionFor',
     description: 'Which bullion key families a book key belongs to, with spot for its metal as a labelled reference and the melt value of one unit at that spot in cents of US dollars. Empty families when the item is not keyed bullion.',
     inputSchema: { type: 'object', properties: { bookKey: BOOK_KEY }, required: ['bookKey'], additionalProperties: false },
     handler: (args) => apiGet('/v1/vault-markets/bullion/for', args as Record<string, unknown>),
   },
   {
     name: 'preview_vault_markets_bullion_peg',
+    operation: 'getVaultMarketBullionPegPreview',
     description: 'The price a spot-pegged quote would rest at right now, in cents of US dollars, from fresh spot only. priceCents is null while spot is stale or missing: such a quote waits off the book.',
     inputSchema: {
       type: 'object',
@@ -79,6 +83,7 @@ export const vaultMarketsBullionTools: ToolDef[] = [
   },
   {
     name: 'list_vault_markets_bullion_pegs',
+    operation: 'listVaultMarketBullionPegs',
     description: 'Your spot-pegged quotes: side, units, filled, the peg in words, the order it rests as, the last price and spot it was priced from (cents of US dollars), and why it is pulled (spot_stale, or the reason the book refused it).',
     inputSchema: {
       type: 'object',
@@ -89,6 +94,7 @@ export const vaultMarketsBullionTools: ToolDef[] = [
   },
   {
     name: 'set_vault_markets_bullion_peg',
+    operation: 'createVaultMarketBullionPeg',
     description: 'Set a spot-pegged maker quote on a bullion book key: it rests as a pro limit order at melt plus the premium, clamped to floor and cap, re-priced every spot tick and pulled off the book while spot is stale. Replaces your live quote on the same key and side. It is your own money and risk. Needs a verified ID; only set it when the user asked for it.',
     inputSchema: {
       type: 'object',
@@ -111,6 +117,7 @@ export const vaultMarketsBullionTools: ToolDef[] = [
   },
   {
     name: 'stop_vault_markets_bullion_peg',
+    operation: 'deleteVaultMarketBullionPeg',
     description: 'Stop a spot-pegged quote: its resting order comes off the book; units already filled stay filled.',
     inputSchema: {
       type: 'object',
@@ -126,6 +133,7 @@ export const vaultMarketsBullionTools: ToolDef[] = [
   },
   {
     name: 'list_vault_markets_bullion_family_pegs',
+    operation: 'listVaultMarketBullionFamilyPegs',
     description: 'Your family-wide spot-pegged quotes: one quote resting across a bullion family books at one condition, with units left, the peg in words, status ("active", "filled" or "stopped") and every leg (the pegged quote on each book, with the order it rests as).',
     inputSchema: {
       type: 'object',
@@ -136,6 +144,7 @@ export const vaultMarketsBullionTools: ToolDef[] = [
   },
   {
     name: 'set_vault_markets_bullion_family_peg',
+    operation: 'createVaultMarketBullionFamilyPeg',
     description: 'Set a family-wide spot-pegged quote: one quote such as "buy any 1 oz gold coin at spot plus $40" resting on each product book of a bullion family at one condition. When any leg fills it comes off the others and goes back on only for what is left; two fills at once are settled one at a time against what is left. A bid pays from the custodian account; a sell uses units you hold in the vault. It is your own money and risk. Needs a verified ID; only set it when the user asked for it.',
     inputSchema: {
       type: 'object',
@@ -158,6 +167,7 @@ export const vaultMarketsBullionTools: ToolDef[] = [
   },
   {
     name: 'stop_vault_markets_bullion_family_peg',
+    operation: 'deleteVaultMarketBullionFamilyPeg',
     description: 'Stop a family-wide quote: every leg order comes off the book; units already filled stay filled.',
     inputSchema: {
       type: 'object',

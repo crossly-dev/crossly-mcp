@@ -1,14 +1,15 @@
 {
+  // Complete on purpose: a public package builds outside the monorepo (no `extends`;
+  // tools/ci/check-standalone-packages.mjs). The shared options match ../../tsconfig.base.json (read its notes).
   "compilerOptions": {
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": [
-      "ES2022"
-    ],
+    "lib": ["ES2022"],
     "strict": true,
     "noUnusedLocals": true,
     "esModuleInterop": true,
+    "incremental": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
@@ -17,15 +18,9 @@
     "sourceMap": true,
     "outDir": "./dist",
     "rootDir": "./src",
-    "types": [
-      "node"
-    ]
+    // TypeScript 6+ no longer auto-includes every @types package; name the ones this program uses.
+    "types": ["node"]
   },
-  "include": [
-    "src/**/*"
-  ],
-  "exclude": [
-    "src/**/__tests__/**",
-    "src/**/*.test.ts"
-  ]
+  "include": ["src/**/*"],
+  "exclude": ["src/**/__tests__/**", "src/**/*.test.ts"]
 }

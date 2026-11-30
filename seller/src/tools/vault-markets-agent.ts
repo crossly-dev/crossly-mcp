@@ -18,6 +18,7 @@ const BOOK_KEY = {
 export const vaultMarketsAgentTools: ToolDef[] = [
   {
     name: 'list_vault_markets_agent_watches',
+    operation: 'listVaultMarketAgentWatches',
     description: 'Your price watches on Vault Markets book keys, live first. Each has the metric watched ("bid" best open bid, "ask" lowest open ask, "last" last trade, "mark" market price), its direction, the threshold and the last value seen (cents of US dollars), and its status ("live", "fired", "cancelled", "expired").',
     inputSchema: {
       type: 'object',
@@ -31,6 +32,7 @@ export const vaultMarketsAgentTools: ToolDef[] = [
   },
   {
     name: 'create_vault_markets_agent_watch',
+    operation: 'createVaultMarketAgentWatch',
     description: 'Watch one book key and tell the user once when a number crosses a price, e.g. "tell me when the PSA 10 bid crosses $400". It fires on a crossing from the side the number was on when set, so a number already past the price waits for the next crossing. Never trades. At most 50 live watches, each for 90 days.',
     inputSchema: {
       type: 'object',
@@ -50,6 +52,7 @@ export const vaultMarketsAgentTools: ToolDef[] = [
   },
   {
     name: 'cancel_vault_markets_agent_watch',
+    operation: 'deleteVaultMarketAgentWatch',
     description: 'Cancel a live price watch. Returns the watch.',
     inputSchema: { type: 'object', properties: { id: ID('Watch') }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -59,12 +62,14 @@ export const vaultMarketsAgentTools: ToolDef[] = [
   },
   {
     name: 'list_vault_markets_agent_drafts',
+    operation: 'listVaultMarketAgentDrafts',
     description: 'Limit orders the shopping agent drafted for the user, newest first: item, side ("buy" or "sell"), units, limit and notional (cents of US dollars), the book when drafted, status ("drafted", "placing", "placed", "rejected", "cancelled", "expired") and the orderBody that would place it. A draft places nothing.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/vault-markets/agent/drafts', {}),
   },
   {
     name: 'get_vault_markets_agent_draft',
+    operation: 'getVaultMarketAgentDraft',
     description: 'One drafted order with its orderBody. Only if the user explicitly confirms this exact order may it be placed, with place_vault_markets_pro_order and that orderBody.',
     inputSchema: { type: 'object', properties: { id: ID('Draft') }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -74,6 +79,7 @@ export const vaultMarketsAgentTools: ToolDef[] = [
   },
   {
     name: 'cancel_vault_markets_agent_draft',
+    operation: 'createVaultMarketAgentDraftCancel',
     description: 'Throw a drafted order away (only while it is still a draft). Returns { ok, draft }.',
     inputSchema: { type: 'object', properties: { id: ID('Draft') }, required: ['id'], additionalProperties: false },
     handler: (args) => {

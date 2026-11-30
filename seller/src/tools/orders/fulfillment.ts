@@ -1,10 +1,12 @@
 import { apiGet, apiPatch, apiPost } from '../../api.js';
 import { IDEMPOTENCY_PROP, ToolDef } from '../types.js';
+import { SHIPPING_ADD_ON_PROPS } from './shipping-add-ons.js';
 
 /** Single-order verbs: patch, dispute, rates/labels, history import. */
 export const orderFulfillment: ToolDef[] = [
   {
     name: 'order_update',
+    operation: 'updateOrder',
     description:
       // Advertised "cancelled/returned" for a long time. Neither is in
       // OrderStatusEnum (routes/orders.ts) — the route 400s on both — so an
@@ -80,6 +82,7 @@ export const orderFulfillment: ToolDef[] = [
   },
   {
     name: 'order_dispute',
+    operation: 'createOrderDispute',
     description:
       'Flag a single order as disputed with a reason and optional platformCaseId. Sets isDisputed=true, status=disputed, ' +
       'and pushes an ORDER_STATUS_UPDATE. Pass an idempotencyKey on retries.',
@@ -120,9 +123,12 @@ export const orderFulfillment: ToolDef[] = [
   },
   {
     name: 'order_rates',
+    operation: 'createOrderRate',
     description:
       "Crossly Shipping rate quote (discounted carrier rates) for an order. Provide weightOz and (length/width/height in inches), or a presetId. The seller's " +
-      'default ship-from address is used. Returns an array of available rates with carrier/service/price. Pass an ' +
+      'default ship-from address is used. Returns an array of available rates with carrier/service/price. Optional ' +
+      'insurance / signature / customs are priced into every rate (get_order_shipping_protection has the starting ' +
+      'values; omitted = the store rules). Pass an ' +
       'idempotencyKey on retries (rate fetches are cheap but rate-limited).',
     inputSchema: {
       type: 'object',
@@ -163,6 +169,7 @@ export const orderFulfillment: ToolDef[] = [
             'to this seller or the call 404s with preset_not_found. Any dimension passed explicitly ' +
             'wins over the preset; the preset only fills the blanks.',
         },
+        ...SHIPPING_ADD_ON_PROPS,
         ...IDEMPOTENCY_PROP,
       },
       required: ['id', 'weightOz'],
@@ -178,6 +185,7 @@ export const orderFulfillment: ToolDef[] = [
   },
   {
     name: 'order_label',
+    operation: 'createOrderLabel',
     description:
       'Purchase a Crossly Shipping label using a rateId returned by order_rates. CHARGES the seller — confirm before ' +
       'calling. Once the label is bought we automatically push the tracking number to the originating platform. Pass an ' +
@@ -222,6 +230,7 @@ export const orderFulfillment: ToolDef[] = [
   },
   {
     name: 'order_void_label',
+    operation: 'createOrderLabelVoid',
     description:
       "Void an order's unused Crossly Shipping label (bought with order_label) and refund it: the whole charge, markup " +
       'included, is owed back to the shipping wallet and the order returns to needs_fulfillment. The refund is held as ' +
@@ -252,6 +261,7 @@ export const orderFulfillment: ToolDef[] = [
   },
   {
     name: 'order_correct_tracking',
+    operation: 'createOrderCorrectTracking',
     description:
       "Correct a wrong tracking number on an order whose tracking was already sent to the marketplace: Crossly's order " +
       'takes the new number at once and the marketplace is updated where it can change tracking it already holds ' +
@@ -286,6 +296,7 @@ export const orderFulfillment: ToolDef[] = [
   },
   {
     name: 'order_pull_platform_label',
+    operation: 'createOrderPullPlatformLabel',
     description:
       'Fetch a pre-paid label from cookie-platforms that ship one with the order (Poshmark, Mercari). Stores the URL on the ' +
       'order row + pushes an ORDER_STATUS_UPDATE. Refuses with 400/platform_does_not_provide_label for platforms without ' +
@@ -312,6 +323,7 @@ export const orderFulfillment: ToolDef[] = [
   },
   {
     name: 'import_order_history',
+    operation: 'createOrderImport',
     description:
       "Manually (re-)pull a connected platform's order history for a day-window. Independent of the " +
       'one-time post-connect backfill (set_history_import_window) — safe to call repeatedly, since ' +
@@ -347,6 +359,7 @@ export const orderFulfillment: ToolDef[] = [
   },
   {
     name: 'get_pick_list',
+    operation: 'getOrderPickList',
     description:
       'The pick list for a batch of orders: every item to pull, grouped by the storage bin of each item in shelf order ' +
       '("No bin" last), each line with order number, platform, title, SKU, quantity and buyer handle. Pass orderIds, ' +
@@ -369,15 +382,19 @@ export const orderFulfillment: ToolDef[] = [
   },
   {
     name: 'verify_pack_scan',
+    operation: 'createOrderPackScan',
     description:
-      'Pack mode: check a scanned code (the item SKU, its custom label, or its Crossly item id) against the order ' +
-      'being packed. ok true = the right item (matchedBy, expectedQuantity); ok false = reason wrong_item or no_item ' +
-      'with the expected item. Logs order.pack_verified / order.pack_mismatch. orders:write.',
+      'Pack mode: check a scanned code against the order being packed: the item SKU, its custom label, its Crossly ' +
+      'item id, or one unit: its serial / IMEI or its product passport code (or the passport QR URL). A matching unit ' +
+      'is attached to the order (status sold) and returned as unit { unitId, serial, passportCode, unitsPacked }. ' +
+      'ok true = the right item (matchedBy sku | custom_label | item_id | serial | passport, expectedQuantity); ' +
+      'ok false = a blocking refusal, reason wrong_item | no_item | unit_unavailable (on another order or not ' +
+      'available) | order_complete, with the expected item. Logs order.pack_verified / order.pack_mismatch. orders:write.',
     inputSchema: {
       type: 'object',
       properties: {
         id: { type: 'string', description: 'Order UUID.' },
-        code: { type: 'string', description: 'What was scanned or typed.' },
+        code: { type: 'string', description: 'What was scanned or typed: a SKU, serial, passport code or passport URL.' },
         ...IDEMPOTENCY_PROP,
       },
       required: ['id', 'code'],
@@ -388,6 +405,7 @@ export const orderFulfillment: ToolDef[] = [
   },
   {
     name: 'print_order_label',
+    operation: 'createOrderLabelPrint',
     description:
       'Send an order label to the print agent (the Crossly desktop agent with a label printer). Prints once per ' +
       'parcel: a repeat comes back mode skipped (already_printed) unless reprint is true. No agent or offline: mode pdf ' +
@@ -414,6 +432,7 @@ export const orderFulfillment: ToolDef[] = [
   },
   {
     name: 'read_scale',
+    operation: 'getDeviceScale',
     description:
       'Read the USB postal scale on a machine running the Crossly agent: weightOz in ounces and stable (false = still ' +
       'settling, read again before using it), or ok false with reason no_agent / not_capable / offline / failed / timeout. orders:read.',

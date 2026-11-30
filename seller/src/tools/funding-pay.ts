@@ -12,6 +12,7 @@ import { ToolDef } from './types.js';
 export const fundingPayTools: ToolDef[] = [
   {
     name: 'get_funding_spendable',
+    operation: 'getFundingSpendable',
     description:
       'What restricted funding CBX can pay right now, in CENTS, for each Crossly use (shipping_labels, crossly_fees, ' +
       'ads, vault_fees). 0 means no funding line or balance, or the spend controls refuse that use.',
@@ -20,6 +21,7 @@ export const fundingPayTools: ToolDef[] = [
   },
   {
     name: 'list_funding_receipts',
+    operation: 'listFundingReceipts',
     description:
       'Funding payments to Crossly, newest first: the use, what was paid for (shipping wallet top-up, Crossly invoice, ' +
       'Vault fee), cents, status (pending, paid, failed) and the draw stamped.',
@@ -32,6 +34,7 @@ export const fundingPayTools: ToolDef[] = [
   },
   {
     name: 'pay_shipping_labels_with_funding',
+    operation: 'createFundingPayShippingLabel',
     description:
       'Top up the shipping wallet with restricted funding CBX; labels bought through Crossly are debited from it. ' +
       'Idempotent on idempotencyKey (reuse it on a retry).',
@@ -53,6 +56,7 @@ export const fundingPayTools: ToolDef[] = [
   },
   {
     name: 'pay_crossly_invoice_with_funding',
+    operation: 'createFundingPayCrosslyFee',
     description: "Pay an open invoice of the seller's Crossly plan with restricted funding CBX (no card is charged). Idempotent per invoice.",
     inputSchema: {
       type: 'object',
@@ -66,6 +70,7 @@ export const fundingPayTools: ToolDef[] = [
   },
   {
     name: 'pay_vault_fees_with_funding',
+    operation: 'createFundingPayVaultFee',
     description:
       'Ship a stored Vault unit home and pay its fee (shipping, storage owed, early-withdrawal fee) with restricted ' +
       'funding CBX instead of the saved card. Quote it first and confirm the total with the person.',

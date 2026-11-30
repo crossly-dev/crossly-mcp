@@ -4,6 +4,7 @@ import { ToolDef } from '../types.js';
 export const cbxRewardRedemptions: ToolDef[] = [
   {
     name: 'list_cbx_redeemable_services',
+    operation: 'listCbxRedemptionServices',
     description:
       'Services payable in CBX, and the discount each carries. Paying in CBX costs less than '
       + 'paying in dollars, which is what makes anybody choose it. These are real services '
@@ -14,6 +15,7 @@ export const cbxRewardRedemptions: ToolDef[] = [
   },
   {
     name: 'quote_cbx_redemption',
+    operation: 'createCbxRedemptionQuote',
     description:
       'What a service costs in tokens right now. Fails with 409 when there is no fresh price: '
       + 'a dollar-priced service has no honest token quantity without a spot, and guessing '
@@ -39,6 +41,7 @@ export const cbxRewardRedemptions: ToolDef[] = [
   },
   {
     name: 'redeem_cbx_service',
+    operation: 'createCbxRedemption',
     description:
       'Pay for a service in CBX. DEBITS THE USER\'S BALANCE. '
       + 'Staked tokens cannot pay — the debit checks spendable balance, not total. '

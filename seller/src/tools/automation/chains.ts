@@ -11,6 +11,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from '../types.js';
 export const workflowChains: ToolDef[] = [
   {
     name: 'list_workflow_chains',
+    operation: 'listWorkflowChains',
     description:
       'List multi-step automation chains. A chain is a triggerId + an ordered list of steps where each step is ' +
       'an action, a wait, or a condition (branching). Use this to discover existing chains before creating one.',
@@ -19,6 +20,7 @@ export const workflowChains: ToolDef[] = [
   },
   {
     name: 'get_workflow_chain',
+    operation: 'getWorkflowChain',
     description: 'Get one workflow chain with its full step graph.',
     inputSchema: {
       type: 'object',
@@ -35,6 +37,7 @@ export const workflowChains: ToolDef[] = [
   },
   {
     name: 'create_workflow_chain',
+    operation: 'createWorkflowChain',
     description:
       'Create a workflow chain. triggerId comes from the automation catalog (e.g. "listing.sold", "order.shipped"). ' +
       'Each step is { stepType: "action"|"wait"|"condition", actionId?: string, actionConfig?: object, waitMs?: integer }. ' +
@@ -85,6 +88,7 @@ export const workflowChains: ToolDef[] = [
   },
   {
     name: 'update_workflow_chain',
+    operation: 'updateWorkflowChain',
     description:
       'Replace a workflow chain wholesale. Same body shape as create_workflow_chain (name/triggerId/triggerConfig/' +
       'steps/isActive). Steps are reassigned positions 0..N — no diff-merge.',
@@ -132,6 +136,7 @@ export const workflowChains: ToolDef[] = [
   },
   {
     name: 'toggle_workflow_chain',
+    operation: 'createWorkflowChainToggle',
     description:
       'Flip a workflow chain between active and inactive. Pass an idempotencyKey on retries.',
     inputSchema: {
@@ -157,6 +162,7 @@ export const workflowChains: ToolDef[] = [
   },
   {
     name: 'run_workflow_chain_now',
+    operation: 'createWorkflowChainRunNow',
     description:
       'Enqueue an ad-hoc run of a workflow chain. Returns the chainRunId. Useful for "test this chain" workflows. Pass an ' +
       'idempotencyKey on retries.',
@@ -183,6 +189,7 @@ export const workflowChains: ToolDef[] = [
   },
   {
     name: 'delete_workflow_chain',
+    operation: 'deleteWorkflowChain',
     description: 'Delete a workflow chain. Cascades to its steps + run history.',
     inputSchema: {
       type: 'object',

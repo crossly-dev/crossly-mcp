@@ -47,12 +47,14 @@ const byTool = (args: unknown) => {
 export const crmTools: ToolDef[] = [
   {
     name: 'list_crm_integrations',
+    operation: 'listCrmIntegrations',
     description: "List the store's CRM connections: provider, name, enabled, sync settings and health (last used, last error). Secrets are redacted.",
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP }, additionalProperties: false },
     handler: (args) => storeGet('/v1/crm/integrations', args as Record<string, unknown>),
   },
   {
     name: 'create_crm_integration',
+    operation: 'createCrmIntegration',
     description:
       'Connect a custom webhook CRM (config {url (https), method?, headers?, bodyTemplate?, hmacSecret?}) or Mailchimp (config {apiKey, listId}). HubSpot, Salesforce, Pipedrive and Zoho connect by signing in from the dashboard (Settings › Integrations).',
     inputSchema: {
@@ -80,6 +82,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'update_crm_integration',
+    operation: 'updateCrmIntegration',
     description: 'Rename, pause, re-key or change what a CRM receives. Blank secret fields keep the stored ones.',
     inputSchema: {
       type: 'object',
@@ -101,6 +104,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'delete_crm_integration',
+    operation: 'deleteCrmIntegration',
     description: 'Disconnect a CRM. Only call this after the seller confirmed.',
     inputSchema: { type: 'object', properties: { id: CRM_ID, ...STOREFRONT_ID_PROP }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -110,6 +114,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'test_crm_integration',
+    operation: 'createCrmIntegrationTest',
     description: 'Send a sample buyer to the CRM and report whether it arrived, in one line.',
     inputSchema: { type: 'object', properties: { id: CRM_ID, ...STOREFRONT_ID_PROP }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -119,6 +124,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'list_crm_integration_logs',
+    operation: 'listCrmIntegrationLogs',
     description: "A CRM connection's delivery log, newest first: event, status, response code, when.",
     inputSchema: {
       type: 'object',
@@ -143,6 +149,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'connect_email_provider',
+    operation: 'createEmailProvider',
     description:
       'Connect an email sender for lookbook emails, invoices and receipts: resend, postmark, sendgrid, mailgun, ses, brevo, mailjet, sparkpost, mailersend, mandrill, plunk, mailtrap, maileroo, lettermint, smtp or jmap. fromEmail must be on a domain the provider has verified. Returns the event webhook URL once.',
     inputSchema: {
@@ -164,6 +171,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'update_email_provider',
+    operation: 'updateEmailProvider',
     description: 'Edit an email sender (label, from, reply-to, default, settings). Blank secrets keep the stored ones.',
     inputSchema: {
       type: 'object',
@@ -183,6 +191,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'delete_email_provider',
+    operation: 'deleteEmailProvider',
     description: 'Disconnect an email sender. Only call this after the seller confirmed.',
     inputSchema: { type: 'object', properties: { id: SENDER_ID, ...STOREFRONT_ID_PROP }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -192,6 +201,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'test_email_provider',
+    operation: 'createEmailProviderTest',
     description: 'Send a real test email through a sender to an address the seller gives; reports the result in one line.',
     inputSchema: {
       type: 'object',
@@ -206,6 +216,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'rotate_email_provider_webhook',
+    operation: 'createEmailProviderWebhookUrl',
     description: "Make a new event webhook URL for an email sender (the old one stops working). The URL is returned once; the seller pastes it into the provider's dashboard.",
     inputSchema: { type: 'object', properties: { id: SENDER_ID, ...STOREFRONT_ID_PROP }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -215,6 +226,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'get_design_tool',
+    operation: 'getDesignTool',
     description: 'Whether Figma or Canva is connected for the store, and as whom (never the token).',
     inputSchema: { type: 'object', properties: { tool: TOOL, ...STOREFRONT_ID_PROP }, required: ['tool'], additionalProperties: false },
     handler: (args) => {
@@ -224,6 +236,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'connect_design_tool',
+    operation: 'updateDesignTool',
     description:
       "Connect Figma ({token}: a personal access token) or save the seller's own Canva Connect app ({clientId, clientSecret}; the seller finishes the Canva sign-in in the dashboard).",
     inputSchema: {
@@ -245,6 +258,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'disconnect_design_tool',
+    operation: 'deleteDesignTool',
     description: 'Disconnect Figma or Canva for the store.',
     inputSchema: { type: 'object', properties: { tool: TOOL, ...STOREFRONT_ID_PROP }, required: ['tool'], additionalProperties: false },
     handler: (args) => {
@@ -254,6 +268,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'import_design',
+    operation: 'createDesignToolImport',
     description:
       'Import Figma frames (tool figma: file = file URL or key, nodeIds = frame ids from the dashboard picker) or Canva pages ' +
       '(tool canva: design = design URL or id) as images on the Crossly CDN, for a surface: site-editor, share-cards, ads, ' +
@@ -283,12 +298,14 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'list_print_mail_credentials',
+    operation: 'listPrintMailCredentials',
     description: "The store's Lob and PostGrid accounts: mode (test/live), key as last 4, return address, per-piece prices.",
     inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP }, additionalProperties: false },
     handler: (args) => storeGet('/v1/print-mail/credentials', args as Record<string, unknown>),
   },
   {
     name: 'save_print_mail_credential',
+    operation: 'createPrintMailCredential',
     description:
       "Save a Lob or PostGrid key (tested with the provider first; a test key is free and never mails), with the return address and the seller's own per-piece prices in cents per format (postcard_4x6, postcard_6x9, postcard_6x11, booklet_8x5) used for estimates.",
     inputSchema: {
@@ -312,6 +329,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'test_print_mail_key',
+    operation: 'createPrintMailCredentialTest',
     description: 'Check a Lob or PostGrid key with the provider before saving it. Saves nothing and mails nothing; reports test or live mode in one line.',
     inputSchema: {
       type: 'object',
@@ -323,6 +341,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'update_print_mail_credential',
+    operation: 'updatePrintMailCredential',
     description: "Change a print and mail account's label, return address ({name, company?, line1, line2?, city, state, zip, country}) or per-piece prices in cents per format.",
     inputSchema: {
       type: 'object',
@@ -343,6 +362,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'retest_print_mail_credential',
+    operation: 'createPrintMailCredentialTestById',
     description: 'Re-check a saved Lob or PostGrid key with the provider; reports the result in one line.',
     inputSchema: { type: 'object', properties: { id: PRINT_ID, ...STOREFRONT_ID_PROP }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -352,6 +372,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'estimate_print_mail',
+    operation: 'getPrintMailEstimate',
     description:
       "Estimate mailing a lookbook in print: pieces × the seller's own per-piece price, per format the account's provider prints. Lob and PostGrid publish no price API, so it is an estimate; it mails nothing.",
     inputSchema: {
@@ -374,6 +395,7 @@ export const crmTools: ToolDef[] = [
   },
   {
     name: 'delete_print_mail_credential',
+    operation: 'deletePrintMailCredential',
     description: 'Remove a print and mail account. Only call this after the seller confirmed.',
     inputSchema: { type: 'object', properties: { id: PRINT_ID, ...STOREFRONT_ID_PROP }, required: ['id'], additionalProperties: false },
     handler: (args) => {

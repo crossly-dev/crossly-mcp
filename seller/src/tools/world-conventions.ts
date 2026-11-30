@@ -11,6 +11,7 @@ const EMPTY = { type: 'object', properties: {}, additionalProperties: false } as
 export const worldConventionTools: ToolDef[] = [
   {
     name: 'create_world_convention',
+    operation: 'createWorldConvention',
     description: 'Host a Crossly World convention in one of your rooms: title, ISO start and end, tables, and how sellers get one (invite, free, fee in cents, or revenue share in basis points).',
     inputSchema: {
       type: 'object',
@@ -31,6 +32,7 @@ export const worldConventionTools: ToolDef[] = [
   },
   {
     name: 'set_world_convention_status',
+    operation: 'updateWorldConventionStatus',
     description: 'Open, start, end or cancel a Crossly World convention you host.',
     inputSchema: {
       type: 'object',
@@ -48,18 +50,21 @@ export const worldConventionTools: ToolDef[] = [
   },
   {
     name: 'list_world_conventions',
+    operation: 'listWorldConventions',
     description: 'Crossly World conventions open to sellers now or soon, and how to get a table.',
     inputSchema: EMPTY,
     handler: () => apiGet('/v1/world/conventions', {}),
   },
   {
     name: 'list_my_world_conventions',
+    operation: 'listWorldConventionMine',
     description: 'Crossly World conventions you host or exhibit at.',
     inputSchema: EMPTY,
     handler: () => apiGet('/v1/world/conventions/mine', {}),
   },
   {
     name: 'get_world_convention',
+    operation: 'getWorldConvention',
     description: 'One Crossly World convention.',
     inputSchema: { type: 'object', properties: { id: { type: 'string', format: 'uuid', description: 'The convention.' } }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -69,6 +74,7 @@ export const worldConventionTools: ToolDef[] = [
   },
   {
     name: 'list_world_convention_exhibitors',
+    operation: 'listWorldConventionExhibitors',
     description: 'The roster of a convention you host: who applied, was invited or is coming, by shop handle.',
     inputSchema: { type: 'object', properties: { id: { type: 'string', format: 'uuid', description: 'The convention.' } }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -78,6 +84,7 @@ export const worldConventionTools: ToolDef[] = [
   },
   {
     name: 'apply_to_world_convention',
+    operation: 'createWorldConventionApply',
     description: 'Ask for a table at a Crossly World convention.',
     inputSchema: { type: 'object', properties: { id: { type: 'string', format: 'uuid', description: 'The convention.' } }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -87,6 +94,7 @@ export const worldConventionTools: ToolDef[] = [
   },
   {
     name: 'invite_to_world_convention',
+    operation: 'createWorldConventionInvite',
     description: 'Invite a seller by shop handle to a convention you host.',
     inputSchema: { type: 'object', properties: { id: { type: 'string', format: 'uuid', description: 'The convention.' }, username: { type: 'string', maxLength: 64, description: 'A seller shop handle.' } }, required: ['id', 'username'], additionalProperties: false },
     handler: (args) => {
@@ -96,6 +104,7 @@ export const worldConventionTools: ToolDef[] = [
   },
   {
     name: 'accept_world_convention',
+    operation: 'createWorldConventionAccept',
     description: 'As host, accept a seller application by shop handle.',
     inputSchema: { type: 'object', properties: { id: { type: 'string', format: 'uuid', description: 'The convention.' }, username: { type: 'string', maxLength: 64, description: 'A seller shop handle.' } }, required: ['id', 'username'], additionalProperties: false },
     handler: (args) => {
@@ -105,6 +114,7 @@ export const worldConventionTools: ToolDef[] = [
   },
   {
     name: 'leave_world_convention',
+    operation: 'createWorldConventionWithdraw',
     description: 'Withdraw your table at a Crossly World convention.',
     inputSchema: { type: 'object', properties: { id: { type: 'string', format: 'uuid', description: 'The convention.' } }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -114,6 +124,7 @@ export const worldConventionTools: ToolDef[] = [
   },
   {
     name: 'mark_world_convention_paid',
+    operation: 'createWorldConventionPaid',
     description: 'As host, record that a seller (shop handle) paid their table fee off-platform. Moves no money.',
     inputSchema: { type: 'object', properties: { id: { type: 'string', format: 'uuid', description: 'The convention.' }, username: { type: 'string', maxLength: 64, description: 'A seller shop handle.' } }, required: ['id', 'username'], additionalProperties: false },
     handler: (args) => {

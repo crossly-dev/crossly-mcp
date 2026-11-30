@@ -27,6 +27,7 @@ const SOL_PROPS = {
 export const web3CrossListTools: ToolDef[] = [
   {
     name: 'get_web3_crosslist_quote',
+    operation: 'getWeb3CrosslistQuote',
     description:
       "Each marketplace's terms for listing one token: Crossly's fee recipient and bps, OpenSea's required fees and zone, and whether Tensor is available. Build one order per marketplace from these.",
     inputSchema: {
@@ -43,6 +44,7 @@ export const web3CrossListTools: ToolDef[] = [
   },
   {
     name: 'submit_web3_crosslist',
+    operation: 'createWeb3Crosslist',
     description:
       'Submit already-signed Seaport listings for several marketplaces at once (typically one Seaport bulk signature). Returns a result per marketplace; one failing does not undo another.',
     inputSchema: {
@@ -64,6 +66,7 @@ export const web3CrossListTools: ToolDef[] = [
   },
   {
     name: 'build_solana_listing_tx',
+    operation: 'createWeb3SolanaListTx',
     description: 'Build an unsigned listing transaction (base64) on the Crossly book, Tensor or Magic Eden for a Solana NFT in your linked wallet. The wallet must sign and send it, then call record_solana_listing.',
     inputSchema: {
       type: 'object',
@@ -78,6 +81,7 @@ export const web3CrossListTools: ToolDef[] = [
   },
   {
     name: 'record_solana_listing',
+    operation: 'createWeb3SolanaListing',
     description: 'Record a Crossly-book, Tensor or Magic Eden listing your wallet has sent; Crossly reads the transaction back from the chain before recording it.',
     inputSchema: {
       type: 'object',
@@ -92,6 +96,7 @@ export const web3CrossListTools: ToolDef[] = [
   },
   {
     name: 'build_solana_delist_tx',
+    operation: 'createWeb3SolanaOrderDelistTx',
     description: 'Build the unsigned transaction that takes one of your Solana listings down (the Crossly book, Tensor or Magic Eden, whichever it is on).',
     inputSchema: {
       type: 'object',
@@ -106,6 +111,7 @@ export const web3CrossListTools: ToolDef[] = [
   },
   {
     name: 'build_solana_buy_tx',
+    operation: 'createWeb3SolanaOrderBuyTx',
     description: 'Build the unsigned transaction that buys a Solana listing. The price is capped at the listed price.',
     inputSchema: {
       type: 'object',
@@ -124,6 +130,7 @@ export const web3CrossListTools: ToolDef[] = [
   },
   {
     name: 'confirm_solana_tx',
+    operation: 'createWeb3SolanaOrderConfirm',
     description: 'Apply a sent Solana buy or delist to the Crossly book; the transaction is read back from the chain first.',
     inputSchema: {
       type: 'object',
@@ -143,12 +150,14 @@ export const web3CrossListTools: ToolDef[] = [
   },
   {
     name: 'list_web3_approvals',
+    operation: 'listWeb3Approvals',
     description: 'Collections of yours that the OpenSea conduit (used by every Crossly and OpenSea listing) is approved to move, per linked wallet.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/web3/approvals', {}),
   },
   {
     name: 'draft_rarible_listing',
+    operation: 'createWeb3RaribleDraft',
     description:
       "Draft a Rarible V2 listing for an NFT in your linked EVM wallet. Returns the EIP-712 order for the wallet to sign (Rarible takes its own order, not the Seaport one) and whether Rarible's transfer proxy is approved for the collection. Then call submit_rarible_listing.",
     inputSchema: {
@@ -169,6 +178,7 @@ export const web3CrossListTools: ToolDef[] = [
   },
   {
     name: 'submit_rarible_listing',
+    operation: 'createWeb3RaribleListing',
     description: "Submit a Rarible listing your wallet signed: the draft's order fields plus the signature. Crossly verifies the signature, posts the order to Rarible and records it.",
     inputSchema: {
       type: 'object',
@@ -191,12 +201,14 @@ export const web3CrossListTools: ToolDef[] = [
   },
   {
     name: 'list_web3_marketplace_keys',
+    operation: 'listWeb3MarketplaceKeys',
     description: "Per NFT marketplace (OpenSea, Tensor, Magic Eden, Rarible): whether Crossly's own API key covers it, and your own key's last four characters if you added one.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/web3/marketplace-keys', {}),
   },
   {
     name: 'set_web3_marketplace_key',
+    operation: 'updateWeb3MarketplaceKey',
     description:
       "Save your own API key for an NFT marketplace (optional: Crossly's key is used otherwise). It gives you your own rate limit there; your wallet still signs every order. Checked with the marketplace first where possible; stored encrypted.",
     inputSchema: {
@@ -215,6 +227,7 @@ export const web3CrossListTools: ToolDef[] = [
   },
   {
     name: 'delete_web3_marketplace_key',
+    operation: 'deleteWeb3MarketplaceKey',
     description: "Remove your own API key for an NFT marketplace; Crossly's key is used again.",
     inputSchema: {
       type: 'object',
@@ -229,6 +242,7 @@ export const web3CrossListTools: ToolDef[] = [
   },
   {
     name: 'build_solana_offer_tx',
+    operation: 'createWeb3SolanaOfferTx',
     description: "Build an unsigned bid (base64) on a Solana NFT on the Crossly book for your linked wallet to sign and send; the SOL goes into your Auction House escrow. Then call record_solana_offer. Standard (non-programmable) NFTs only.",
     inputSchema: {
       type: 'object',
@@ -245,6 +259,7 @@ export const web3CrossListTools: ToolDef[] = [
   },
   {
     name: 'record_solana_offer',
+    operation: 'createWeb3SolanaOffer',
     description: 'Record a sent Solana bid; it is recorded only once its trade state exists on chain.',
     inputSchema: {
       type: 'object',
@@ -261,6 +276,7 @@ export const web3CrossListTools: ToolDef[] = [
   },
   {
     name: 'build_solana_offer_cancel_tx',
+    operation: 'createWeb3SolanaOfferCancelTx',
     description: 'Build the cancel of your Solana bid (the SOL your other bids do not need comes back). Sign, send, then confirm_solana_offer with action cancel.',
     inputSchema: {
       type: 'object',
@@ -275,6 +291,7 @@ export const web3CrossListTools: ToolDef[] = [
   },
   {
     name: 'build_solana_offer_accept_tx',
+    operation: 'createWeb3SolanaOfferAcceptTx',
     description: 'Build the sale of your Solana NFT into a bid, from your linked wallet that holds it (one transaction). Sign, send, then confirm_solana_offer with action accept.',
     inputSchema: {
       type: 'object',
@@ -293,6 +310,7 @@ export const web3CrossListTools: ToolDef[] = [
   },
   {
     name: 'confirm_solana_offer',
+    operation: 'createWeb3SolanaOfferConfirm',
     description: 'Apply a sent Solana bid accept or cancel once the chain shows the bid closed.',
     inputSchema: {
       type: 'object',

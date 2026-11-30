@@ -54,6 +54,7 @@ const CUSTOM_PROP = {
 export const integrationTools: ToolDef[] = [
   {
     name: 'list_integrations',
+    operation: 'getIntegration',
     description:
       'Every integration connected to the store, as uniform rows grouped by kind: AI providers, CRMs, email ' +
       'senders, design apps. Each row has its status (connected / failing / needs_attention / off), what it is used ' +
@@ -63,6 +64,7 @@ export const integrationTools: ToolDef[] = [
   },
   {
     name: 'list_ai_keys',
+    operation: 'getAiKey',
     description:
       "The store's AI provider keys (never the key itself: last 4 at most), each with the features it serves and " +
       'its priority, and its test status.',
@@ -71,6 +73,7 @@ export const integrationTools: ToolDef[] = [
   },
   {
     name: 'test_new_ai_key',
+    operation: 'createAiKeyTest',
     description: 'Test an AI provider key before saving it. Returns { ok, message }; nothing is saved.',
     inputSchema: {
       type: 'object',
@@ -82,6 +85,7 @@ export const integrationTools: ToolDef[] = [
   },
   {
     name: 'add_ai_key',
+    operation: 'createAiKey',
     description:
       'Connect an AI provider key to the store with the features it serves and their priority. A store holds one ' +
       'key per provider (409 if it already has one: use update_ai_key). test=true refuses a key that fails its test.',
@@ -107,6 +111,7 @@ export const integrationTools: ToolDef[] = [
   },
   {
     name: 'update_ai_key',
+    operation: 'updateAiKeyById',
     description: "Edit an AI key: replace the key, rename it, or change the features it serves, their priority and models.",
     inputSchema: {
       type: 'object',
@@ -121,6 +126,7 @@ export const integrationTools: ToolDef[] = [
   },
   {
     name: 'remove_ai_key',
+    operation: 'deleteAiKeyById',
     description: 'Disconnect an AI provider key from the store. Features it served fall to the next key in their chain.',
     inputSchema: { type: 'object', properties: { ...KEY_ID, ...STOREFRONT_ID_PROP }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -131,6 +137,7 @@ export const integrationTools: ToolDef[] = [
   {
     // Not test_ai_key: that name is ai.ts's test of a candidate key before saving it.
     name: 'retest_ai_key',
+    operation: 'createAiKeyTestById',
     description: 'Re-test a saved AI key; the result is kept on the key (status ok / failing).',
     inputSchema: { type: 'object', properties: { ...KEY_ID, ...STOREFRONT_ID_PROP }, required: ['id'], additionalProperties: false },
     handler: (args) => {
@@ -140,6 +147,7 @@ export const integrationTools: ToolDef[] = [
   },
   {
     name: 'get_ai_routing',
+    operation: 'getAiRouting',
     description:
       'Which AI provider serves each AI feature of the store, in order (primary, then fallbacks), whether each ' +
       'feature is on, its model, and what serves it right now; plus the Images row.',
@@ -147,7 +155,17 @@ export const integrationTools: ToolDef[] = [
     handler: (args) => storeGet('/v1/ai/routing', args),
   },
   {
+    name: 'get_ai_key_resolution',
+    description:
+      'Which key runs each AI feature right now: the store provider its routing picks, your personal key (personal ' +
+      "tools like the Studio assistant), Crossly's credits, off, or nothing; with its provider, model and how many " +
+      'calls it made in the last 30 days.',
+    inputSchema: { type: 'object', properties: { ...STOREFRONT_ID_PROP }, additionalProperties: false },
+    handler: (args) => storeGet('/v1/ai/keys/resolution', args),
+  },
+  {
     name: 'set_ai_routing',
+    operation: 'updateAiRouting',
     description:
       "Set one AI feature's provider chain (keyIds in order; [] = only the All keys), its model, or switch it " +
       "on/off (enabled null = back to the default). scope = an AI action id or 'image-generate'.",

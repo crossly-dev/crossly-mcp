@@ -12,6 +12,7 @@ const EMPTY = { type: 'object', properties: {}, additionalProperties: false } as
 export const worldArcadeTools: ToolDef[] = [
   {
     name: 'get_world_arcade',
+    operation: 'getWorldArcade',
     description:
       'The Arcade in Crossly World: every cabinet (its slot and spot, whether it hosts an interactive piece, Price Guess practice, or ' +
       'stands empty; the game, title, one-line blurb, players, and for a creator game its Game Directory id and thumbnail) and the ' +

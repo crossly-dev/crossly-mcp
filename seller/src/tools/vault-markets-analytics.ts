@@ -30,6 +30,7 @@ const INDEX_PROPS = {
 export const vaultMarketsAnalyticsTools: ToolDef[] = [
   {
     name: 'list_vault_markets_indexes',
+    operation: 'listVaultMarketIndexes',
     description: 'Indexes over book keys: per category, per top brand, the Crossly 50 and your own. Each with its level now (base 1000 at inception) and change since the last daily close.',
     inputSchema: {
       type: 'object',
@@ -49,6 +50,7 @@ export const vaultMarketsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'list_vault_markets_index_movers',
+    operation: 'listVaultMarketIndexMovers',
     description: 'The built-in indexes that moved most since their last daily close.',
     inputSchema: { type: 'object', properties: { limit: { type: 'integer', minimum: 1, maximum: 50, default: 10, description: 'How many indexes (1-50). Default 10.' } }, additionalProperties: false },
     handler: (args) => {
@@ -58,6 +60,7 @@ export const vaultMarketsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_index',
+    operation: 'getVaultMarketIndex',
     description: 'One index with its daily closes (oldest first) and its level now.',
     inputSchema: { type: 'object', properties: { slug: SLUG, days: DAYS(365) }, required: ['slug'], additionalProperties: false },
     handler: (args) => {
@@ -67,6 +70,7 @@ export const vaultMarketsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'list_vault_markets_index_constituents',
+    operation: 'listVaultMarketIndexConstituents',
     description: "The book keys in an index with their weight, move since the last close and contribution to the index's move (basis points).",
     inputSchema: SLUG_ONLY,
     handler: (args) => {
@@ -76,6 +80,7 @@ export const vaultMarketsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'create_vault_markets_index',
+    operation: 'createVaultMarketIndex',
     description: 'Make an index of your own: 1 to 50 book keys, weighted by mark or equally. Up to 10 per account. Returns the index with its slug.',
     inputSchema: { type: 'object', properties: INDEX_PROPS, required: ['name', 'keys'], additionalProperties: false },
     handler: (args) => {
@@ -85,6 +90,7 @@ export const vaultMarketsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'update_vault_markets_index',
+    operation: 'updateVaultMarketIndex',
     description: 'Rename, re-weight, share or change the keys of an index of your own; its level carries on. Change at least one thing.',
     inputSchema: { type: 'object', properties: { slug: SLUG, ...INDEX_PROPS }, required: ['slug'], additionalProperties: false },
     handler: (args) => {
@@ -94,6 +100,7 @@ export const vaultMarketsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'delete_vault_markets_index',
+    operation: 'deleteVaultMarketIndex',
     description: 'Delete an index of your own. Returns { ok }.',
     inputSchema: SLUG_ONLY,
     handler: (args) => {
@@ -103,6 +110,7 @@ export const vaultMarketsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'buy_vault_markets_index_basket',
+    operation: 'createVaultMarketIndexBuy',
     description: "Buy an index's basket: one limit buy per key for 1-5 whole units each, at most maxBpsOverMark over each key's mark. Every unit is a real item that lands in your vault. Idempotent on clientBasketId; returns a result per key.",
     inputSchema: {
       type: 'object',
@@ -127,12 +135,14 @@ export const vaultMarketsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'list_vault_markets_watchlist',
+    operation: 'listVaultMarketWatchlist',
     description: 'Your watched book keys with mark (in cents), 24 h and 7 d change, and the last 30 daily marks (sparkline).',
     inputSchema: NONE,
     handler: () => apiGet('/v1/vault-markets/watchlist', {}),
   },
   {
     name: 'watch_vault_markets_key',
+    operation: 'createVaultMarketWatchlist',
     description: 'Add a book key to your watchlist. Returns { bookKey, watching }.',
     inputSchema: KEY_ONLY,
     handler: (args) => {
@@ -142,6 +152,7 @@ export const vaultMarketsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'unwatch_vault_markets_key',
+    operation: 'deleteVaultMarketWatchlist',
     description: 'Remove a book key from your watchlist. Returns { bookKey, watching }.',
     inputSchema: KEY_ONLY,
     handler: (args) => {
@@ -151,6 +162,7 @@ export const vaultMarketsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'compare_vault_markets',
+    operation: 'getVaultMarketCompare',
     description: 'Up to 5 book keys and/or index slugs as daily series on the same days, each rebased to 100.',
     inputSchema: {
       type: 'object',
@@ -168,6 +180,7 @@ export const vaultMarketsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_portfolio_history',
+    operation: 'getVaultMarketPortfolioHistory',
     description: "Your Vault Markets value by day at the marks (vault units, units on loan, positions; in cents) and today's return against yesterday's close.",
     inputSchema: { type: 'object', properties: { days: DAYS(90) }, additionalProperties: false },
     handler: (args) => {
@@ -177,6 +190,7 @@ export const vaultMarketsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_grading_signal',
+    operation: 'getVaultMarketGradingSignal',
     description: "For a raw (ungraded) book key: the marks of the same item's graded keys, the spread over raw, grading cost per grader (in cents), the margin tier grading lifts it to, your raw vault units it pays to grade, and where to act.",
     inputSchema: KEY_ONLY,
     handler: (args) => {
@@ -186,6 +200,7 @@ export const vaultMarketsAnalyticsTools: ToolDef[] = [
   },
   {
     name: 'get_vault_markets_supply',
+    operation: 'getVaultMarketSupply',
     description: "A book key's units in the vault and authentications passed, by day (oldest first, today live).",
     inputSchema: { type: 'object', properties: { bookKey: BOOK_KEY, days: DAYS(180) }, required: ['bookKey'], additionalProperties: false },
     handler: (args) => {

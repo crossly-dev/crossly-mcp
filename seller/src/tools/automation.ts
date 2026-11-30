@@ -1,6 +1,9 @@
+import { automationActivity } from './automation/activity.js';
+import { automationGuardrails } from './automation/guardrails.js';
 import { automationRecipes } from './automation/recipes.js';
 import { automationRules } from './automation/rules.js';
 import { networkPool } from './automation/network.js';
+import { sharingSchedules } from './automation/sharing.js';
 import { notificationIntegrations } from './automation/notifications.js';
 import { workflowChains } from './automation/chains.js';
 import { ToolDef } from './types.js';
@@ -39,4 +42,7 @@ export const automationTools: ToolDef[] = [
   ...workflowChains,
   ...notificationIntegrations,
   ...networkPool,
+  ...automationGuardrails,
+  ...sharingSchedules,
+  ...automationActivity,
 ];

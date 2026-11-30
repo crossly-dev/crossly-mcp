@@ -46,6 +46,7 @@ import { ToolDef } from './types.js';
 export const adsTools: ToolDef[] = [
   {
     name: 'get_offsite_ads_settings',
+    operation: 'getAdOffsite',
     description:
       'The merchant\'s offsite-ads opt-in and terms. Offsite ads spend their CBX advertising '
       + 'budget on external networks — Google, Meta and similar — at Crossly\'s discretion; '
@@ -59,6 +60,7 @@ export const adsTools: ToolDef[] = [
   },
   {
     name: 'set_offsite_ads',
+    operation: 'updateAdOffsite',
     description:
       'Turn offsite ads on or off, and set the terms. THE MERCHANT\'S DECISION — confirm they '
       + 'actually want it before enabling, and never enable it as a side effect of another '
@@ -108,6 +110,7 @@ export const adsTools: ToolDef[] = [
   },
   {
     name: 'get_offsite_ads_report',
+    operation: 'getAdOffsiteReport',
     description:
       'What the merchant\'s offsite budget bought — INCLUDING the misses. Spend, impressions '
       + 'and clicks are reported whether or not anything converted, because a report showing '
@@ -146,6 +149,7 @@ export const adsTools: ToolDef[] = [
   },
   {
     name: 'check_offsite_ads_eligibility',
+    operation: 'getAdOffsiteEligibility',
     description:
       'Whether an item can run offsite, and why not. Reasons: not_opted_in, auto_paused, '
       + 'network_not_allowed, category_not_allowlisted, no_adapter, no_budget. '
@@ -176,6 +180,7 @@ export const adsTools: ToolDef[] = [
   },
   {
     name: 'resume_offsite_ads',
+    operation: 'createAdOffsiteResume',
     description:
       'Clear an auto-pause and resume offsite spend. Returns 409 when not actually paused. '
       + 'Read `autoPausedReason` from the settings first: resuming without changing anything '
@@ -186,6 +191,7 @@ export const adsTools: ToolDef[] = [
   },
   {
     name: 'create_offsite_ads_campaign',
+    operation: 'createAdOffsiteCampaign',
     description:
       'Launch an offsite campaign for an item. SPENDS THE MERCHANT\'S AD BUDGET on an '
       + 'external network. '

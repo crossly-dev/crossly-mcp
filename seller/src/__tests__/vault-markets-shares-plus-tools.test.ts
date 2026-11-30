@@ -30,9 +30,9 @@ describe('Vault Shares round 14 tools', () => {
 
   it('reach their paths', async () => {
     calls.length = 0;
-    await tool('get_vault_share_drops').handler({ limit: 3 });
+    await tool('get_hub_vault_share_drops').handler({ limit: 3 });
     await tool('watch_vault_share_drop').handler({ seriesId: 's 1', kind: 'waitlist', shares: 4 });
-    await tool('get_vault_share_price_history').handler({ seriesId: 's1', interval: '1d' });
+    await tool('get_hub_vault_share_price_history').handler({ seriesId: 's1', interval: '1d' });
     await tool('give_vault_shares').handler({ seriesId: 's1', to: '@sam', shares: 2 });
     await tool('respond_vault_share_gift').handler({ giftId: 'g1', action: 'accept' });
     await tool('start_vault_share_auto_invest').handler({ amountCents: 2_500, every: 'monthly', basketId: 'b1', rebalance: true });

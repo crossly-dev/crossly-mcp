@@ -23,6 +23,7 @@ export const worldTools: ToolDef[] = [
   // ── reads ──
   {
     name: 'get_world_wallet',
+    operation: 'getWorldWallet',
     description:
       'Every balance you hold in Crossly World: bucksCents (Crossly Bucks, cents), the three CBX balances kept apart as ' +
       'base-unit strings (granted = spend in-platform only, earned = withdrawable once matured, connected = a delegation ' +
@@ -33,6 +34,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'list_world_quests',
+    operation: 'listWorldQuests',
     description:
       'Every Crossly World quest with your progress (goal, target, count, done) and the pin each earns. meta.wearing is the ' +
       'pin on your nameplate; meta.streak your current and best daily visit streak.',
@@ -41,6 +43,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'get_world_crew',
+    operation: 'getWorldCrew',
     description:
       'Your Crossly World crew (null when in none): name, tag, join code, whether you own it, and up to 30 members with the ' +
       'public room each is in right now when they chose to be seen by name.',
@@ -49,18 +52,21 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'get_world_crew_leaderboards',
+    operation: 'getWorldCrewLeaderboard',
     description: 'The Crossly World game leaderboards (Price Guess, hunts, speed trades; this week and all time) ranked among your crew only. 404 when you are in no crew.',
     inputSchema: EMPTY,
     handler: () => apiGet('/v1/world/crew/leaderboards', {}),
   },
   {
     name: 'list_world_follows',
+    operation: 'listWorldFollows',
     description: 'Everybody you follow in Crossly World, each with mutual: true when they follow you back (a friend).',
     inputSchema: EMPTY,
     handler: () => apiGet('/v1/world/follows', {}),
   },
   {
     name: 'follow_world_user',
+    operation: 'createWorldFollow',
     description: 'Follow somebody in Crossly World. When they follow back you are friends. Idempotent.',
     inputSchema: { type: 'object', properties: { userId: { type: 'string', format: 'uuid', description: 'Who to follow.' } }, required: ['userId'], additionalProperties: false },
     handler: (args) => {
@@ -70,6 +76,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'unfollow_world_user',
+    operation: 'deleteWorldFollow',
     description: 'Unfollow somebody in Crossly World. Idempotent.',
     inputSchema: { type: 'object', properties: { userId: { type: 'string', format: 'uuid', description: 'Who to unfollow.' } }, required: ['userId'], additionalProperties: false },
     handler: (args) => {
@@ -79,42 +86,49 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'list_world_following_rooms',
+    operation: 'listWorldFollowingRooms',
     description: 'The public Crossly World rooms of people you follow, to walk into.',
     inputSchema: EMPTY,
     handler: () => apiGet('/v1/world/following/rooms', {}),
   },
   {
     name: 'get_world_jobs',
+    operation: 'getWorldJob',
     description: 'The Crossly World jobs board: open staff shifts you could claim, your claimed shifts and open price checks.',
     inputSchema: EMPTY,
     handler: () => apiGet('/v1/world/jobs', {}),
   },
   {
     name: 'list_world_posted_jobs',
+    operation: 'listWorldJobPosted',
     description: 'Shifts you posted for your Crossly World rooms, with who claimed each and how it went.',
     inputSchema: EMPTY,
     handler: () => apiGet('/v1/world/jobs/posted', {}),
   },
   {
     name: 'set_world_emote_wheel',
+    operation: 'updateWorldEmoteWheel',
     description: 'Arrange your Crossly World emote wheel: an array of emote ids, moment slots or null. Locked or unknown ids are dropped.',
     inputSchema: { type: 'object', properties: { wheel: { type: 'array', items: { type: ['string', 'null'] }, maxItems: 8, description: 'Slots in order.' } }, required: ['wheel'], additionalProperties: false },
     handler: (args) => apiPut('/v1/world/emotes/wheel', { wheel: (args as { wheel: Array<string | null> }).wheel }),
   },
   {
     name: 'set_world_active_pet',
+    operation: 'updateWorldPetActive',
     description: 'Walk one of your pets with you in Crossly World, or none (kind: null).',
     inputSchema: { type: 'object', properties: { kind: { type: ['string', 'null'], description: 'A pet kind you own, or null.' } }, required: ['kind'], additionalProperties: false },
     handler: (args) => apiPut('/v1/world/pets/active', { kind: (args as { kind: string | null }).kind }),
   },
   {
     name: 'list_world_dms',
+    operation: 'listWorldDms',
     description: 'Your Crossly World friends (mutual follows) you can direct-message, each with the last line between you and how many of theirs you have not read; most recent first.',
     inputSchema: EMPTY,
     handler: () => apiGet('/v1/world/dms', {}),
   },
   {
     name: 'get_world_dm_thread',
+    operation: 'getWorldDm',
     description: 'Your direct-message thread with one Crossly World friend, oldest first (the last 100 lines). Reading it marks their lines read.',
     inputSchema: {
       type: 'object',
@@ -129,6 +143,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'send_world_dm',
+    operation: 'createWorldDm',
     description: 'Send a direct message to a Crossly World friend (a mutual follow; never across a block), up to 400 characters, through the world chat guard.',
     inputSchema: {
       type: 'object',
@@ -146,6 +161,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'get_world_crew_chat',
+    operation: 'getWorldCrewChat',
     description: 'Your Crossly World crew chat: the last 50 lines (from, name, text, at), kept in memory only. 404 when you are in no crew.',
     inputSchema: EMPTY,
     handler: () => apiGet('/v1/world/crew/chat', {}),
@@ -167,6 +183,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'list_world_closet',
+    operation: 'listWorldAvatarCloset',
     description:
       'Your Crossly purchases you can verifiably wear in the world, newest first (receiptId, title, brand, size, image). ' +
       'Pass a receiptId to equip_world_item.',
@@ -188,6 +205,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'list_world_stock_wearables',
+    operation: 'listWorldAvatarStock',
     description:
       'Items of your OWN inventory you could wear into a Crossly World room as a walking storefront (inventoryItemId, title, ' +
       'image, slot). Pass an inventoryItemId to equip_world_item.',
@@ -196,6 +214,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'list_world_authored_wearables',
+    operation: 'listWorldAvatarWearables',
     description:
       'Wearables you authored as a designer: sku, name, slot, priceBaseUnits (COSM base units, string), supply, minted, ' +
       'active (false until reviewed). meta.available is false when COSM is not provisioned.',
@@ -204,6 +223,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'get_world_cosm_balance',
+    operation: 'getWorldCosmBalance',
     description:
       'Your COSM balance: baseUnits (a string; COSM has 6 decimals) and decimals. available:false = COSM is not provisioned ' +
       'on this deployment. Read-only -- COSM is never spent through the API.',
@@ -212,6 +232,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'list_world_cosmetics',
+    operation: 'listWorldCosmCosmetics',
     description:
       'The active Crossly World cosmetics catalogue: sku, name, slot, tier, priceCents (premium tier only, cents), ' +
       'priceBaseUnits (earned tier only, COSM base units string), supply and what it unlocks. Read-only: cosmetics are ' +
@@ -234,6 +255,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'list_world_cosm_inventory',
+    operation: 'listWorldCosmInventory',
     description:
       'Cosmetics you hold, newest first (cosmeticId, sku, name, slot, tier, edition, acquiredAt). Pass a cosmeticId to ' +
       'equip_world_item to wear one.',
@@ -242,6 +264,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'list_world_decor_catalogue',
+    operation: 'listWorldDecorCatalogue',
     description:
       'The Decor Shop: every active cosmetic grouped by surface (avatar, home, shop, stall, street) and slot, with price ' +
       '(priceCents for premium = the dollar price, paid in CBX; priceBaseUnits = COSM for earned; never card), editions remaining ("12 of 250 left"), ' +
@@ -259,6 +282,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'list_world_my_decor',
+    operation: 'listWorldDecorMine',
     description:
       'Decor the user holds and decor they minted to their wallet, newest first: edition number, surface, what it unlocks, ' +
       'mintState (held | minting | minted), mintAddress and whether it is mintable now. Read-only.',
@@ -267,6 +291,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'list_world_decor_inventory',
+    operation: 'listWorldDecorInventory',
     description:
       'Decor the user holds, as an INVENTORY. Decor is a quantity: each copy is one unit -- a placed prop uses one copy per placement, ' +
       'a finish (wallpaper, floor, theme, shopfront, facade, sign style, street or booth styles) one copy per space it dresses. Per item: ' +
@@ -277,6 +302,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'list_world_interactive_catalogue',
+    operation: 'listWorldInteractiveCatalogue',
     description:
       'Interactive objects in Crossly World: pieces that run a shared script in a room (dice table, jukebox, arcade, claw machine, ' +
       'fortune booth, karaoke mic, drawing easel, trivia buzzers, and approved creator designs). Per item: model, decorValue, source ' +
@@ -286,6 +312,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'list_world_interactive_designs',
+    operation: 'listWorldInteractiveDesigns',
     description:
       "The user's own interactive-object designs (MML documents they wrote), with review state: liveVersion (what every copy runs), " +
       'latestVersion { version, state: pending | approved | rejected | withdrawn | cancelled, decisionNote }, archivedAt (archived: off ' +
@@ -303,12 +330,14 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'list_world_trade_table_listings',
+    operation: 'listWorldTradeTableListings',
     description: 'Your open Trade Block trade listings a Crossly World trade table can be opened on, each with its items\' names.',
     inputSchema: EMPTY,
     handler: () => apiGet('/v1/world/trade-tables/listings', {}),
   },
   {
     name: 'list_world_binder',
+    operation: 'listWorldTradeTableBinder',
     description:
       'Your binder: unsold collection items that may be laid on a trade mat -- name, condition, grade, image and valueCents ' +
       '(market value, cents).',
@@ -317,6 +346,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'list_world_friends',
+    operation: 'listWorldFriends',
     description:
       'Your friends (mutual follows) with the PUBLIC Crossly World room each is in right now when they chose to be seen by ' +
       'name (else null), and their home slug when they let friends visit.',
@@ -325,6 +355,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'get_world_fit_value',
+    operation: 'getWorldFitValue',
     description:
       'What your current outfit is worth from the order book (cents; last sale else lowest ask per catalogued piece), how ' +
       'many pieces were priced, and whether you show it on your card.',
@@ -333,18 +364,21 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'get_world_fit_stats',
+    operation: 'getWorldFitStat',
     description: 'Your walking storefront, last 7 days: distinct people who tapped "Shop this" or "Offer" on what you wore, and counts of each.',
     inputSchema: EMPTY,
     handler: () => apiGet('/v1/world/fits/stats', {}),
   },
   {
     name: 'list_world_best_dressed',
+    operation: 'listWorldBestDressed',
     description: 'This week\'s Crossly World best-dressed board, top ten (name, profile, loves). Named people only.',
     inputSchema: EMPTY,
     handler: () => apiGet('/v1/world/best-dressed', {}),
   },
   {
     name: 'list_world_streaks',
+    operation: 'listWorldStreaks',
     description: 'The longest current daily Crossly World visit streaks (2+ days), top ten. Named people only.',
     inputSchema: EMPTY,
     handler: () => apiGet('/v1/world/streaks', {}),
@@ -352,6 +386,7 @@ export const worldTools: ToolDef[] = [
   // ── writes (none moves money) ──
   {
     name: 'wear_world_pin',
+    operation: 'updateWorldQuestPin',
     description: 'Wear a quest pin you have EARNED on your Crossly World nameplate, or pin=null to wear none. 403 for an unearned pin.',
     inputSchema: {
       type: 'object',
@@ -366,6 +401,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'create_world_crew',
+    operation: 'createWorldCrew',
     description: 'Start a Crossly World crew you own. Answers its id and the join code to share. Fails 409 when you are already in a crew.',
     inputSchema: {
       type: 'object',
@@ -384,6 +420,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'join_world_crew',
+    operation: 'createWorldCrewJoin',
     description: 'Join a Crossly World crew by the code a member gave you (max 30 members, one crew per person).',
     inputSchema: {
       type: 'object',
@@ -398,12 +435,14 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'leave_world_crew',
+    operation: 'createWorldCrewLeave',
     description: 'Leave your Crossly World crew. If you own it, the crew is disbanded. Idempotent.',
     inputSchema: EMPTY,
     handler: () => apiPost('/v1/world/crews/leave', {}),
   },
   {
     name: 'say_to_world_crew',
+    operation: 'createWorldCrewChat',
     description: 'Say a line to your Crossly World crew (up to 400 characters). Goes through the world chat guard; a blocked or too-quick line is dropped. 404 when you are in no crew.',
     inputSchema: {
       type: 'object',
@@ -418,6 +457,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'invite_world_friend',
+    operation: 'createWorldFriendInvite',
     description:
       '"Join me": notify one friend (a mutual follow) with a link to a PUBLIC Crossly World room. At most once a minute per ' +
       'friend; 404 when they are not a friend or the room is not public.',
@@ -437,6 +477,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'equip_world_item',
+    operation: 'createWorldAvatarEquip',
     description:
       'Wear something you ALREADY own in Crossly World -- give exactly one of cosmeticId (a cosmetic you hold), receiptId ' +
       '(a purchase from list_world_closet) or inventoryItemId (your own stock). The slot comes from the item; replaces ' +
@@ -465,6 +506,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'unequip_world_slot',
+    operation: 'createWorldAvatarUnequip',
     description: 'Take off whatever you wear in one Crossly World avatar slot. Idempotent (an empty slot answers removed:false).',
     inputSchema: { type: 'object', properties: { slot: SLOT }, required: ['slot'], additionalProperties: false },
     handler: (args) => {
@@ -475,6 +517,7 @@ export const worldTools: ToolDef[] = [
   // ── saved outfits (up to 6; applying goes through the equip, so ownership holds) ──
   {
     name: 'list_world_outfits',
+    operation: 'listWorldOutfits',
     description:
       'Your saved Crossly World outfits (up to 6): id, name, appearance (skin, hair, hairColour, eyes, build) and items -- ' +
       'each worn thing as the door it goes back on by (slot, door: cosmetic | receipt | stock, id, label).',
@@ -483,6 +526,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'save_world_outfit',
+    operation: 'createWorldOutfit',
     description:
       'Save what you are wearing in Crossly World now as a named look. Worn things that no longer trace to something you ' +
       'own come back in skipped and are not saved. Fails 409 when you already keep 6 -- delete one first.',
@@ -506,6 +550,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'rename_world_outfit',
+    operation: 'updateWorldOutfit',
     description: 'Rename one of your saved Crossly World outfits.',
     inputSchema: {
       type: 'object',
@@ -523,6 +568,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'delete_world_outfit',
+    operation: 'deleteWorldOutfit',
     description: 'Delete one of your saved Crossly World outfits.',
     inputSchema: {
       type: 'object',
@@ -537,6 +583,7 @@ export const worldTools: ToolDef[] = [
   },
   {
     name: 'apply_world_outfit',
+    operation: 'createWorldOutfitApply',
     description:
       'Put one of your saved Crossly World outfits on. Each item goes through the normal equip, so anything you no longer ' +
       'own is listed in skipped with the reason; slots the look left empty are emptied. Answers the appearance of the look, ' +
