@@ -3,7 +3,7 @@
   "name": "net.crossly/crossly-buyer",
   "title": "Crossly Buyer",
   "description": "A shopper's Crossly account: cart, orders, wishlists, offers and cashback. Never checks out.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "websiteUrl": "https://crossly.net/shop/docs/mcp",
   "repository": {
     "url": "https://github.com/crossly-dev/crossly-mcp",
@@ -32,7 +32,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@crossly/buyer-mcp",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

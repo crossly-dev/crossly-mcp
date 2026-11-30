@@ -39,7 +39,7 @@ async function main(): Promise<void> {
   requireToken();
 
   const server = new Server(
-    { name: '@crossly/buyer-mcp', version: '0.2.0' },
+    { name: '@crossly/buyer-mcp', version: '0.2.1' },
     { capabilities: { tools: {} } },
   );
 

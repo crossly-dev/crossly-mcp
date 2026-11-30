@@ -13,7 +13,7 @@ import { listedTool } from './annotations.js';
 import type { ToolDef } from './tools/types.js';
 
 export const SERVER_NAME = '@crossly/mcp';
-export const SERVER_VERSION = '0.3.0';
+export const SERVER_VERSION = '0.3.1';
 
 export function createToolServer(tools: readonly ToolDef[], instructions?: string): Server {
   const index = new Map<string, ToolDef>(tools.map((t) => [t.name, t]));
