@@ -127,10 +127,10 @@ export const aiTools: ToolDef[] = [
           default: 'openai',
           description:
             'Which provider this key belongs to; also becomes the active provider. Defaults to `openai` if ' +
-            'omitted, so pass it explicitly. `openai` = api.openai.com (default model gpt-4o-mini, text+vision). ' +
+            'omitted, so pass it explicitly. `openai` = api.openai.com (default model gpt-6-luna, text+vision). ' +
             '`anthropic` = Claude through Anthropic\'s OpenAI-compatible layer (claude-haiku-4-5-20251001, ' +
-            'text+vision). `google` = Gemini (gemini-2.0-flash, text+vision). `xai` = Grok (grok-3 for text, ' +
-            'grok-2-vision-1212 for vision). `openrouter` = OpenRouter\'s router (openai/gpt-4o-mini, ' +
+            'text+vision). `google` = Gemini (gemini-3.6-flash, text+vision). `xai` = Grok (grok-4.3, ' +
+            'text+vision). `openrouter` = OpenRouter\'s router (openai/gpt-4o-mini, ' +
             'text+vision). `groq` = Groq (openai/gpt-oss-120b, TEXT ONLY — vision calls fail with ' +
             'no_capability). `custom` = any OpenAI-chat-completions-compatible endpoint you host or proxy ' +
             '(Ollama, vLLM, LM Studio, LiteLLM), and REQUIRES customConfig.',
@@ -354,7 +354,7 @@ export const aiTools: ToolDef[] = [
           type: 'string',
           description:
             "Optional provider model id, overriding the active provider's default vision model for this one " +
-            "call (e.g. \"gpt-4o\", \"claude-haiku-4-5-20251001\"). Must be a model the SAME provider accepts — " +
+            "call (e.g. \"gpt-6-luna\", \"claude-haiku-4-5-20251001\"). Must be a model the SAME provider accepts — " +
             'the key and base URL are still the active provider\'s. Omit to use the default.',
         },
         ...IDEMPOTENCY_PROP,

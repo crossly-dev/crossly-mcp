@@ -290,6 +290,7 @@ import { restockOrdersTools } from './tools/restock-orders.js';
 import { stockAdjustmentsTools } from './tools/stock-adjustments.js';
 import { stockCountsTools } from './tools/stock-counts.js';
 import { booksIntakeTools } from './tools/books-intake.js';
+import { quickbooksTools } from './tools/quickbooks.js';
 import { offerRulesTools } from './tools/offer-rules.js';
 import { connectionHealthTools } from './tools/connection-health.js';
 import { connectionPanelsTools } from './tools/connection-panels.js';
@@ -303,6 +304,7 @@ import { sentryTools } from './tools/sentry.js';
 import { slackAppTools } from './tools/slack-app.js';
 import { supabaseTools } from './tools/supabase.js';
 import { notificationRoutingTools } from './tools/notification-routing.js';
+import { discordTools } from './tools/discord.js';
 import { storeSettingsCopyTools } from './tools/store-settings-copy.js';
 import { storeSetupTools } from './tools/store-setup.js';
 import { teamGovernanceTools } from './tools/team-governance.js';
@@ -382,6 +384,7 @@ export const TOOLSET_GROUPS = {
     takeOverTools,
     taxTools,
     booksIntakeTools,
+    quickbooksTools,
     offerRulesTools,
   ],
   marketplaces: [
@@ -430,6 +433,7 @@ export const TOOLSET_GROUPS = {
     teamTools,
     teamStoreTools,
     notificationRoutingTools,
+    discordTools,
     storeSettingsCopyTools,
     storeSetupTools,
     teamGovernanceTools,

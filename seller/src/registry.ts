@@ -112,6 +112,7 @@ import { lookbookTools } from './tools/lookbooks.js';
 import { crmTools } from './tools/crm.js';
 import { supabaseTools } from './tools/supabase.js';
 import { notionTools } from './tools/notion.js';
+import { quickbooksTools } from './tools/quickbooks.js';
 import { magicTools } from './tools/magic.js';
 import { magicAutoTools } from './tools/magic-auto.js';
 import { marketTools } from './tools/market.js';
@@ -183,6 +184,7 @@ import { tcgCreatorTools } from './tools/tcg-creator.js';
 import { teamTools } from './tools/team.js';
 import { teamGovernanceTools } from './tools/team-governance.js';
 import { notificationRoutingTools } from './tools/notification-routing.js';
+import { discordTools } from './tools/discord.js';
 import { teamRoleTools } from './tools/team-roles.js';
 import { teamStoreTools } from './tools/team-stores.js';
 import { templatesTools } from './tools/templates.js';
@@ -357,6 +359,7 @@ const TOOL_DOMAINS: ToolDef[][] = [
   teamRoleTools,
   teamGovernanceTools,
   notificationRoutingTools,
+  discordTools,
   sourcingTools,
   actionLogTools,
   emailConnectionsTools,
@@ -482,6 +485,7 @@ const TOOL_DOMAINS: ToolDef[][] = [
   crmTools,
   supabaseTools,
   notionTools,
+  quickbooksTools,
   sponsoredAdsTools,
   adsBillingTools,
   listingAdsTools,
