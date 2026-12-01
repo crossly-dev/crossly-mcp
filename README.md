@@ -1,6 +1,6 @@
 # Crossly MCP servers
 
-[![npm @crossly/mcp](https://img.shields.io/npm/v/@crossly/mcp?label=%40crossly%2Fmcp)](https://www.npmjs.com/package/@crossly/mcp) [![npm @crossly/buyer-mcp](https://img.shields.io/npm/v/@crossly/buyer-mcp?label=%40crossly%2Fbuyer-mcp)](https://www.npmjs.com/package/@crossly/buyer-mcp) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Docs](https://img.shields.io/badge/docs-crossly.net-0a7cff.svg)](https://crossly.net/docs/mcp-agent)
+[![npm @crossly/mcp](https://img.shields.io/npm/v/@crossly/mcp?label=%40crossly%2Fmcp)](https://www.npmjs.com/package/@crossly/mcp) [![npm @crossly/buyer-mcp](https://img.shields.io/npm/v/@crossly/buyer-mcp?label=%40crossly%2Fbuyer-mcp)](https://www.npmjs.com/package/@crossly/buyer-mcp) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Docs](https://img.shields.io/badge/docs-crossly.net-0a7cff.svg)](https://crossly.net/docs/mcp-agent) [![crossly-dev/crossly-mcp MCP server](https://glama.ai/mcp/servers/crossly-dev/crossly-mcp/badges/score.svg)](https://glama.ai/mcp/servers/crossly-dev/crossly-mcp)
 
 Model Context Protocol servers that give an AI agent the Crossly APIs as tools.
 
@@ -36,4 +36,4 @@ Each folder has its own README with setup and examples. Docs: https://crossly.ne
 
 [MIT](LICENSE)
 
-_Synced from the Crossly monorepo at 05517f789. Open issues here; pull requests are welcome but are applied upstream._
+_Synced from the Crossly monorepo at e7cc7dbf5. Open issues here; pull requests are welcome but are applied upstream._

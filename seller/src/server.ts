@@ -42,10 +42,40 @@ export function createToolServer(tools: readonly ToolDef[], instructions?: strin
       const text = typeof result === 'string' ? result : JSON.stringify(result, null, 2);
       return { content: [{ type: 'text', text }] };
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return { isError: true, content: [{ type: 'text', text: msg }] };
+      return { isError: true, content: [{ type: 'text', text: toolErrorText(err) }] };
     }
   });
 
   return server;
+}
+
+const MAX_DETAILS_CHARS = 2000;
+
+/**
+ * The text of a failed tool call: the API's own message, then its HTTP status and machine code (and details and
+ * correlation id when it sent them), so the model can act on the refusal ("insufficient_scope", "label_exists",
+ * a validation field) instead of seeing a bare "Request failed". Errors that are not API errors (a missing
+ * argument a handler refused) keep their message as is.
+ */
+export function toolErrorText(err: unknown): string {
+  if (!(err instanceof Error)) {
+    const text = String(err ?? '');
+    return text || 'The tool failed without an error message.';
+  }
+  const e = err as Error & { status?: unknown; code?: unknown; details?: unknown; correlationId?: unknown };
+  const message = e.message || 'The tool failed without an error message.';
+  if (typeof e.status !== 'number') return message;
+  const code = typeof e.code === 'string' && e.code ? `, code ${e.code}` : '';
+  const lines = [`${message} (HTTP ${e.status}${code})`];
+  if (e.details !== undefined && e.details !== null) {
+    let details: string;
+    try {
+      details = JSON.stringify(e.details);
+    } catch {
+      details = String(e.details); // a circular details object: its string form is still better than nothing
+    }
+    lines.push(`Details: ${details.length > MAX_DETAILS_CHARS ? `${details.slice(0, MAX_DETAILS_CHARS)}…` : details}`);
+  }
+  if (typeof e.correlationId === 'string' && e.correlationId) lines.push(`Correlation ID: ${e.correlationId}`);
+  return lines.join('\n');
 }
