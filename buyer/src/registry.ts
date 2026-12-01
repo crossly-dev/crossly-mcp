@@ -13,6 +13,7 @@
  * This server is the single home for buyer-principal endpoints: the seller
  * server (`@crossly/mcp`) only keeps the buyer tools that can spend money.
  */
+import { appointmentTools } from './tools/appointments.js';
 import { buyerTools } from './tools/buyer.js';
 import { passportTools } from './tools/passports.js';
 import { vaultTools } from './tools/vault.js';
@@ -67,6 +68,7 @@ export const ALL_TOOLS: ToolDef[] = [
   ...liveShopTools,
   ...liveShowTools,
   ...orderTools,
+  ...appointmentTools,
   ...tradeDropTools,
   ...w7Tools,
   ...wave3Tools,

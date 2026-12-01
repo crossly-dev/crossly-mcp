@@ -43,7 +43,7 @@
   },
   "homepage": "https://crossly.net",
   "dependencies": {
-    "@crossly/sdk": "^0.3.6",
+    "@crossly/sdk": "^0.3.7",
     "@modelcontextprotocol/sdk": "^1.32.1",
     "zod": "^4.6.7"
   },
@@ -69,6 +69,6 @@
     "url": "https://github.com/crossly-dev/crossly-mcp/issues"
   },
   "crossly": {
-    "sourceHash": "4b67cf11c1d97b60126d0529ec4a71dd240232a19fa49d8b7c0437d39f6462d3"
+    "sourceHash": "db3dccd08cb68b2236bf49e6d126cad84f4f2cb4da7e6729b0b99545b418c85f"
   }
 }

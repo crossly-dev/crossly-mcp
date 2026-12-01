@@ -297,6 +297,7 @@ import { connectionPanelsTools } from './tools/connection-panels.js';
 import { customDataTools } from './tools/custom-data.js';
 import { inboxTriageTools } from './tools/inbox-triage.js';
 import { calendarTools } from './tools/calendar.js';
+import { appointmentManageTools, appointmentTools } from './tools/appointments.js';
 import { hubAgentTools } from './tools/hub-agent.js';
 import { linearTools } from './tools/linear.js';
 import { notionTools } from './tools/notion.js';
@@ -440,6 +441,8 @@ export const TOOLSET_GROUPS = {
     teamRoleTools,
   ],
   storefront: [
+    appointmentTools,
+    appointmentManageTools,
     hubProgramsTools,
     discountProgramTools,
     loyaltyPointsRewardsTools,

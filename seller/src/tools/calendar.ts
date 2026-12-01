@@ -17,6 +17,7 @@ const KINDS = [
   'vacation',
   'tax_deadline',
   'goal_period_end',
+  'appointment',
 ];
 
 export const calendarTools: ToolDef[] = [
@@ -25,7 +26,7 @@ export const calendarTools: ToolDef[] = [
     description:
       "List the seller's store calendar between two dates, soonest first: scheduled listing publishes, brand and line " +
       'drops, live shows and auctions, timed sales and parties, events, rental bookings, the next runs of scheduled ' +
-      'workflows, the vacation hold, estimated tax due dates and Analytics goal period ends. Each entry has `kind`, ' +
+      'workflows, the vacation hold, estimated tax due dates, Analytics goal period ends and booked appointments. Each entry has `kind`, ' +
       '`title`, `startsAt` / `endsAt`, `href` (the dashboard page that manages it) and `conflict` + `conflicts[]` when ' +
       'it clashes with another entry (a drop during a live show, a timed sale while on vacation). Use it before ' +
       'scheduling something to find a free slot. Default window: a week back to 60 days ahead; at most 186 days.',

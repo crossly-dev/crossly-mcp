@@ -9,8 +9,8 @@ import { describe, it, expect } from 'vitest';
 import { ALL_TOOLS, TOOL_INDEX } from '../registry.js';
 
 describe('registry shape', () => {
-  it('has the 95 buyer tools (15 + 2 saved cards + the shopping agent tools + 8 vault reads + 3 Vault Shares + 7 Vault Shares round 14 + 9 options + 8 prediction reads + 21 wholesale buying + 10 Your World home (2 pets) + 2 passports + 1 wallet perks + 1 store credit + 4 loyalty + 1 group buy share link + 1 store browse + 12 buyer companies and invoice pay + 89 moved from the seller server)', () => {
-    expect(ALL_TOOLS).toHaveLength(204);
+  it('has the 95 buyer tools (15 + 2 saved cards + the shopping agent tools + 8 vault reads + 3 Vault Shares + 7 Vault Shares round 14 + 9 options + 8 prediction reads + 21 wholesale buying + 10 Your World home (2 pets) + 2 passports + 1 wallet perks + 1 store credit + 4 loyalty + 1 group buy share link + 1 store browse + 12 buyer companies and invoice pay + 89 moved from the seller server + 2 appointments)', () => {
+    expect(ALL_TOOLS).toHaveLength(206);
   });
 
   it('has no duplicate tool names', () => {

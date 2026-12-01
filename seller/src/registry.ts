@@ -148,6 +148,7 @@ import { scanTools } from './tools/scan.js';
 import { searchTools } from './tools/search.js';
 import { sellerEventTools } from './tools/seller-events.js';
 import { calendarTools } from './tools/calendar.js';
+import { appointmentManageTools, appointmentTools } from './tools/appointments.js';
 import { sellerOpsTools } from './tools/seller-ops.js';
 import { sellerXmarketTools } from './tools/seller-xmarket.js';
 import { sentryTools } from './tools/sentry.js';
@@ -492,6 +493,8 @@ const TOOL_DOMAINS: ToolDef[][] = [
   marketplaceAdsTools,
   sellerEventTools,
   calendarTools,
+  appointmentTools,
+  appointmentManageTools,
   brandDropsTools,
   brandingTools,
   deviceTools,
