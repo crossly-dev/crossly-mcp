@@ -55,7 +55,7 @@ export const sellerXmarketTools: ToolDef[] = [
         listingSlug: { type: 'string', description: 'create: the slug of your listing the break sells spots on.' },
         title: { type: 'string', description: 'create: the break title, 3-120 characters.' },
         format: { type: 'string', enum: ['pick', 'random'], description: 'create: pick = buyers choose their spot; random = spots are drawn from the committed seed once sold out.' },
-        spots: { description: 'Array of spot names, or one per line.' },
+        spots: { type: ['array', 'string'], items: { type: 'string' }, description: 'create: the spot names, as an array or one per line in a string.' },
         product: { type: 'string', description: 'create: the product being opened (e.g. "2024 Topps Chrome hobby box"), up to 300 characters.' },
         idempotencyKey: { type: 'string', description: 'create: sent as the Idempotency-Key header. Stable per intent so a retry cannot create two breaks.' },
       },

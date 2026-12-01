@@ -10,7 +10,8 @@ export const canonicalCategoryTools: ToolDef[] = [
       "Search or browse Crossly's canonical category tree — the marketplace-neutral categories a listing takes as " +
       '`categoryId` on create_listing, each already mapped to a category on every marketplace. Pass `q` to search by ' +
       'name, or `path` to browse one branch; without `q` the reply\'s meta.branches is the next level under `path` ' +
-      '(the root when omitted), so walk branches down until you reach a leaf. Then get_crossly_category_aspects.',
+      '(the root when omitted), so walk branches down until you reach a leaf. Then get_crossly_category_aspects.' +
+      ' Calls GET /api/v1/categories/search; reference: https://crossly.net/docs/ref-taxonomy.',
     inputSchema: {
       type: 'object',
       properties: {

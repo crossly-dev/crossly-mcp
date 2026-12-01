@@ -34,7 +34,8 @@ export const orderChat: ToolDef[] = [
     description:
       "Send a message to an order's buyer chat on the marketplace (Poshmark's order chat). The sent message is " +
       "mirrored into the Crossly inbox. 409 when the order's marketplace has no order chat; use message_buyer or " +
-      'the inbox tools there.',
+      'the inbox tools there.' +
+      ' Calls POST /api/v1/orders/{id}/order-chat; reference: https://crossly.net/docs/ref-orders.',
     inputSchema: {
       type: 'object',
       properties: {

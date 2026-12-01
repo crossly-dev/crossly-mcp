@@ -61,7 +61,8 @@ export const conversationsTools: ToolDef[] = [
     description:
       'Reply to the buyer in a conversation, on its marketplace. Confirm the text with the user first — it is sent to a ' +
       "real buyer. Returns the message with deliveryStatus 'sending' until the marketplace confirms; " +
-      'reply_not_supported when the thread cannot take a reply (a no-reply sender, a platform with no reply wire).',
+      'reply_not_supported when the thread cannot take a reply (a no-reply sender, a platform with no reply wire).' +
+      ' Calls POST /api/v1/conversations/{id}/messages; reference: https://crossly.net/docs/ref-conversations.',
     inputSchema: {
       type: 'object',
       properties: {

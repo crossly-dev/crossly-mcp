@@ -91,7 +91,8 @@ export const customDataTools: ToolDef[] = [
     name: 'set_listing_custom_channel',
     description:
       'Mark a listing listed, sold or ended on one of its store\'s custom channels, with its link and price there. ' +
-      'The first "sold" records a manual sale of one unit, which ends the item on every other marketplace.',
+      'The first "sold" records a manual sale of one unit, which ends the item on every other marketplace.' +
+      ' Calls PUT /api/v1/listings/{id}/custom-channels/{channelId}; reference: https://crossly.net/docs/ref-customdata.',
     inputSchema: {
       type: 'object',
       properties: {

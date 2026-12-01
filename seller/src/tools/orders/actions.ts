@@ -51,7 +51,8 @@ export const orderActions: ToolDef[] = [
       "Send a message to an order's buyer on the marketplace. eBay only — every other platform can only reply " +
       'inside a thread the buyer started, so use the inbox tools there. The message is also saved to the Crossly ' +
       "inbox on the same thread the buyer's reply will land on. Fails with buyer_username_pending if the buyer " +
-      "handle hasn't arrived yet (it lands moments after the sale).",
+      "handle hasn't arrived yet (it lands moments after the sale)." +
+      " Calls POST /api/v1/orders/{id}/message; reference: https://crossly.net/docs/ref-orders.",
     inputSchema: {
       type: 'object',
       properties: {

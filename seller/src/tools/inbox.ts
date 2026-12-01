@@ -338,7 +338,8 @@ export const inboxTools: ToolDef[] = [
   {
     name: 'create_canned_response',
     operation: 'createInboxCannedResponse',
-    description: 'Create a canned response. Pass an idempotencyKey on retries.',
+    description: 'Create a canned response. Pass an idempotencyKey on retries.' +
+      ' Calls POST /api/v1/inbox/canned-responses; reference: https://crossly.net/docs/ref-inbox.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -368,7 +369,8 @@ export const inboxTools: ToolDef[] = [
   {
     name: 'update_canned_response',
     operation: 'updateInboxCannedResponse',
-    description: "Update a canned response's name or body. Pass an idempotencyKey on retries.",
+    description: "Update a canned response's name or body. Pass an idempotencyKey on retries." +
+      " Calls PUT /api/v1/inbox/canned-responses/{id}; reference: https://crossly.net/docs/ref-inbox.",
     inputSchema: {
       type: 'object',
       properties: {

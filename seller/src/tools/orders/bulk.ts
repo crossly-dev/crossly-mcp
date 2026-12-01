@@ -183,7 +183,8 @@ function orderBulkShippingDay(): ToolDef[] {
         "Message the buyers of several orders at once. Give ONE of body or templateId (a saved reply's id). {buyer}, {item}, " +
         "{price} and {tracking} in the text are filled per order; an order that cannot fill one is NOT sent and is reported. " +
         "Each order goes out on its marketplace's order channel, else into the conversation the buyer already started; an " +
-        'order with neither comes back ok=false code=no_conversation. Returns per-order results. Pass an idempotencyKey on retries.',
+        'order with neither comes back ok=false code=no_conversation. Returns per-order results. Pass an idempotencyKey on retries.' +
+        ' Calls POST /api/v1/orders/bulk-message; reference: https://crossly.net/docs/ref-orders.',
       inputSchema: {
         type: 'object',
         properties: {

@@ -206,7 +206,11 @@ export const priceRulesTools: ToolDef[] = [
           type: ['string', 'null'],
           description: "ISO 4217 currency of `price`; null/omitted = the saved listing's currency, else USD.",
         },
-        category: { description: 'Master category ("A > B > C", an array, or {main,sub,sub2}) used to match category rules.' },
+        category: {
+          type: ['string', 'array', 'object'],
+          items: { type: 'string' },
+          description: 'Master category ("A > B > C", an array, or {main,sub,sub2}) used to match category rules.',
+        },
         platformOverrides: {
           type: 'object',
           description: 'Per-platform overrides, e.g. {"vinted":{"price":"45"}}. An override price (same currency as `price`) wins over any rule.',

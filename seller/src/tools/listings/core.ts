@@ -344,7 +344,8 @@ export const listingsCore: ToolDef[] = [
       'actual title/price/images/condition from the marketplace (not a URL-only stub) and links it as that ' +
       "listing's platform channel. Use when the seller already has an item live on a marketplace and wants " +
       'Crossly to track/manage it going forward. Supported platforms: ebay, etsy, shopify, poshmark, mercari, ' +
-      'depop, grailed, vinted, whatnot, offerup, curtsy, vestiaire, facebook. Pass an idempotencyKey on retries.',
+      'depop, grailed, vinted, whatnot, offerup, curtsy, vestiaire, facebook. Pass an idempotencyKey on retries.' +
+      ' Calls POST /api/v1/listings/{id}/import-by-url; reference: https://crossly.net/docs/ref-listings.',
     inputSchema: {
       type: 'object',
       properties: {
