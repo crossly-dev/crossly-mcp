@@ -21,20 +21,39 @@
  *
  * The title is ToolDef.title when a tool sets one, else derived from the name (`list_bulk_delist` → "List bulk
  * delist", with acronyms kept: SKU, CSV, AI, eBay...).
+ *
+ * ── OPEN WORLD (`openWorldHint`) ─────────────────────────────────────
+ * OpenAI's ChatGPT app directory wants `readOnlyHint`, `destructiveHint` AND `openWorldHint` as explicit booleans on
+ * every tool, so every tool here carries all three (the test fails a tool missing any).
+ *   false (the default): the tool acts on the signed-in account's own, bounded data: its listings, inventory,
+ *          orders, inbox, analytics, settings, holdings, and its connected marketplace accounts (publishing to the
+ *          seller's own eBay or Poshmark is still closed-world: the target is the seller's account).
+ *   true:  the target is public or open-ended: a search or browse of the public Crossly market, catalogue or shop
+ *          across all sellers; public comps, prices, indexes and order books; public profiles, rooms and directories;
+ *          external catalogues and registries (StockX, a grader's cert lookup, the chain); fetching or scraping an
+ *          arbitrary URL. Decided by:
+ *     1. OPEN_WORLD_TOOLS, by name: writes and helper-calling tools that reach public data (URL import, scrape).
+ *     2. Else, a READ-ONLY tool whose every route matches OPEN_WORLD_READ_ROUTES (route families that serve public,
+ *        cross-account data). A write to a public surface (listing an NFT, an RSVP) is the caller's own act on their
+ *        own account, so the route rule never makes a write open-world.
+ *   Crossly's own reference tables (taxonomy, brands, countries, its fee schedule) are bounded, not open-world.
  */
 import { OPERATIONS } from './generated/operations.js';
 import type { ToolDef } from './tools/types.js';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
-export interface ToolAnnotations {
-  title?: string;
-  readOnlyHint?: boolean;
-  destructiveHint?: boolean;
+/** What a method (or a manual entry) decides: both hints always explicit booleans. */
+export interface Hints {
+  readOnlyHint: boolean;
+  destructiveHint: boolean;
   idempotentHint?: boolean;
 }
 
-type Hints = Omit<ToolAnnotations, 'title'>;
+export interface ToolAnnotations extends Hints {
+  title: string;
+  openWorldHint: boolean;
+}
 
 // `\)?` after the name: a transformed module calls an import as `(0, __vi_import_0__.apiGet)(...)` (vitest, bundlers).
 const CALL_PATTERNS: Array<[HttpMethod, RegExp]> = [
@@ -263,8 +282,112 @@ function nameIsDestructive(name: string): boolean {
   return name.split(/[_-]/).some((w) => DESTRUCTIVE_WORDS.has(w));
 }
 
+/** Tools that reach public or open-ended targets whatever their method (see the docblock, OPEN WORLD rule 1). */
+export const OPEN_WORLD_TOOLS: ReadonlySet<string> = new Set([
+  'import_listing_by_url', // fetches the pasted live marketplace URL
+  'import_design', // fetches a Figma / Canva file URL
+  'comp_watchlist_scrape', // scrapes sold comps from other marketplaces
+  'gift_finder', // searches the public catalogue (deprecated buyer tool)
+  'discover_more', // parties, price guide across the public market (deprecated buyer tool)
+]);
+
+/**
+ * Route families that serve public, cross-account data (OPEN WORLD rule 2), matched against a read-only tool's
+ * route templates (`{id}` for a path parameter). A read tool is open-world only when EVERY route it calls matches.
+ */
+export const OPEN_WORLD_READ_ROUTES: readonly RegExp[] = [
+  // Public Crossly market, catalogue and comps across all sellers; external catalogues and registries.
+  /^\/v1\/pricing\/sold-comps/,
+  /^\/v1\/market\//,
+  /^\/v1\/catalog\/lookup/,
+  /^\/v1\/stockx\/catalog/,
+  /^\/v1\/comp-watchlists\/\{[^}]*\}\/recent$/, // external sold comps scraped from other marketplaces
+  /^\/v1\/grading\/verify-cert/,
+  /^\/v1\/sourcing\/demand$/, // what buyers looked for on other sites
+  /^\/v1\/trade-block\/posts/,
+  /^\/v1\/production\/runs$/,
+  /^\/v1\/shop\/listings\//,
+  /^\/v1\/apps(\/\{[^}]*\})?$/, // the public app directory
+  /^\/v1\/public\//,
+  // The buyer-facing catalogue (deprecated buyer tools still served here).
+  /^\/v1\/buyer\/(catalog|listings|anywhere|identify|events)(\/|$)/,
+  /^\/v1\/buyer\/scan$/,
+  /^\/v1\/buyer\/(sellers|stores)\//,
+  // Public profiles.
+  /^\/v1\/sellers\/[^/]+\/(profile|share-targets)$/,
+  /^\/v1\/reputation\/(?!mine)[^/]+$/,
+  // Crossly World and Carnival public places, directories and boards.
+  /^\/v1\/(streets|neighbourhoods|main-stage|festivals)(\/|$)/,
+  /^\/v1\/homes\/(of-the-week|(?!mine)[^/]+)$/,
+  /^\/v1\/world\/(pulse|items\/search|shelf|skus|best-dressed|promoted|hunt\/scoreboard|wishes|fireflies|lanterns|kites|arcade|jobs\/board|decor\/market)(\/|$)/,
+  /^\/v1\/world\/market(\/(?!listings)|$)/,
+  /^\/v1\/world\/places\/[^/]+\/(offers|seller|bundles|trades|items\/)/,
+  /^\/v1\/world\/games(\/\{[^}]*\}\/leaderboard)?$/,
+  /^\/v1\/world\/(trials\/[^/]+\/leaderboard|crew\/leaderboards|spaces(\/whats-on)?|hall)$/,
+  /^\/v1\/games\/leaderboards$/,
+  /^\/v1\/worlds\/(discover|charts|search|plaza|launcher|experience-events\/upcoming|players\/)/,
+  /^\/v1\/worlds\/games\/[^/]+\/servers$/,
+  /^\/v1\/spatial\/(public|address|auction\/public)(\/|$)/,
+  /^\/v1\/spatial\/streets(\/\{[^}]*\}(\/leases)?)?$/,
+  /^\/v1\/toolbox\/assets$/,
+  /^\/v1\/tcg\/[^/]+\/ladder$/,
+  // NFT directory, books and the chain.
+  /^\/v1\/web3\/(browse|collections|rankings|featured|resolve|activity|profiles|search)(\/|$)/,
+  /^\/v1\/web3\/(drops|listings|sales)$/,
+  /^\/v1\/nft-market\/listings$/,
+  // Vault Markets public market data: marks, books, tape, indexes, estimates, public series and markets.
+  /^\/v1\/vault-markets\/(movers|market|rates|compare|grading-signal|report|press|correlations|estimates-accuracy|opening|pop-reports|rfq\/open|mm\/key|oracle)(\/|$)/,
+  /^\/v1\/vault-markets\/(supply|worth|value|auctions(\/lots\/.+)?|dcm(\/(contracts|options-inputs)\/.+)?)$/,
+  /^\/v1\/vault-markets\/pro\/(snapshot|depth|tape|stats|candles)$/,
+  /^\/v1\/vault-markets\/(indexes|index-(methodology|calendar|events|judgments|committee|consultations|feed)|proof-of-reserves|profiles|widgets|marks|key-stats|estimates|liquidity|risk-stats|gem-rate|market-model|calls)(\/|$)/,
+  /^\/v1\/vault-markets\/bullion\/(keys|for)(\/|$)/,
+  /^\/v1\/vault-markets\/p2p\/(offers|auctions)$/,
+  /^\/v1\/vault-markets\/shares\/series(\/\{[^}]*\}(\/(book|tape|history|appraisals|updates))?)?$/,
+  /^\/v1\/vault-markets\/shares\/(drops|baskets)(\/|$)/,
+  /^\/v1\/vault-markets\/options\/(series|chain|iv|contracts|analytics|combos\/book)(\/|$)/,
+  /^\/v1\/vault-markets\/predictions\/(markets|board|will-it-hit|daily-prices|rulebook|leaderboard|forecasters|comments)(\/|$)/,
+  /^\/v1\/vault-markets\/(paper\/leaderboard|follows\/(leaderboards|profiles\/)|hall\/lenders)/,
+  /^\/v1\/vault-markets\/world\/(floor|market-open|creator-rooms|cohosts|lounge)(\/|$)/,
+];
+
+// A `/mine`, `/me` or `/my` segment is the caller's own slice of a public family: never open-world.
+const OWN_SEGMENT = /\/(mine|me|my)(\/|$)/;
+
+// A `/v1/...` path in a handler's source; a `${...}` in a template literal is a path parameter.
+const ROUTE_LITERAL = /[`'"](\/v1\/[^`'"?\s]*)/g;
+
+/** The route templates a tool calls: its operation's path, else the `/v1/...` literals in its handler. */
+export function toolRoutes(tool: Pick<ToolDef, 'operation' | 'handler'>): string[] {
+  if (tool.operation) {
+    const row = (OPERATIONS as Record<string, { path: string } | undefined>)[tool.operation];
+    if (row) return [row.path];
+  }
+  const routes = new Set<string>();
+  for (const m of tool.handler.toString().matchAll(ROUTE_LITERAL)) {
+    routes.add(m[1]!.replace(/\$\{[^}]*\}/g, '{p}').replace(/\/$/, '/{p}'));
+  }
+  return [...routes];
+}
+
+/** Whether a tool's target is public or open-ended (see the docblock, OPEN WORLD). */
+export function toolOpenWorld(tool: Pick<ToolDef, 'name' | 'operation' | 'handler'>, readOnly: boolean): boolean {
+  if (OPEN_WORLD_TOOLS.has(tool.name)) return true;
+  if (!readOnly) return false;
+  const routes = toolRoutes(tool);
+  return (
+    routes.length > 0 && routes.every((r) => !OWN_SEGMENT.test(r) && OPEN_WORLD_READ_ROUTES.some((re) => re.test(r)))
+  );
+}
+
 /** The hints for a tool (no title): see the module docblock for the order. */
-export function toolHints(tool: Pick<ToolDef, 'name' | 'description' | 'operation' | 'handler'>): Hints {
+export function toolHints(
+  tool: Pick<ToolDef, 'name' | 'description' | 'operation' | 'handler'>,
+): Hints & { openWorldHint: boolean } {
+  const hints = methodHints(tool);
+  return { ...hints, openWorldHint: toolOpenWorld(tool, hints.readOnlyHint) };
+}
+
+function methodHints(tool: Pick<ToolDef, 'name' | 'description' | 'operation' | 'handler'>): Hints {
   const manual = MANUAL_ANNOTATIONS[tool.name];
   if (manual) return { ...manual };
   const byMethod = annotationsForMethod(toolMethod(tool));

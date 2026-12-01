@@ -1,7 +1,8 @@
 /**
  * Tool annotations (src/annotations.ts): every tool carries a title and a read-only or destructive hint (Anthropic's
  * Connectors Directory requirement), reads are marked read-only so MCP clients run them without a prompt, deletes and
- * money-moving writes destructive, and nothing that writes is ever called read-only.
+ * money-moving writes destructive, and nothing that writes is ever called read-only. Every tool also carries
+ * readOnlyHint, destructiveHint and openWorldHint as explicit booleans (OpenAI's ChatGPT app directory requirement).
  */
 import { describe, expect, it } from 'vitest';
 
@@ -10,9 +11,12 @@ import {
   listedTool,
   MANUAL_ANNOTATIONS,
   methodFromSource,
+  OPEN_WORLD_READ_ROUTES,
+  OPEN_WORLD_TOOLS,
   titleFromName,
   toolAnnotations,
   toolMethod,
+  toolRoutes,
 } from '../annotations.js';
 import { OPERATIONS } from '../generated/operations.js';
 import { ALL_TOOLS } from '../registry.js';
@@ -164,6 +168,79 @@ describe('every tool, whatever toolsets are chosen (?toolsets=all)', () => {
       )
       .map((t) => t.name);
     expect(missing).toEqual([]);
+  });
+});
+
+/** The three hints OpenAI's app directory requires as explicit booleans on every tool. */
+const REQUIRED_HINTS = ['readOnlyHint', 'destructiveHint', 'openWorldHint'] as const;
+const lacksAHint = (t: { annotations: object }) =>
+  REQUIRED_HINTS.some((k) => typeof (t.annotations as Record<string, unknown>)[k] !== 'boolean');
+
+describe('explicit readOnlyHint, destructiveHint and openWorldHint (OpenAI app directory)', () => {
+  it('every tool in tools/list carries all three as booleans', () => {
+    expect(
+      ALL_TOOLS.map(listedTool)
+        .filter(lacksAHint)
+        .map((t) => t.name),
+    ).toEqual([]);
+    expect(
+      selectTools(undefined, 'core')
+        .tools.map(listedTool)
+        .filter(lacksAHint)
+        .map((t) => t.name),
+    ).toEqual([]);
+  });
+
+  it('the check fails a tool that lacks one', () => {
+    expect(lacksAHint({ annotations: { readOnlyHint: true, destructiveHint: false } })).toBe(true);
+    expect(lacksAHint({ annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false } })).toBe(
+      false,
+    );
+  });
+
+  const byName = new Map(ALL_TOOLS.map((t) => [t.name, t]));
+  const openWorld = (name: string) => toolAnnotations(byName.get(name)!).openWorldHint;
+
+  it("the seller's own data and accounts are closed-world, publishing to their marketplaces included", () => {
+    for (const name of ['list_listings', 'list_inventory', 'list_orders', 'list_conversations', 'search', 'delist']) {
+      expect(openWorld(name), name).toBe(false);
+    }
+    for (const name of ['list_categories', 'search_brands', 'list_countries'])
+      expect(openWorld(name), name).toBe(false);
+  });
+
+  it('public market, catalogue, comps and URL imports are open-world', () => {
+    for (const name of [
+      'sold_comps',
+      'browse_crossly_market',
+      'lookup_crossly_offers',
+      'stockx_catalog',
+      'search_catalog',
+      'get_public_seller_profile',
+      'import_listing_by_url',
+      'comp_watchlist_scrape',
+    ]) {
+      expect(openWorld(name), name).toBe(true);
+    }
+  });
+
+  it('a write is open-world only by name, and an own-data slice of a public family is not', () => {
+    for (const t of ALL_TOOLS) {
+      const a = toolAnnotations(t);
+      if (a.openWorldHint && !a.readOnlyHint) expect(OPEN_WORLD_TOOLS.has(t.name), t.name).toBe(true);
+    }
+    expect(openWorld('get_vault_markets_vault_worth')).toBe(false); // /worth/vault: the caller's own vault
+    expect(openWorld('get_my_spatial_streets')).toBe(false); // /mine
+  });
+
+  it('every named open-world tool and every open-world route family is real', () => {
+    for (const name of OPEN_WORLD_TOOLS) expect(byName.has(name), name).toBe(true);
+    const routes = ALL_TOOLS.flatMap((t) => toolRoutes(t));
+    for (const re of OPEN_WORLD_READ_ROUTES)
+      expect(
+        routes.some((r) => re.test(r)),
+        String(re),
+      ).toBe(true);
   });
 });
 

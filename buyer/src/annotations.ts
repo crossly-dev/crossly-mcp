@@ -1,21 +1,41 @@
 /**
- * MCP tool annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`), derived from the HTTP method each tool
- * calls, so a client (Claude Desktop, Cursor, Hermes...) can run reads without a confirmation prompt and warn before
- * a delete.
+ * MCP tool annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`), so a client (Claude
+ * Desktop, ChatGPT, Cursor, Hermes...) can run reads without a confirmation prompt and warn before a delete or a
+ * spend. Every tool carries `readOnlyHint`, `destructiveHint` and `openWorldHint` as explicit booleans: OpenAI's
+ * ChatGPT app directory requires all three, and `__tests__/annotations.test.ts` fails a tool missing any.
  *
- * The method comes from the HTTP calls its handler makes (`apiGet` / `storeGet` / `apiPost` / `storeSend('DELETE', ...)` ...),
- * read from the handler's source text: one kind of call only, or the tool gets no annotation.
- * A tool whose method cannot be told (it calls a helper, or both reads and writes) gets none, which MCP clients
- * treat as "may write": the safe default. `__tests__/annotations.test.ts` keeps the derivation honest.
+ * ── READ / DESTRUCTIVE ───────────────────────────────────────────────
+ *   1. MANUAL_ANNOTATIONS below, by tool name: the action-switch tools whose handler calls a helper, and writes the
+ *      derivation would call additive but that spend or settle something. Each entry is decided by reading the tool.
+ *   2. Else the HTTP method of the calls its handler makes (`apiGet` / `apiPost` / `apiDelete` ...), read from the
+ *      handler's source text: one kind of call only.
+ *        GET    → read-only.     DELETE → destructive.
+ *        POST / PATCH / PUT → a write; destructive when the name carries a destructive verb (accept, redeem,
+ *                 withdraw, leave...) or the description says it charges or spends money or cannot be undone.
+ *   3. Else (nothing could tell): read-write and destructive, the conservative default.
+ *
+ * ── OPEN WORLD ───────────────────────────────────────────────────────
+ *   false (the default): the tool acts on the signed-in buyer's own, bounded data: their cart, orders, wishlists,
+ *          offers, cases, homes, holdings, company and saved searches.
+ *   true:  the target is public or open-ended: browsing and searching the public Crossly marketplace and its
+ *          sellers, public events and pages, public market data (indexes, series, prediction markets), and lookups
+ *          across the open web (cheapest anywhere, identify a barcode or photo). Decided by OPEN_WORLD_TOOLS (by
+ *          name), else a READ-ONLY tool whose every route matches OPEN_WORLD_READ_ROUTES. A write (an offer, an
+ *          RSVP, a report) is the buyer's own act on their own account, so the route rule never makes one open-world.
  */
 import type { ToolDef } from './tools/types.js';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
-export interface ToolAnnotations {
-  readOnlyHint?: boolean;
-  destructiveHint?: boolean;
+/** What a method (or a manual entry) decides: both hints always explicit booleans. */
+export interface Hints {
+  readOnlyHint: boolean;
+  destructiveHint: boolean;
   idempotentHint?: boolean;
+}
+
+export interface ToolAnnotations extends Hints {
+  openWorldHint: boolean;
 }
 
 // `\)?` after the name: a transformed module calls an import as `(0, __vi_import_0__.apiGet)(...)` (vitest, bundlers).
@@ -41,34 +61,174 @@ export function toolMethod(tool: Pick<ToolDef, 'handler'>): HttpMethod | null {
   return methodFromSource(tool.handler.toString());
 }
 
-/** The annotations a method implies. GET reads; DELETE destroys (and repeats harmlessly); PUT repeats harmlessly. */
-export function annotationsForMethod(method: HttpMethod | null): ToolAnnotations | undefined {
+const READ: Hints = { readOnlyHint: true, destructiveHint: false, idempotentHint: true };
+const WRITE: Hints = { readOnlyHint: false, destructiveHint: false };
+const DESTRUCTIVE: Hints = { readOnlyHint: false, destructiveHint: true };
+
+/** The annotations a method implies, before the name check. GET reads; DELETE destroys (and repeats harmlessly). */
+export function annotationsForMethod(method: HttpMethod | null): Hints | undefined {
   switch (method) {
     case 'GET':
-      return { readOnlyHint: true, destructiveHint: false, idempotentHint: true };
+      return { ...READ };
     case 'DELETE':
-      return { readOnlyHint: false, destructiveHint: true, idempotentHint: true };
+      return { ...DESTRUCTIVE, idempotentHint: true };
     case 'PUT':
-      return { readOnlyHint: false, idempotentHint: true };
+      return { ...WRITE, idempotentHint: true };
     case 'POST':
     case 'PATCH':
-      return { readOnlyHint: false };
+      return { ...WRITE };
     default:
       return undefined;
   }
 }
 
-export function toolAnnotations(tool: Pick<ToolDef, 'handler'>): ToolAnnotations | undefined {
-  return annotationsForMethod(toolMethod(tool));
+/** Name words (snake_case parts) that make a write destructive: it ends something, spends, or binds the buyer. */
+const DESTRUCTIVE_WORDS = new Set([
+  'accept',
+  'bid',
+  'buy',
+  'buyout',
+  'cancel',
+  'charge',
+  'checkout',
+  'clear',
+  'delete',
+  'leave',
+  'pay',
+  'purchase',
+  'redeem',
+  'remove',
+  'revoke',
+  'send',
+  'withdraw',
+]);
+
+/** Description phrases tool authors already use to warn that a call costs money or cannot be taken back. */
+const MONEY_OR_IRREVERSIBLE: readonly RegExp[] = [
+  /\bCHARGES\b/,
+  /\bspends? (?:real )?money\b|\bmoves money\b|\breal money\b|cannot be undone|can't be undone|\birreversibl/i,
+  /\bpermanently (?:delete|remove|erase)/i,
+];
+
+/** Tools the method derivation cannot classify (or classifies too mildly), decided by reading each one. */
+export const MANUAL_ANNOTATIONS: Readonly<Record<string, Hints>> = {
+  // ── Reads only: every action is a GET behind a helper.
+  gift_finder: READ,
+  listing_insight: READ,
+  discover_more: READ,
+  delivery_info: READ,
+  live_show_buyer: READ,
+  price_guarantee: READ,
+
+  // ── Additive or reversible writes.
+  followed_sellers: WRITE, // list + follow / unfollow
+  video_requests: WRITE, // ask a seller for a video
+  size_memory: WRITE, // reads + record a size answer
+  collection_sets: WRITE, // reads + a PUT of the buyer's own set goal
+  listing_audio_summary: WRITE, // read or generate a summary
+
+  // ── One method, so the derivation would call them additive, but an action they take settles or spends.
+  act_on_order: DESTRUCTIVE, // cancel refunds, mark received releases payment
+  act_on_case: DESTRUCTIVE, // accept / reject a seller's refund offer, escalate
+  decide_spend_approval: DESTRUCTIVE, // approves company spend
+
+  // ── Mixed read/write tools with at least one destructive action: destructive, conservatively.
+  answer_my_offer: DESTRUCTIVE, // withdraw / accept a counter
+  shop_with_friends: DESTRUCTIVE, // remove members
+  outfit_boards: DESTRUCTIVE, // delete
+  loyalty_clubs: DESTRUCTIVE, // leave
+  saved_for_later: DESTRUCTIVE, // remove
+  combined_total_requests: DESTRUCTIVE,
+  manage_wishlist: DESTRUCTIVE, // remove_item
+  try_on: DESTRUCTIVE, // delete
+  protection_plans: DESTRUCTIVE, // cancel
+  gift_registries: DESTRUCTIVE, // delete
+  fit_garments: DESTRUCTIVE, // delete
+  card_breaks: DESTRUCTIVE, // hold buys a spot
+  together_room: DESTRUCTIVE, // leave, remove_item
+  shop_together: DESTRUCTIVE,
+  instant_offers: DESTRUCTIVE, // accept sells
+};
+
+function nameIsDestructive(name: string): boolean {
+  return name.split(/[_-]/).some((w) => DESTRUCTIVE_WORDS.has(w));
+}
+
+function methodHints(tool: Pick<ToolDef, 'name' | 'description' | 'handler'>): Hints {
+  const manual = MANUAL_ANNOTATIONS[tool.name];
+  if (manual) return { ...manual };
+  const byMethod = annotationsForMethod(toolMethod(tool));
+  if (!byMethod) return { ...DESTRUCTIVE }; // nothing could tell: assume it may destroy
+  if (byMethod.readOnlyHint) return byMethod;
+  if (
+    !byMethod.destructiveHint &&
+    (nameIsDestructive(tool.name) || MONEY_OR_IRREVERSIBLE.some((re) => re.test(tool.description)))
+  ) {
+    return { ...byMethod, destructiveHint: true };
+  }
+  return byMethod;
+}
+
+/** Tools that reach public or open-ended targets whatever their method (see the docblock, OPEN WORLD). */
+export const OPEN_WORLD_TOOLS: ReadonlySet<string> = new Set([
+  'gift_finder', // searches the public catalogue
+  'discover_more', // parties, price guide across the public market
+  'identify_item', // a barcode or photo against the catalogue and the open web
+  'scan_item',
+  'start_lockon', // live identification of an object the buyer holds
+  'observe_lockon',
+  'confirm_lockon',
+  'cart_optimizer', // prices a shopping list across the whole market
+]);
+
+/** Route families that serve public, cross-account data, matched against a read-only tool's route templates. */
+export const OPEN_WORLD_READ_ROUTES: readonly RegExp[] = [
+  /^\/v1\/buyer\/(catalog|listings|anywhere|events|hotspots)(\/|$)/,
+  /^\/v1\/buyer\/(sellers|stores|passports)\//,
+  /^\/v1\/buyer\/creations\/(?!reviewable)/,
+  /^\/v1\/buyer\/vault-markets\/indexes(\/|$)/,
+  /^\/v1\/buyer\/vault-markets\/shares\/series(\/\{[^}]*\}(\/history)?)?$/,
+  /^\/v1\/buyer\/vault-markets\/shares\/(drops|baskets)(\/|$)/,
+  /^\/v1\/buyer\/vault-markets\/options\/(series|chain|iv|analytics)(\/|$)/,
+  /^\/v1\/buyer\/vault-markets\/predictions\/(markets|board|leaderboard|comments)(\/|$)/,
+];
+
+// A `/mine`, `/me` or `/my` segment is the caller's own slice of a public family: never open-world.
+const OWN_SEGMENT = /\/(mine|me|my)(\/|$)/;
+
+// A `/v1/...` path in a handler's source; a `${...}` in a template literal is a path parameter.
+const ROUTE_LITERAL = /[`'"](\/v1\/[^`'"?\s]*)/g;
+
+/** The route templates a tool's handler calls (`{p}` for a path parameter). */
+export function toolRoutes(tool: Pick<ToolDef, 'handler'>): string[] {
+  const routes = new Set<string>();
+  for (const m of tool.handler.toString().matchAll(ROUTE_LITERAL)) {
+    routes.add(m[1]!.replace(/\$\{[^}]*\}/g, '{p}').replace(/\/$/, '/{p}'));
+  }
+  return [...routes];
+}
+
+/** Whether a tool's target is public or open-ended (see the docblock, OPEN WORLD). */
+export function toolOpenWorld(tool: Pick<ToolDef, 'name' | 'handler'>, readOnly: boolean): boolean {
+  if (OPEN_WORLD_TOOLS.has(tool.name)) return true;
+  if (!readOnly) return false;
+  const routes = toolRoutes(tool);
+  return (
+    routes.length > 0 && routes.every((r) => !OWN_SEGMENT.test(r) && OPEN_WORLD_READ_ROUTES.some((re) => re.test(r)))
+  );
+}
+
+export function toolAnnotations(tool: Pick<ToolDef, 'name' | 'description' | 'handler'>): ToolAnnotations {
+  const hints = methodHints(tool);
+  return { ...hints, openWorldHint: toolOpenWorld(tool, hints.readOnlyHint) };
 }
 
 /** A tool as `tools/list` serves it. */
 export function listedTool(tool: ToolDef) {
-  const annotations = toolAnnotations(tool);
   return {
     name: tool.name,
     description: tool.description,
     inputSchema: tool.inputSchema,
-    ...(annotations ? { annotations } : {}),
+    annotations: toolAnnotations(tool),
   };
 }
