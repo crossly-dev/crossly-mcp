@@ -3,7 +3,7 @@
   "name": "net.crossly/crossly",
   "title": "Crossly",
   "description": "Run a reseller's store: crosslist to eBay, Poshmark, Mercari, Depop and more; orders and inventory.",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "websiteUrl": "https://crossly.net/docs/mcp-agent",
   "repository": {
     "url": "https://github.com/crossly-dev/crossly-mcp",
@@ -32,7 +32,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@crossly/mcp",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
