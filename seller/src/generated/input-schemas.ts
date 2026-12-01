@@ -585,6 +585,7 @@ export const INPUT_SCHEMAS: Readonly<Record<string, OperationInputSchema>> = {
   updateDrop: {"type":"object","properties":{"id":{"type":"string","format":"uuid"}},"required":["id"]},
   deleteDrop: {"type":"object","properties":{"id":{"type":"string","format":"uuid"}},"required":["id"]},
   listEmailEvents: {"type":"object","properties":{"status":{"type":"string","enum":["needs_review"],"default":"needs_review"}}},
+  getEmailEventLookup: {"type":"object","properties":{"messageId":{"type":"string","minLength":1,"maxLength":998,"description":"The Message-ID header, with or without <>."},"from":{"type":"string","maxLength":998,"description":"The From header (names the marketplace by its domain)."}},"required":["messageId"]},
   getEmailEvent: {"type":"object","properties":{"id":{"type":"string","format":"uuid"}},"required":["id"]},
   createEmailEventConfirm: {"type":"object","properties":{"id":{"type":"string","format":"uuid"},"platformListingDbId":{"type":"string","format":"uuid"}},"required":["id"]},
   createEmailEventDismiss: {"type":"object","properties":{"id":{"type":"string","format":"uuid"}},"required":["id"]},

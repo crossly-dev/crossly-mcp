@@ -14,6 +14,28 @@ export const emailEventsTools: ToolDef[] = [
     handler: () => apiGet('/v1/email-events', { status: 'needs_review' }),
   },
   {
+    name: 'lookup_email_event',
+    operation: 'getEmailEventLookup',
+    description:
+      'Find which Crossly order, listing and offer thread one marketplace email is about, by its Message-ID header ' +
+      '(identifier-first: never a title match). Pass from (the From header) so the marketplace is named even when ' +
+      "Crossly's email monitor has not read that email (email is then null).",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        messageId: { type: 'string', description: 'The Message-ID header, with or without <>.' },
+        from: { type: 'string', description: 'The From header of the email.' },
+      },
+      required: ['messageId'],
+      additionalProperties: false,
+    },
+    handler: (args) =>
+      apiGet('/v1/email-events/lookup', {
+        messageId: args.messageId as string,
+        ...(args.from ? { from: args.from as string } : {}),
+      }),
+  },
+  {
     name: 'confirm_email_event',
     operation: 'createEmailEventConfirm',
     description:
