@@ -152,7 +152,7 @@ export const accountTools: ToolDef[] = [
       'What closing the account will and will not do — read it before request_account_deletion. Returns ' +
       '{ liveListings: { listings, copies, byPlatform, listingIds }, automations: { rules, workflows, ' +
       'scheduledPublishes }, subscriptions, blockers }. Closing does NOT delist marketplace listings: pass ' +
-      'liveListings.listingIds to list_bulk_delist first to take them down everywhere. Automations pause the ' +
+      'liveListings.listingIds to bulk_delist_listings first to take them down everywhere. Automations pause the ' +
       'moment deletion is requested; subscriptions end at their current period end. Any blocker refuses the request.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/account/closure-checklist'),

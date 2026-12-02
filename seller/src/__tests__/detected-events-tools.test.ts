@@ -59,8 +59,10 @@ describe('detected-events tools', () => {
     await tool('get_detected_event').handler({ id: 'e1' });
     await tool('confirm_detected_event').handler({ id: 'e1', itemId: 'i1' });
     await tool('undo_detected_event').handler({ id: 'e1' });
-    await tool('place_detection_rule').handler({ rule: { ...rule, id: 'tmp' }, ids: ['tmp'] });
+    await tool('insert_detection_rule').handler({ id: 'tmp', ...rule, ids: ['tmp'] });
     await tool('simulate_detection_rules_impact').handler({ rules: [], days: 7 });
+    await tool('replace_detection_rule_at_position').handler({ id: 'r1', ...rule, ids: ['r1'] });
+    await tool('confirm_detected_event_with_actions').handler({ id: 'e1', actions: [{ type: 'record_sale' }] });
     expect(calls.map((c) => `${c.verb} ${c.path}`)).toEqual([
       'GET /v1/detected-events/rules',
       'POST /v1/detected-events/rules',
@@ -75,7 +77,13 @@ describe('detected-events tools', () => {
       'POST /v1/detected-events/events/e1/undo',
       'POST /v1/detected-events/rules/place',
       'POST /v1/detected-events/simulate/impact',
+      'POST /v1/detected-events/rules/place',
+      'POST /v1/detected-events/events/e1/confirm',
     ]);
+    // The place tools send the flat arguments as { rule: { id, ...fields }, ids }.
+    expect(calls[11]!.body).toEqual({ rule: { id: 'tmp', ...rule }, ids: ['tmp'] });
+    expect(calls[13]!.body).toEqual({ rule: { id: 'r1', ...rule }, ids: ['r1'] });
+    expect(calls[14]!.body).toEqual({ actions: [{ type: 'record_sale' }] });
     expect(calls[12]!.body).toEqual({ rules: [], days: 7 });
     // The id travels in the path, never in the rule body.
     expect(calls[2]!.body).toEqual(rule);

@@ -65,7 +65,7 @@ export const EBAY_QUOTA_PROP = {
   },
 } as const;
 
-/** list_bulk_crosspost's options (shared listing-bulk-crosspost.ts; api-listings services/listings/bulk-crosspost). */
+/** bulk_crosspost_listings's options (shared listing-bulk-crosspost.ts; api-listings services/listings/bulk-crosspost). */
 export const BULK_CROSSPOST_OPTION_PROPS = {
   textMode: {
     type: 'string',

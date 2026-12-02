@@ -1,4 +1,4 @@
-/** The proposal tools map onto /v1/listings/proposals; update_listing and list_bulk_update_rows can stage instead. */
+/** The proposal tools map onto /v1/listings/proposals; update_listing and bulk_update_listing_rows can stage instead. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const calls = vi.hoisted(() => [] as Array<{ m: string; path: string; arg?: unknown; key?: string }>);
@@ -52,9 +52,9 @@ describe('listing proposal tools', () => {
     ]);
   });
 
-  it('stages list_bulk_update_rows with stage: true', async () => {
+  it('stages bulk_update_listing_rows with stage: true', async () => {
     const rows = [{ id: 'l1', fields: { title: { action: 'set', value: 'x' } } }];
-    await listingsBulk.find((t) => t.name === 'list_bulk_update_rows')!.handler({ rows, stage: true });
+    await listingsBulk.find((t) => t.name === 'bulk_update_listing_rows')!.handler({ rows, stage: true });
     expect(calls).toEqual([{ m: 'POST', path: '/v1/listings/proposals', arg: { rows }, key: undefined }]);
   });
 

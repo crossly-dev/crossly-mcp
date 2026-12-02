@@ -1,5 +1,5 @@
 import { apiDelete, apiGet, apiPatch, apiPost } from '../api.js';
-import { ToolDef } from './types.js';
+import { IDEMPOTENCY_PROP, ToolDef } from './types.js';
 
 /**
  * The reprice log and approvals. Tools whose actions use DIFFERENT HTTP
@@ -9,14 +9,9 @@ import { ToolDef } from './types.js';
 
 const enc = encodeURIComponent;
 
-function reprices(args: Record<string, unknown>): Promise<unknown> {
-  const a = args as { action: 'list' | 'approve' | 'skip'; id?: string; pending?: boolean; listingId?: string; limit?: number; idempotencyKey?: string };
-  if (a.action === 'list') {
-    return apiGet('/v1/reprice-events', { pending: a.pending === undefined ? undefined : String(a.pending), listingId: a.listingId, limit: a.limit });
-  }
-  if (!a.id) return Promise.reject(new Error('id is required to approve or skip'));
-  if (a.action === 'approve') return apiPost(`/v1/reprice-events/${enc(a.id)}/approve`, {}, a.idempotencyKey);
-  return apiPost(`/v1/reprice-events/${enc(a.id)}/skip`, {}, a.idempotencyKey);
+function listReprices(args: Record<string, unknown>): Promise<unknown> {
+  const a = args as { pending?: boolean; listingId?: string; limit?: number };
+  return apiGet('/v1/reprice-events', { pending: a.pending === undefined ? undefined : String(a.pending), listingId: a.listingId, limit: a.limit });
 }
 
 const ASSIGNMENT_FIELDS = ['name', 'scope', 'strategy', 'params', 'floorCents', 'breakEvenFloor', 'approvalMode', 'checkEveryHours', 'enabled'] as const;
@@ -45,25 +40,63 @@ function soldComps(args: Record<string, unknown>): Promise<unknown> {
 export const repriceTools: ToolDef[] = [
   {
     name: 'reprice_events',
+    title: 'List reprice decisions',
     operation: 'listRepriceEvents',
     description:
-      'The reprice log: every decision a listing.reprice rule made (applied, held at a floor, or pending approval when the rule has '
-      + 'requireApproval). list: pending=true for only those waiting, or filter by listingId. approve: applies exactly the recorded '
-      + 'price to the recorded platform listing (proposals older than three days expire instead). skip: leaves the price. '
-      + 'automation:write to approve or skip.',
+      'The reprice log, read-only: every decision a listing.reprice rule or repricing assignment made, newest first ' +
+      '(applied, held at a floor, or pending approval when the rule asks first). pending=true for only those waiting; ' +
+      'listingId for one listing. Decide a pending one with approve_reprice_event or skip_reprice_event.',
     inputSchema: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['list', 'approve', 'skip'], description: 'list = reprice decisions, newest first; approve = apply a pending proposal at its recorded price (id); skip = reject a pending proposal, price unchanged (id).' },
-        id: { type: 'string', description: 'approve / skip: the reprice event id (from list).' },
-        pending: { type: 'boolean', description: 'list: true = only proposals waiting for approval.' },
-        listingId: { type: 'string', description: 'list: only events for this listing id (uuid).' },
-        limit: { type: 'number', description: 'list: most events to return, 1-200.' },
-        idempotencyKey: { type: 'string', description: 'approve / skip: sent as the Idempotency-Key header. Stable per intent so a retry cannot decide twice.' },
+        pending: { type: 'boolean', description: 'true = only proposals waiting for approval.' },
+        listingId: { type: 'string', description: 'Only events for this listing id (uuid).' },
+        limit: { type: 'number', description: 'Most events to return, 1-200.' },
       },
-      required: ['action'],
+      additionalProperties: false,
     },
-    handler: (args) => reprices(args),
+    handler: (args) => listReprices(args),
+  },
+  {
+    name: 'approve_reprice_event',
+    operation: 'createRepriceEventApprove',
+    description:
+      'Approve one pending reprice proposal (an event from reprice_events with pending=true): applies exactly the ' +
+      'recorded price to the recorded marketplace listing, so the live price changes. Proposals older than three ' +
+      'days expire instead. automation:write.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'The reprice event id (from reprice_events).' },
+        ...IDEMPOTENCY_PROP,
+      },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    handler: (args) => {
+      const { id, idempotencyKey } = args as { id: string; idempotencyKey?: string };
+      return apiPost(`/v1/reprice-events/${enc(id)}/approve`, {}, idempotencyKey);
+    },
+  },
+  {
+    name: 'skip_reprice_event',
+    operation: 'createRepriceEventSkip',
+    description:
+      'Skip one pending reprice proposal (an event from reprice_events with pending=true): the proposal is closed ' +
+      'and the price stays as it is. automation:write.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'The reprice event id (from reprice_events).' },
+        ...IDEMPOTENCY_PROP,
+      },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    handler: (args) => {
+      const { id, idempotencyKey } = args as { id: string; idempotencyKey?: string };
+      return apiPost(`/v1/reprice-events/${enc(id)}/skip`, {}, idempotencyKey);
+    },
   },
   {
     name: 'reprice_assign',
@@ -72,7 +105,7 @@ export const repriceTools: ToolDef[] = [
       + 'strategies: the strategies and the settings each takes. list: every assignment with its last price move, next check '
       + 'and how many changes wait for approval. create: scope + strategy (+ params, floorCents, breakEvenFloor, approvalMode, '
       + 'checkEveryHours). update: any of those, or enabled=false to pause. delete: stop it (its decisions stay in reprice_events). '
-      + 'The floor is never breached. approvalMode "ask" records each change as pending (decide it with reprice_events). '
+      + 'The floor is never breached. approvalMode "ask" records each change as pending (decide it with approve_reprice_event / skip_reprice_event). '
       + 'automation:write to create, update or delete.',
     inputSchema: {
       type: 'object',

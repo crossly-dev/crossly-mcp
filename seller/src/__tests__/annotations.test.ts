@@ -1,8 +1,9 @@
 /**
  * Tool annotations (src/annotations.ts): every tool carries a title and a read-only or destructive hint (Anthropic's
- * Connectors Directory requirement), reads are marked read-only so MCP clients run them without a prompt, deletes and
- * money-moving writes destructive, and nothing that writes is ever called read-only. Every tool also carries
- * readOnlyHint, destructiveHint and openWorldHint as explicit booleans (OpenAI's ChatGPT app directory requirement).
+ * Connectors Directory requirement), reads are marked read-only so MCP clients run them without a prompt, every write
+ * is destructive unless it only adds a record, and nothing that writes is ever called read-only. Every tool also
+ * carries readOnlyHint, destructiveHint and openWorldHint as explicit booleans (OpenAI's ChatGPT app directory
+ * requirement), and openWorldHint is true for anything that reaches a marketplace or a third-party system.
  */
 import { describe, expect, it } from 'vitest';
 
@@ -12,7 +13,9 @@ import {
   MANUAL_ANNOTATIONS,
   methodFromSource,
   OPEN_WORLD_READ_ROUTES,
+  OPEN_WORLD_ROUTES,
   OPEN_WORLD_TOOLS,
+  OPEN_WORLD_WRITE_ROUTES,
   titleFromName,
   toolAnnotations,
   toolMethod,
@@ -46,15 +49,16 @@ describe('annotationsForMethod', () => {
       destructiveHint: true,
       idempotentHint: true,
     });
-    expect(annotationsForMethod('PUT')).toEqual({ readOnlyHint: false, destructiveHint: false, idempotentHint: true });
-    expect(annotationsForMethod('POST')).toEqual({ readOnlyHint: false, destructiveHint: false });
+    expect(annotationsForMethod('PUT')).toEqual({ readOnlyHint: false, destructiveHint: true, idempotentHint: true });
+    expect(annotationsForMethod('POST')).toEqual({ readOnlyHint: false, destructiveHint: true });
+    expect(annotationsForMethod('PATCH')).toEqual({ readOnlyHint: false, destructiveHint: true });
     expect(annotationsForMethod(null)).toBeUndefined();
   });
 });
 
 describe('titleFromName', () => {
   it('sentence-cases the name and keeps acronyms', () => {
-    expect(titleFromName('list_bulk_delist')).toBe('List bulk delist');
+    expect(titleFromName('bulk_delist_listings')).toBe('Bulk delist listings');
     expect(titleFromName('export_listings_csv')).toBe('Export listings CSV');
     expect(titleFromName('create_sku_preset')).toBe('Create SKU preset');
     expect(titleFromName('add_ai_key')).toBe('Add AI key');
@@ -76,8 +80,10 @@ describe('the registry', () => {
     // Most of the registry is reads; the derivation must find the bulk of them.
     expect(readOnly.length).toBeGreaterThan(ALL_TOOLS.length / 4);
     for (const t of readOnly) {
+      // A manual READ may be a POST that writes nothing (a preview taking a long id list as its body).
+      if (MANUAL_ANNOTATIONS[t.name]) continue;
       if (t.operation && opMethod(t.operation)) expect(opMethod(t.operation), t.name).toBe('GET');
-      if (!MANUAL_ANNOTATIONS[t.name]) expect(toolMethod(t), t.name).toBe('GET');
+      expect(toolMethod(t), t.name).toBe('GET');
       expect(t.name, 'a read-only tool named like a write').not.toMatch(/^(delete|remove|create|cancel)_/);
     }
   });
@@ -91,19 +97,62 @@ describe('the registry', () => {
     expect(toolAnnotations(byName.get('test_webhook')!).readOnlyHint).toBe(false);
   });
 
-  it('irreversible and money-moving writes are destructive, additive writes are not', () => {
+  it('irreversible and money-moving writes are destructive', () => {
     for (const name of [
       'delist',
       'refund_order',
       'respond_to_offer',
       'order_label',
       'cancel_order',
-      'list_bulk_delist',
+      'bulk_delist_listings',
     ]) {
       expect(toolAnnotations(byName.get(name)!), name).toMatchObject({ readOnlyHint: false, destructiveHint: true });
     }
-    for (const name of ['create_inventory_item', 'update_listing', 'create_saved_view']) {
+  });
+
+  it('every write that changes an existing record is destructive; only pure additions are not', () => {
+    // Overwrite, re-price, stock, bulk change, settings, policies, confirm / undo an event, import over data.
+    for (const name of [
+      'update_listing',
+      'update_inventory_item',
+      'set_listing_site_price',
+      'adjust_stock',
+      'bulk_set_inventory_quantity',
+      'bulk_update_listings',
+      'bulk_update_listing_rows',
+      'rename_listing_tag',
+      'set_general_policies',
+      'update_policy_preset',
+      'update_inbox_settings',
+      'confirm_detected_event',
+      'undo_detected_event',
+      'import_inventory_csv',
+      'approve_reprice_event',
+      'update_return',
+    ]) {
+      expect(toolAnnotations(byName.get(name)!), name).toMatchObject({ readOnlyHint: false, destructiveHint: true });
+    }
+    for (const name of ['create_inventory_item', 'create_saved_view', 'add_expense', 'create_detection_rule']) {
       expect(toolAnnotations(byName.get(name)!), name).toMatchObject({ readOnlyHint: false, destructiveHint: false });
+    }
+    // Nothing named like a change slips through as additive.
+    for (const t of ALL_TOOLS) {
+      const a = toolAnnotations(t);
+      if (!a.readOnlyHint && !a.destructiveHint && !MANUAL_ANNOTATIONS[t.name]) {
+        expect(t.name, 'an additive write named like a change').not.toMatch(
+          /^(update|set|edit|rename|replace|reset|apply|confirm|undo|import|move|adjust|reorder)_/,
+        );
+      }
+    }
+  });
+
+  it('GETs with a side effect are not read-only; action-switch reads were split from their writes', () => {
+    for (const name of ['order_platform_label_state', 'order_whatnot_shipment', 'conversation_messages']) {
+      expect(toolAnnotations(byName.get(name)!).readOnlyHint, name).toBe(false);
+    }
+    for (const name of ['reprice_events', 'policy_returns', 'list_detection_rules', 'get_detection_rule']) {
+      expect(toolAnnotations(byName.get(name)!).readOnlyHint, name).toBe(true);
+      expect(Object.keys(byName.get(name)!.inputSchema.properties), name).not.toContain('action');
     }
   });
 
@@ -129,9 +178,10 @@ describe('the hosted default (core) toolsets, as the Connectors Directory review
   const { tools } = selectTools(undefined, 'core');
 
   it('serves a bounded number of tools', () => {
-    // 684 on 2026-11-30. Reviewers may push back on very large tool counts: raise this only on purpose.
+    // 684 on 2026-11-30; 702 on 2026-12-02, when four action-switch tools were split into one tool per operation for
+    // the ChatGPT app directory. Reviewers may push back on very large tool counts: raise this only on purpose.
     expect(tools.length).toBeGreaterThan(0);
-    expect(tools.length).toBeLessThanOrEqual(700);
+    expect(tools.length).toBeLessThanOrEqual(710);
   });
 
   it('every tool has a title and either readOnlyHint true or an explicit destructiveHint', () => {
@@ -201,12 +251,53 @@ describe('explicit readOnlyHint, destructiveHint and openWorldHint (OpenAI app d
   const byName = new Map(ALL_TOOLS.map((t) => [t.name, t]));
   const openWorld = (name: string) => toolAnnotations(byName.get(name)!).openWorldHint;
 
-  it("the seller's own data and accounts are closed-world, publishing to their marketplaces included", () => {
-    for (const name of ['list_listings', 'list_inventory', 'list_orders', 'list_conversations', 'search', 'delist']) {
+  it("the seller's own data inside Crossly is closed-world", () => {
+    for (const name of ['list_listings', 'list_inventory', 'list_orders', 'list_conversations', 'search']) {
       expect(openWorld(name), name).toBe(false);
     }
     for (const name of ['list_categories', 'search_brands', 'list_countries'])
       expect(openWorld(name), name).toBe(false);
+    for (const name of ['update_inventory_item', 'bulk_tag_listings', 'bulk_hard_delete_listings', 'create_saved_view'])
+      expect(openWorld(name), name).toBe(false);
+  });
+
+  it('anything that reaches a connected marketplace or a third-party system is open-world', () => {
+    for (const name of [
+      // Marketplaces: publish, crosspost, relist, delist, live updates, prices, stock, imports, labels, accounts.
+      'crosspost_listing',
+      'delist',
+      'update_listing',
+      'bulk_relist_listings',
+      'bulk_crosspost_listings',
+      'bulk_delist_listings',
+      'bulk_delete_listings',
+      'bulk_update_listings',
+      'set_listing_site_price',
+      'approve_reprice_event',
+      'adjust_stock',
+      'bulk_set_inventory_quantity',
+      'start_import',
+      'import_order_history',
+      'order_label',
+      'submit_tracking',
+      'order_platform_label_state',
+      'connect_platform',
+      'refresh_account_status',
+      'oauth_init_url',
+      // Third-party integrations: email / IMAP, CRM, AI key tests, print / mail, design tools, scrapes.
+      'imap_test',
+      'check_email_connection',
+      'create_crm_integration',
+      'test_new_ai_key',
+      'test_print_mail_key',
+      'import_design',
+      'comp_watchlist_scrape',
+      // Buyers.
+      'reply_to_conversation',
+      'message_buyer',
+    ]) {
+      expect(openWorld(name), name).toBe(true);
+    }
   });
 
   it('public market, catalogue, comps and URL imports are open-world', () => {
@@ -218,17 +309,12 @@ describe('explicit readOnlyHint, destructiveHint and openWorldHint (OpenAI app d
       'search_catalog',
       'get_public_seller_profile',
       'import_listing_by_url',
-      'comp_watchlist_scrape',
     ]) {
       expect(openWorld(name), name).toBe(true);
     }
   });
 
-  it('a write is open-world only by name, and an own-data slice of a public family is not', () => {
-    for (const t of ALL_TOOLS) {
-      const a = toolAnnotations(t);
-      if (a.openWorldHint && !a.readOnlyHint) expect(OPEN_WORLD_TOOLS.has(t.name), t.name).toBe(true);
-    }
+  it('an own-data slice of a public family is not open-world', () => {
     expect(openWorld('get_vault_markets_vault_worth')).toBe(false); // /worth/vault: the caller's own vault
     expect(openWorld('get_my_spatial_streets')).toBe(false); // /mine
   });
@@ -236,7 +322,7 @@ describe('explicit readOnlyHint, destructiveHint and openWorldHint (OpenAI app d
   it('every named open-world tool and every open-world route family is real', () => {
     for (const name of OPEN_WORLD_TOOLS) expect(byName.has(name), name).toBe(true);
     const routes = ALL_TOOLS.flatMap((t) => toolRoutes(t));
-    for (const re of OPEN_WORLD_READ_ROUTES)
+    for (const re of [...OPEN_WORLD_READ_ROUTES, ...OPEN_WORLD_ROUTES, ...OPEN_WORLD_WRITE_ROUTES])
       expect(
         routes.some((r) => re.test(r)),
         String(re),

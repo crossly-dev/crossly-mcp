@@ -57,52 +57,6 @@ export const tradeBlockTools: ToolDef[] = [
     handler: () => apiGet('/v1/trade-block/trades', {}),
   },
   {
-    name: 'create_trade_block_post',
-    description:
-      'RETIRED — always refused. Trades are listed by sellers as a listing in Trade mode (create a listing with ' +
-      'platformOverrides.crossly.isTrade = "true", tradeItems and tradeWants), so the trade is tied to their inventory. ' +
-      'Buyers respond to posts with an offer instead (create_trade_block_offer).',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        kind: {
-          type: 'string',
-          enum: ['want', 'offer'],
-          description:
-            '`want` = you are hunting something, and the post needs at least one of `target`, `wantText` or a non-zero ' +
-            '`wantCashCents`. `offer` = you have things up for trade, and the post needs at least one entry in `items`.',
-        },
-        title: { type: 'string', description: 'Headline for the post, 1–140 characters.' },
-        note: { type: 'string', description: 'Optional body text — terms, condition notes, what you are after. Up to 2000 characters.' },
-        categorySlug: { type: 'string', description: 'Crossly Market category slug to file the post under, up to 40 characters.' },
-        target: {
-          type: 'object',
-          description: 'WANT only: the specific market item you are hunting. Both `variantId` and `condition` are required here.',
-          properties: {
-            variantId: { type: 'string', description: 'Market variant UUID of the item you want.' },
-            condition: { type: 'string', description: 'Condition code you will accept, e.g. DS.' },
-            gradeKey: { type: 'string', description: 'Grade key, e.g. psa:10. Omit to accept any grade.' },
-          },
-          required: ['variantId', 'condition'],
-          additionalProperties: false,
-        },
-        wantText: {
-          type: 'string',
-          description: 'WANT only: prose for what you are after when no single variant captures it. Up to 500 characters.',
-        },
-        wantCashCents: { type: 'integer', minimum: 0, description: 'Cash bounty added on top of a want, in cents.' },
-        items: { type: 'array', items: ITEM_SCHEMA, description: 'Items the poster puts up.' },
-        ...IDEMPOTENCY_PROP,
-      },
-      required: ['kind', 'title'],
-      additionalProperties: false,
-    },
-    handler: (args) => {
-      const { idempotencyKey, ...body } = args as Record<string, unknown> & { idempotencyKey?: string };
-      return apiPost('/v1/trade-block/posts', body, idempotencyKey);
-    },
-  },
-  {
     name: 'create_trade_block_offer',
     operation: 'createTradeBlockPostOffer',
     description:

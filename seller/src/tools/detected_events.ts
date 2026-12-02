@@ -2,6 +2,53 @@ import { apiDelete, apiGet, apiPost, apiPut, STOREFRONT_ID_PROP, storeGet } from
 import { detectedEventsStoreTools } from './detected_events_store.js';
 import { ToolDef } from './types.js';
 
+/** Event kinds a rule can match (DETECTED_EVENT_KINDS in @crosslister/shared/detected-events). */
+const EVENT_KINDS = [
+  'sale', 'multi_item_sale', 'cancel_requested', 'order_cancelled', 'refunded', 'return_opened', 'return_closed',
+  'dispute_opened', 'dispute_closed', 'label_ready', 'tracking_added', 'shipped', 'delivered', 'payout_sent',
+  'listing_created', 'listing_changed', 'listing_ended', 'listing_removed_by_platform', 'listing_flagged', 'relisted',
+  'platform_price_drop', 'listing_like_added', 'watcher_added',
+  'offer_received', 'offer_updated', 'message_received', 'buyer_question', 'bundle_request', 'feedback_received',
+  'review_left',
+  'account_notice', 'connection_lost', 'connection_restored', 'platform_policy_change',
+  'contradiction',
+] as const;
+
+/** Actions a rule (or a confirmation) can name (ACTION_TYPES in @crosslister/shared/detected-events). */
+const ACTION_TYPES = [
+  'record_sale', 'void_sale', 'record_event', 'link_to_item', 'unlink_item', 'import_as_item', 'create_stub',
+  'attach_history_only',
+  'decrement_stock', 'restore_stock', 'set_stock', 'oversell_alert',
+  'sync_sibling_qty', 'delist_siblings', 'end_siblings', 'relist_siblings', 'update_siblings',
+  'end_this_listing', 'relist', 'apply_remote_change', 'revert_remote_change', 'mark_ended', 'record_platform_change',
+  'share',
+  'apply_order_event', 'cancel_order', 'accept_cancel_request', 'decline_cancel_request', 'mark_shipped',
+  'mark_delivered', 'record_refund', 'restock_on_return', 'track_with_crossly',
+  'accept_offer', 'decline_offer', 'counter_offer', 'send_offer_to_likers', 'reply', 'auto_reply_vacation',
+  'leave_feedback',
+  'await_confirmation', 'ask', 'fire_automation', 'outbound_webhook', 'notify', 'confirm_job', 'log_only', 'ignore',
+] as const;
+
+const COMPARE_OPS = ['eq', 'neq', 'in', 'nin', 'all', 'gt', 'gte', 'lt', 'lte', 'exists', 'missing'] as const;
+
+/** One action: a type from the catalog and its parameters. */
+const ACTION = {
+  type: 'object',
+  properties: {
+    type: { type: 'string', enum: ACTION_TYPES, description: 'The action, e.g. record_sale, delist_siblings, notify, ask.' },
+    params: {
+      type: 'object',
+      description: "The action's settings, e.g. { urgency: 'high' } for notify or { reason: '…' } for ask. Omit for none.",
+    },
+  },
+  required: ['type'],
+  additionalProperties: false,
+} as const;
+
+const ACTIONS = (description: string) => ({ type: 'array', maxItems: 50, items: ACTION, description }) as const;
+
+const STRING_LIST = (description: string) => ({ type: 'array', items: { type: 'string' }, description }) as const;
+
 const RULE_PROPS = {
   name: { type: 'string', description: 'What the rule does, in words (shown in the rules list).' },
   enabled: { type: 'boolean', description: 'False keeps the rule but skips it. Default true.' },
@@ -11,30 +58,40 @@ const RULE_PROPS = {
   },
   filter: {
     type: 'object',
-    description:
-      'Which events the rule applies to: { kinds: event kinds (sale, multi_item_sale, order_cancelled, ' +
-      'listing_ended, listing_created, listing_changed, offer_received, message_received, …), platforms?, accounts?, ' +
-      'apps?, tags?, itemIds? }. kinds is required.',
+    description: 'Which events the rule applies to. kinds is required; every other list narrows it.',
+    properties: {
+      kinds: { type: 'array', items: { type: 'string', enum: EVENT_KINDS }, minItems: 1, description: 'Event kinds.' },
+      platforms: STRING_LIST('Only events on these platform ids, e.g. ["ebay","poshmark"].'),
+      accounts: STRING_LIST('Only events on these platform account ids.'),
+      apps: STRING_LIST('Only events reported by these connected app ids.'),
+      tags: STRING_LIST('Only events about items carrying one of these tags.'),
+      itemIds: STRING_LIST('Only events about these inventory item UUIDs.'),
+    },
+    required: ['kinds'],
+    additionalProperties: false,
   },
   when: {
     type: 'object',
     description:
-      'Optional condition over event axes: { and: [...] } | { or: [...] } | { not: {...} } | { const: true } | ' +
-      "{ field, op, value? }, e.g. { field: 'match.level', op: 'eq', value: 'exact' }. ops: eq, neq, in, nin, all, " +
-      'gt, gte, lt, lte, exists, missing. An unknown field or a wrong op for its type is rejected.',
+      'Optional condition over event axes, one of: { and: [conditions] }, { or: [conditions] }, { not: condition }, ' +
+      "{ const: true | false }, or a comparison { field, op, value?, orMissing? }, e.g. { field: 'match.level', op: " +
+      "'eq', value: 'exact' }. An unknown field or a wrong op for its type is rejected.",
+    properties: {
+      and: { type: 'array', items: { type: 'object' }, description: 'Every condition must hold.' },
+      or: { type: 'array', items: { type: 'object' }, description: 'At least one condition must hold.' },
+      not: { type: 'object', description: 'The condition must not hold.' },
+      const: { type: 'boolean', description: 'Always true or always false.' },
+      field: { type: 'string', description: "Comparison: the event field, e.g. 'match.level', 'item.price'." },
+      op: { type: 'string', enum: COMPARE_OPS, description: 'Comparison: the operator.' },
+      value: { description: 'Comparison: the value to compare with (omit for exists / missing).' },
+      orMissing: { type: 'boolean', description: 'Comparison: also true when the field is missing.' },
+    },
+    additionalProperties: false,
   },
-  then: {
-    type: 'array',
-    items: { type: 'object' },
-    description:
-      "Actions when the rule matches, in order: { type, params? }, e.g. { type: 'record_sale' }, " +
-      "{ type: 'notify', params: { urgency: 'high' } }, { type: 'ask', params: { reason: '…' } }.",
-  },
-  else: {
-    type: 'array',
-    items: { type: 'object' },
-    description: 'Actions when the filter matches but the condition does not (else the next rule is tried).',
-  },
+  then: ACTIONS(
+    'The actions Crossly runs, in order, when a later detected event matches this rule. Saving the rule runs nothing.',
+  ),
+  else: ACTIONS('Actions when the filter matches but the condition does not (else the next rule is tried).'),
   continue: { type: 'boolean', description: 'True: after this rule runs, keep evaluating the rules below it.' },
   allowWeakEvidence: {
     type: 'boolean',
@@ -42,7 +99,6 @@ const RULE_PROPS = {
       'Let destructive actions run on weak evidence (a similarity match, a fuzzy correlation, a bare email). ' +
       'Default false: they become an ask.',
   },
-  meta: { type: 'object', description: 'Optional client data stored with the rule as is; evaluation ignores it.' },
 } as const;
 
 const ruleBody = (args: Record<string, unknown>) => {
@@ -58,8 +114,9 @@ export const detectedEventsTools: ToolDef[] = [
     description:
       "The seller's detection rules in evaluation order: what Crossly does when it detects an event (a sale, a " +
       'cancelled order, a listing ended or changed elsewhere, an offer, a message). First match wins top-down unless ' +
-      "a rule says continue. Lists the seller's rules, translations of their event-policy rules (source legacy) and " +
-      'the shipped defaults (source default, ids default:<key>). Use the ids with the other rule tools.',
+      "a rule says continue. Read-only. Lists the seller's rules, translations of their event-policy rules (source " +
+      'legacy) and the shipped defaults (source default, ids default:<key>). Each rule shows the actions (then / else) ' +
+      'Crossly runs when an event matches it; change one with update_detection_rule.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/detected-events/rules'),
   },
@@ -67,9 +124,9 @@ export const detectedEventsTools: ToolDef[] = [
     name: 'create_detection_rule',
     operation: 'createDetectedEventRule',
     description:
-      'Create a detection rule: which events (filter + optional condition) and what Crossly does (then / else). ' +
-      'Without order it is placed most-specific-first above the defaults. Try it first with simulate_detected_event ' +
-      'passing the draft in rules.',
+      'Create one new detection rule: which detected events it matches (filter + optional condition) and the actions ' +
+      'Crossly runs automatically when a later event matches (then / else). Creating it runs nothing now. Without ' +
+      'order it is placed most-specific-first above the defaults. Try it first with simulate_detected_event.',
     inputSchema: {
       type: 'object',
       properties: RULE_PROPS,
@@ -82,8 +139,9 @@ export const detectedEventsTools: ToolDef[] = [
     name: 'update_detection_rule',
     operation: 'updateDetectedEventRule',
     description:
-      'Replace a detection rule (every field; read it from list_detection_rules first). An id default:<key> ' +
-      'stores your edit of that shipped default.',
+      'Replace one existing detection rule with the fields given (every field: read it from list_detection_rules or ' +
+      'get_detection_rule first; a field left out is cleared). An id default:<key> stores your edit of that shipped ' +
+      'default. Changes what Crossly does for future events; runs nothing now.',
     inputSchema: {
       type: 'object',
       properties: { id: { type: 'string', description: 'Rule id from list_detection_rules.' }, ...RULE_PROPS },
@@ -200,21 +258,45 @@ export const detectedEventsTools: ToolDef[] = [
       ),
   },
   {
-    name: 'place_detection_rule',
+    name: 'insert_detection_rule',
     operation: 'createDetectedEventRulePlace',
     description:
-      'Save one detection rule and the whole evaluation order in one step: rule.id is an existing id (replace) or ' +
-      'any new id you make up (create); ids is every rule id top-down with the rule named by that id.',
+      'Create one NEW detection rule at an exact position in the evaluation order, in one step: id is a new id you ' +
+      'choose (not one in list_detection_rules), ids is every rule id top-down with the new id where the rule goes. ' +
+      'To add a rule without choosing its position use create_detection_rule; to move existing rules only, ' +
+      'reorder_detection_rules.',
     inputSchema: {
       type: 'object',
       properties: {
-        rule: { type: 'object', description: 'The rule (name, filter, then, ...) with id.' },
-        ids: { type: 'array', items: { type: 'string' }, description: 'Every rule id top-down, the rule included.' },
+        id: { type: 'string', description: 'A new rule id you choose, e.g. "my-ebay-sales".' },
+        ...RULE_PROPS,
+        ids: { type: 'array', items: { type: 'string' }, description: 'Every rule id top-down, the new id included.' },
       },
-      required: ['rule', 'ids'],
+      required: ['id', 'name', 'filter', 'then', 'ids'],
       additionalProperties: false,
     },
-    handler: (args) => apiPost('/v1/detected-events/rules/place', { rule: args.rule, ids: args.ids }),
+    handler: (args) =>
+      apiPost('/v1/detected-events/rules/place', { rule: { id: args.id, ...ruleBody(args) }, ids: args.ids }),
+  },
+  {
+    name: 'replace_detection_rule_at_position',
+    operation: 'createDetectedEventRulePlace',
+    description:
+      'Replace one EXISTING detection rule and move it, in one step: id is the rule id from list_detection_rules ' +
+      '(default:<key> stores your edit of a shipped default), the rule fields replace it whole, ids is every rule id ' +
+      'top-down with this id where it goes. Changes what Crossly does for future events; runs nothing now.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'The existing rule id from list_detection_rules.' },
+        ...RULE_PROPS,
+        ids: { type: 'array', items: { type: 'string' }, description: 'Every rule id top-down, this one included.' },
+      },
+      required: ['id', 'name', 'filter', 'then', 'ids'],
+      additionalProperties: false,
+    },
+    handler: (args) =>
+      apiPost('/v1/detected-events/rules/place', { rule: { id: args.id, ...ruleBody(args) }, ids: args.ids }),
   },
   {
     name: 'list_detected_events',
@@ -292,26 +374,46 @@ export const detectedEventsTools: ToolDef[] = [
     name: 'confirm_detected_event',
     operation: 'createDetectedEventEventConfirm',
     description:
-      'Answer an open ask (an event with canConfirm true): which item it is (itemId, one of the match candidates) ' +
-      "and/or which actions to run instead of the ask's preselected ones. Returns the event as it stands after.",
+      'Answer an open ask (an event with canConfirm true) with yes: Crossly runs the actions the ask preselected ' +
+      '(shown by get_detected_event), optionally for the item you name (itemId, one of its match candidates). To run ' +
+      'other actions instead use confirm_detected_event_with_actions; to close it without acting, ' +
+      'dismiss_detected_event. Returns the event as it stands after.',
     inputSchema: {
       type: 'object',
       properties: {
         id: { type: 'string', description: 'Event UUID from list_detected_events.' },
         itemId: { type: 'string', description: 'Inventory item UUID the event is about (from candidateTitles).' },
-        actions: {
-          type: 'array',
-          items: { type: 'object' },
-          description: "Optional actions { type, params? } to run instead of the ask's preselected ones.",
-        },
       },
       required: ['id'],
       additionalProperties: false,
     },
     handler: (args) =>
+      apiPost(
+        `/v1/detected-events/events/${encodeURIComponent(args.id as string)}/confirm`,
+        args.itemId ? { itemId: args.itemId } : {},
+      ),
+  },
+  {
+    name: 'confirm_detected_event_with_actions',
+    operation: 'createDetectedEventEventConfirm',
+    description:
+      'Answer an open ask (an event with canConfirm true) by running the actions you list INSTEAD of the ones it ' +
+      'preselected, each { type, params? } from the action catalog (e.g. record_sale, delist_siblings, ' +
+      'restore_stock), optionally for the item you name. Returns the event as it stands after.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'Event UUID from list_detected_events.' },
+        actions: { ...ACTIONS('The actions to run, in order.'), minItems: 1 },
+        itemId: { type: 'string', description: 'Inventory item UUID the event is about (from candidateTitles).' },
+      },
+      required: ['id', 'actions'],
+      additionalProperties: false,
+    },
+    handler: (args) =>
       apiPost(`/v1/detected-events/events/${encodeURIComponent(args.id as string)}/confirm`, {
         ...(args.itemId ? { itemId: args.itemId } : {}),
-        ...(args.actions ? { actions: args.actions } : {}),
+        actions: args.actions,
       }),
   },
   {

@@ -300,10 +300,13 @@ export const accountsTools: ToolDef[] = [
     name: 'oauth_init_url',
     operation: 'getOauthInit',
     description:
-      'Get the OAuth authorize URL for an API-track platform (eBay / Shopify / Amazon / Reverb / Squarespace / StockX / ' +
-      "TikTok Shop / Wix / Instagram Shop / BigCommerce). Hand this URL to the user to complete OAuth in their browser. " +
-      'Shopify requires a `shop` parameter (mystore.myshopify.com). Amazon accepts a `region` parameter (na/eu/fe). Returns ' +
-      '400 for platforms that need browser-session OAuth (Etsy, Bonanza, WooCommerce).',
+      'Step one of connecting a marketplace account that uses OAuth (eBay, Etsy, Shopify, Amazon, Reverb, ' +
+      "Squarespace, StockX, TikTok Shop, Wix, Instagram Shop, BigCommerce...): returns { url }, the marketplace's " +
+      'own sign-in and consent page for this seller. Give the URL to the user to open in their browser; the account ' +
+      'is connected only when they approve there, and this call changes nothing by itself. Shopify needs `shop` ' +
+      '(mystore.myshopify.com); Amazon takes `region` (na / eu / fe). Some platforms answer differently (see ' +
+      'platform). Returns 400 unsupported_platform for a platform that does not connect by OAuth (Poshmark, Mercari, ' +
+      'Depop and the other browser-session marketplaces).',
     inputSchema: {
       type: 'object',
       properties: {

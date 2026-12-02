@@ -12,7 +12,7 @@ export interface ToolDef {
   name: string;
   /**
    * The human label `tools/list` serves as the tool's `title`. Optional: annotations.ts derives one from `name`
-   * (`list_bulk_delist` → "List bulk delist"); set it only when that reads badly.
+   * (`bulk_delist_listings` → "Bulk delist listings"); set it only when that reads badly.
    */
   title?: string;
   description: string;

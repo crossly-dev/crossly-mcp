@@ -8,15 +8,20 @@
  *   1. MANUAL_ANNOTATIONS below, by tool name: the action-switch tools whose handler calls a helper, and writes the
  *      derivation would call additive but that spend or settle something. Each entry is decided by reading the tool.
  *   2. Else the HTTP method of the calls its handler makes (`apiGet` / `apiPost` / `apiDelete` ...), read from the
- *      handler's source text: one kind of call only.
- *        GET    → read-only.     DELETE → destructive.
- *        POST / PATCH / PUT → a write; destructive when the name carries a destructive verb (accept, redeem,
- *                 withdraw, leave...) or the description says it charges or spends money or cannot be undone.
+ *      handler's source text: one kind of call only. GET → read-only; anything else → a write.
  *   3. Else (nothing could tell): read-write and destructive, the conservative default.
+ *   EVERY write is destructive unless it only ADDS a new record (or computes an answer) and changes nothing that
+ *   exists (the rule the seller server, @crossly/mcp, follows: OpenAI's app directory reads an overwrite, a bulk
+ *   change or a settings change as "a material loss or a hard-to-reverse change"). A write is additive when its name's
+ *   verb (first word, or last word of a noun-first name) is in ADDITIVE_VERBS (create, add, log...) or
+ *   NON_MUTATING_VERBS (quote, preview, validate...), no name word is in DESTRUCTIVE_WORDS (accept, redeem, withdraw,
+ *   leave...), and the description does not say it charges, spends money or cannot be undone. DELETE is always
+ *   destructive. Over-marking only costs a confirmation prompt.
  *
  * ── OPEN WORLD ───────────────────────────────────────────────────────
- *   false (the default): the tool acts on the signed-in buyer's own, bounded data: their cart, orders, wishlists,
- *          offers, cases, homes, holdings, company and saved searches.
+ *   false (the default): the tool acts on the signed-in buyer's own, bounded data inside Crossly: their cart,
+ *          orders, wishlists, offers to Crossly sellers, cases, homes, holdings, company and saved searches. Unlike
+ *          the seller server, no buyer tool writes to a connected marketplace or a third-party integration.
  *   true:  the target is public or open-ended: browsing and searching the public Crossly marketplace and its
  *          sellers, public events and pages, public market data (indexes, series, prediction markets), and lookups
  *          across the open web (cheapest anywhere, identify a barcode or photo). Decided by OPEN_WORLD_TOOLS (by
@@ -62,27 +67,30 @@ export function toolMethod(tool: Pick<ToolDef, 'handler'>): HttpMethod | null {
 }
 
 const READ: Hints = { readOnlyHint: true, destructiveHint: false, idempotentHint: true };
-const WRITE: Hints = { readOnlyHint: false, destructiveHint: false };
+/** A write that only adds a record or computes an answer. */
+const ADDITIVE: Hints = { readOnlyHint: false, destructiveHint: false };
 const DESTRUCTIVE: Hints = { readOnlyHint: false, destructiveHint: true };
 
-/** The annotations a method implies, before the name check. GET reads; DELETE destroys (and repeats harmlessly). */
+/**
+ * The annotations a method implies, before the additive check. GET reads; every write starts destructive (PUT and
+ * DELETE repeat harmlessly, so they are idempotent too).
+ */
 export function annotationsForMethod(method: HttpMethod | null): Hints | undefined {
   switch (method) {
     case 'GET':
       return { ...READ };
     case 'DELETE':
-      return { ...DESTRUCTIVE, idempotentHint: true };
     case 'PUT':
-      return { ...WRITE, idempotentHint: true };
+      return { ...DESTRUCTIVE, idempotentHint: true };
     case 'POST':
     case 'PATCH':
-      return { ...WRITE };
+      return { ...DESTRUCTIVE };
     default:
       return undefined;
   }
 }
 
-/** Name words (snake_case parts) that make a write destructive: it ends something, spends, or binds the buyer. */
+/** Name words (snake_case parts) that keep a write destructive even when its verb looks additive. */
 const DESTRUCTIVE_WORDS = new Set([
   'accept',
   'bid',
@@ -103,6 +111,28 @@ const DESTRUCTIVE_WORDS = new Set([
   'withdraw',
 ]);
 
+/** Verbs of a write that only ADDS a new record and changes nothing that exists. */
+const ADDITIVE_VERBS = new Set(['create', 'add', 'log', 'duplicate']);
+
+/** Verbs of a POST that computes an answer and stores nothing the buyer has. */
+const NON_MUTATING_VERBS = new Set([
+  'preview',
+  'quote',
+  'estimate',
+  'simulate',
+  'render',
+  'parse',
+  'suggest',
+  'lookup',
+  'check',
+  'validate',
+  'export',
+  'list',
+  'get',
+  'search',
+  'compare',
+]);
+
 /** Description phrases tool authors already use to warn that a call costs money or cannot be taken back. */
 const MONEY_OR_IRREVERSIBLE: readonly RegExp[] = [
   /\bCHARGES\b/,
@@ -120,12 +150,14 @@ export const MANUAL_ANNOTATIONS: Readonly<Record<string, Hints>> = {
   live_show_buyer: READ,
   price_guarantee: READ,
 
-  // ── Additive or reversible writes.
-  followed_sellers: WRITE, // list + follow / unfollow
-  video_requests: WRITE, // ask a seller for a video
-  size_memory: WRITE, // reads + record a size answer
-  collection_sets: WRITE, // reads + a PUT of the buyer's own set goal
-  listing_audio_summary: WRITE, // read or generate a summary
+  // ── Writes that only add a record; nothing existing changes.
+  video_requests: ADDITIVE, // ask a seller for a video
+
+  // ── Mixed or helper-calling writes that change existing records: destructive.
+  followed_sellers: DESTRUCTIVE, // list + follow / unfollow
+  size_memory: DESTRUCTIVE, // reads + record (or change) a size answer
+  collection_sets: DESTRUCTIVE, // reads + a PUT of the buyer's own set goal
+  listing_audio_summary: DESTRUCTIVE, // read or (re)generate a summary
 
   // ── One method, so the derivation would call them additive, but an action they take settles or spends.
   act_on_order: DESTRUCTIVE, // cancel refunds, mark received releases payment
@@ -150,23 +182,25 @@ export const MANUAL_ANNOTATIONS: Readonly<Record<string, Hints>> = {
   instant_offers: DESTRUCTIVE, // accept sells
 };
 
-function nameIsDestructive(name: string): boolean {
-  return name.split(/[_-]/).some((w) => DESTRUCTIVE_WORDS.has(w));
+const nameWords = (name: string) => name.split(/[_-]/).filter(Boolean);
+
+/** Whether a write only adds a record or computes an answer (see the docblock, READ / DESTRUCTIVE). */
+export function writeIsAdditive(tool: Pick<ToolDef, 'name' | 'description'>): boolean {
+  const words = nameWords(tool.name);
+  const verbs = [words[0]!, words[words.length - 1]!];
+  if (!verbs.some((v) => ADDITIVE_VERBS.has(v) || NON_MUTATING_VERBS.has(v))) return false;
+  if (words.some((w) => DESTRUCTIVE_WORDS.has(w))) return false;
+  return !MONEY_OR_IRREVERSIBLE.some((re) => re.test(tool.description));
 }
 
 function methodHints(tool: Pick<ToolDef, 'name' | 'description' | 'handler'>): Hints {
   const manual = MANUAL_ANNOTATIONS[tool.name];
   if (manual) return { ...manual };
-  const byMethod = annotationsForMethod(toolMethod(tool));
+  const method = toolMethod(tool);
+  const byMethod = annotationsForMethod(method);
   if (!byMethod) return { ...DESTRUCTIVE }; // nothing could tell: assume it may destroy
-  if (byMethod.readOnlyHint) return byMethod;
-  if (
-    !byMethod.destructiveHint &&
-    (nameIsDestructive(tool.name) || MONEY_OR_IRREVERSIBLE.some((re) => re.test(tool.description)))
-  ) {
-    return { ...byMethod, destructiveHint: true };
-  }
-  return byMethod;
+  if (byMethod.readOnlyHint || method === 'DELETE') return byMethod;
+  return writeIsAdditive(tool) ? { ...byMethod, destructiveHint: false } : byMethod;
 }
 
 /** Tools that reach public or open-ended targets whatever their method (see the docblock, OPEN WORLD). */

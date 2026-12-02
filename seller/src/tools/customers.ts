@@ -223,7 +223,7 @@ export const customersTools: ToolDef[] = [
     },
   },
   {
-    name: 'customers_bulk_delete',
+    name: 'bulk_delete_customers',
     operation: 'createCustomerBulkDelete',
     description:
       "Bulk-blocklist customer handles. Customers aren't a CRUD table — they aggregate from orders — so 'delete' means " +

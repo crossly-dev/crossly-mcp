@@ -120,10 +120,14 @@ export const returnsTools: ToolDef[] = [
     name: 'update_return',
     operation: 'updateReturn',
     description:
-      "Advance the return through its workflow: set status to 'in_transit' / 'received' / 'inspected' / " +
-      "'restocked' / 'damaged' / 'resold' / 'cancelled'. Setting 'restocked' with restockedToInventoryItemId " +
-      "increments that inventory item's quantityAvailable by 1. Timestamps for received/inspected/restocked " +
-      'are stamped automatically on the first transition. Pass an idempotencyKey on retries.',
+      "Edit a return record (from list_returns): set its status ('requested' / 'in_transit' / 'received' / " +
+      "'inspected' / 'restocked' / 'damaged' / 'resold' / 'cancelled'), its reason, reasonCode, notes, " +
+      'restockingFeeCents, refundOnReceipt or restock target. Only the fields sent change; receivedAt / inspectedAt / ' +
+      "restockedAt are stamped on the first move into that status. The first move to 'restocked' with a " +
+      "restockedToInventoryItemId adds the order's quantity back to that item's available stock (and fires the " +
+      "restock automations). If refundOnReceipt is on, the first move to 'inspected' or 'restocked' refunds the " +
+      "buyer through the order's marketplace, once, less the restocking fee (receiptRefund in the reply): that " +
+      'moves money. Otherwise it moves no money (issue_refund refunds). Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -151,7 +155,8 @@ export const returnsTools: ToolDef[] = [
             "disposed of outside normal stock rather than restocked; 'cancelled' — the return never happened " +
             '(buyer kept the item / claim withdrawn). Timestamps are stamped only on the FIRST transition into ' +
             'a state and re-sending the current status is a no-op. Omit to edit only reason/notes/restock target. ' +
-            'Money is a separate axis — this never moves funds; use issue_refund for that.',
+            "The first move to 'inspected' or 'restocked' refunds the buyer when refundOnReceipt is on; otherwise no money moves " +
+            '(issue_refund refunds).',
         },
         reason: {
           type: 'string',
@@ -172,7 +177,8 @@ export const returnsTools: ToolDef[] = [
         restockedToInventoryItemId: {
           type: 'string',
           description:
-            'Inventory item to restock into. When set with status=restocked, quantityAvailable bumps by 1.',
+            "Inventory item to restock into. On the first move to status=restocked, that item's available stock " +
+            "grows by the order's quantity.",
         },
         ...DEPTH_PROPS,
         ...IDEMPOTENCY_PROP,

@@ -84,9 +84,12 @@ export const inventoryBulkToolDefs: ToolDef[] = [
     name: 'list_inventory_ids',
     operation: 'listInventoryIds',
     description:
-      'Filter inventory → return the matching id list. Canonical pattern for bulk actions: materialize the id set ' +
-      'here, then dispatch to inventory_bulk_* tools. Filters: status / search (title or brand ilike) / category / ' +
-      'platform (only items currently listed there) / labels (comma-separated).',
+      "Read-only. Returns the ids of every inventory item in the seller's account that matches the filters, with " +
+      'no other fields and no paging, so a bulk action can be run on exactly that set (pass the ids to ' +
+      'inventory_bulk_archive, inventory_bulk_labels, bulk_set_inventory_quantity and the other bulk inventory ' +
+      'tools). Filters, all optional and combined with AND: status, search (title or brand, case-insensitive), ' +
+      'category (a listing main category), platform (items with a listing on that marketplace) and labels. With no ' +
+      'filter it returns every item id. Use list_inventory to see the items themselves.',
     inputSchema: {
       type: 'object',
       properties: {

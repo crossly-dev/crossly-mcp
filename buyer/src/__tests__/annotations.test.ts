@@ -59,6 +59,21 @@ describe('buyer tool annotations', () => {
     });
   });
 
+  it('every write is destructive unless it only adds a record or computes an answer', () => {
+    for (const name of ['update_my_home', 'set_my_default_card', 'update_company', 'offer_on_listing']) {
+      expect(toolAnnotations(byName.get(name)!), name).toMatchObject({ readOnlyHint: false, destructiveHint: true });
+    }
+    for (const name of ['create_my_wishlist', 'add_to_my_wishlist', 'quote_my_cart', 'create_buyer_monitor']) {
+      expect(toolAnnotations(byName.get(name)!), name).toMatchObject({ readOnlyHint: false, destructiveHint: false });
+    }
+    for (const t of ALL_TOOLS) {
+      const a = toolAnnotations(t);
+      if (!a.readOnlyHint && !a.destructiveHint && !MANUAL_ANNOTATIONS[t.name]) {
+        expect(t.name, 'an additive write named like a change').not.toMatch(/^(update|set|edit|rename|replace|remove)_/);
+      }
+    }
+  });
+
   it('every tool in tools/list carries all three hints as booleans', () => {
     expect(
       ALL_TOOLS.map(listedTool)

@@ -31,13 +31,6 @@ function breaks(args: Record<string, unknown>): Promise<unknown> {
   return apiPost(`/v1/breaks/${id}/spots/${enc(a.spotId)}/hits`, { hits: a.hits ?? '' });
 }
 
-function policyReturns(args: Record<string, unknown>): Promise<unknown> {
-  const a = args as { action: 'list' | 'received'; id?: string; orderId?: string; idempotencyKey?: string };
-  if (a.action === 'list') return apiGet('/v1/policy-returns', { orderId: a.orderId });
-  if (!a.id) return Promise.reject(new Error('id is required to mark a return received'));
-  return apiPost(`/v1/policy-returns/${enc(a.id)}/received`, {}, a.idempotencyKey);
-}
-
 export const sellerXmarketTools: ToolDef[] = [
   {
     name: 'card_breaks_seller',
@@ -113,19 +106,38 @@ export const sellerXmarketTools: ToolDef[] = [
   },
   {
     name: 'policy_returns',
+    title: 'List policy returns',
     operation: 'listPolicyReturns',
-    description: 'Returns Crossly buyers opened under your return policy or try at home: list (optionally for one orderId); received (id) refunds the buyer less the restocking or try fee you keep. orders:read / orders:write.',
+    description:
+      'Read-only: the returns Crossly buyers opened against you under your return policy or try at home, optionally ' +
+      'for one orderId. When the item is back, settle one with mark_policy_return_received. orders:read.',
     inputSchema: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['list', 'received'], description: 'list = returns opened against you (optionally one orderId); received = you got the item back, refund the buyer less your restocking / try fee (id).' },
-        id: { type: 'string', description: 'received: the return id (from list).' },
-        orderId: { type: 'string', description: 'list: only returns for this order id (uuid).' },
-        idempotencyKey: { type: 'string', description: 'received: sent as the Idempotency-Key header. Stable per intent so a retry cannot refund twice.' },
+        orderId: { type: 'string', description: 'Only returns for this order id (uuid). Omit for every return.' },
       },
-      required: ['action'],
       additionalProperties: false,
     },
-    handler: (args) => policyReturns(args),
+    handler: (args) => apiGet('/v1/policy-returns', { orderId: (args as { orderId?: string }).orderId }),
+  },
+  {
+    name: 'mark_policy_return_received',
+    operation: 'createPolicyReturnReceived',
+    description:
+      'Mark a policy return received (you got the item back): REFUNDS the buyer, less the restocking or try fee you ' +
+      'keep. Moves money: confirm with the seller first. orders:write.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'The return id (from policy_returns).' },
+        idempotencyKey: { type: 'string', description: 'Sent as the Idempotency-Key header. Stable per intent so a retry cannot refund twice.' },
+      },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    handler: (args) => {
+      const { id, idempotencyKey } = args as { id: string; idempotencyKey?: string };
+      return apiPost(`/v1/policy-returns/${enc(id)}/received`, {}, idempotencyKey);
+    },
   },
 ];

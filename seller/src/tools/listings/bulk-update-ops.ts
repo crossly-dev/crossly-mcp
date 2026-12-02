@@ -1,5 +1,5 @@
 /**
- * The `updates` object of list_bulk_update / list_bulk_update_preview (POST /v1/listings/bulk-update and /preview).
+ * The `updates` object of bulk_update_listings / preview_bulk_update (POST /v1/listings/bulk-update and /preview).
  * Mirrors the api's zod schema (packages/shared listing-bulk-edit.ts BulkEditUpdatesSchema): every op optional and
  * independent, an unknown op is a 400.
  */

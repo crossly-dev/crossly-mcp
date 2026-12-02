@@ -52,7 +52,7 @@ export const listingsBulk: ToolDef[] = [
     },
   },
   {
-    name: 'list_bulk_relist',
+    name: 'bulk_relist_listings',
     operation: 'createListingBulkRelist',
     description:
       'Bulk relist a selection across platforms. Posts the canonical listings + dispatches list jobs for each (listing, platform) ' +
@@ -84,7 +84,7 @@ export const listingsBulk: ToolDef[] = [
     },
   },
   {
-    name: 'list_bulk_crosspost',
+    name: 'bulk_crosspost_listings',
     operation: 'createListingBulkCrosspost',
     description:
       'Bulk crosspost a selection to one or more NEW platforms (no delist phase). Unlike bulk-relist, this requires an explicit ' +
@@ -126,9 +126,9 @@ export const listingsBulk: ToolDef[] = [
     },
   },
   {
-    name: 'list_bulk_crosspost_preflight',
+    name: 'preflight_bulk_crosspost',
     description:
-      'Before list_bulk_crosspost: per marketplace, whether the selection can go there and what fixes it. Each row has ' +
+      'Before bulk_crosspost_listings: per marketplace, whether the selection can go there and what fixes it. Each row has ' +
       'accountStatus (active | needs_login | not_connected), ready, action ({ kind: connect | login | fix, message, ' +
       'fixPath } when the whole marketplace is blocked, e.g. eBay\'s monthly selling cap), notice (a fee to accept: ' +
       'pass confirmOverFreeQuota), readyCount, and blocked listings with reason (missing_fields with the field labels, ' +
@@ -155,7 +155,7 @@ export const listingsBulk: ToolDef[] = [
     },
   },
   {
-    name: 'list_bulk_delist',
+    name: 'bulk_delist_listings',
     operation: 'createListingBulkDelist',
     description:
       'Bulk delist a selection from platforms. Omit `platforms` to delist everywhere; supply an array to restrict. ' +
@@ -177,12 +177,12 @@ export const listingsBulk: ToolDef[] = [
     },
   },
   {
-    name: 'list_bulk_delete',
+    name: 'bulk_delete_listings',
     operation: 'createListingBulkDelete',
     description:
       'Bulk archive (soft-delete) a selection. Local listings go to status=archived inline; platform delists fan out via the ' +
       'coordinator queue and surface as a bulkJobId. Use this for "tidy up" actions; for irrecoverable deletes use ' +
-      'list_bulk_hard_delete. Pass an idempotencyKey on retries.',
+      'bulk_hard_delete_listings. Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -200,12 +200,12 @@ export const listingsBulk: ToolDef[] = [
     },
   },
   {
-    name: 'list_bulk_hard_delete',
+    name: 'bulk_hard_delete_listings',
     operation: 'createListingBulkHardDelete',
     description:
       'Permanently delete archived (or sold) listings. Sales get soft-deleted with tombstones so the cookie-sales poller does ' +
       'not re-insert them. Refuses with 400/not_archived if any selected listing is still active — archive first via ' +
-      'list_bulk_delete. Pass an idempotencyKey on retries.',
+      'bulk_delete_listings. Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -232,7 +232,7 @@ export const listingsBulk: ToolDef[] = [
           description:
             'true = also delete listings that are not archived/sold. Deleting NEVER delists: their '
             + 'marketplace copies stay live and Crossly stops tracking them (no sale sync, no auto-delist). '
-            + 'To take them down too, use list_bulk_delete (archive) instead. Only set this after the '
+            + 'To take them down too, use bulk_delete_listings (archive) instead. Only set this after the '
             + 'user has seen the 409 listings_live counts and confirmed.',
         },
         ...IDEMPOTENCY_PROP,
@@ -246,14 +246,14 @@ export const listingsBulk: ToolDef[] = [
     },
   },
   {
-    name: 'list_bulk_update',
+    name: 'bulk_update_listings',
     operation: 'createListingBulkUpdate',
     description:
       'Bulk field edit across a listing selection: text, price, condition, brand, category, size, colors, tags, quantity, ' +
       'cost, SKU, policy preset, package, offers, offer floor and one marketplace’s own price, each an independent op in ' +
       '`updates`. Master fields are written in one UPDATE and only the edited fields are pushed to the marketplaces; a ' +
       'per-marketplace price writes that marketplace’s override, never the master. Returns { updated, bulkJobId, ' +
-      'changeSetId } (changeSetId undoes it). Run list_bulk_update_preview first on a large selection. Pass an ' +
+      'changeSetId } (changeSetId undoes it). Run preview_bulk_update first on a large selection. Pass an ' +
       'idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
@@ -272,11 +272,11 @@ export const listingsBulk: ToolDef[] = [
     },
   },
   {
-    name: 'list_bulk_update_rows',
+    name: 'bulk_update_listing_rows',
     operation: 'createListingBulkUpdate',
     description:
       'Bulk field edit where each listing gets its OWN values (a spreadsheet save: a new price on one, a SKU on ' +
-      'another): rows [{ id, fields }], where fields is the same op object as list_bulk_update’s `updates` ' +
+      'another): rows [{ id, fields }], where fields is the same op object as bulk_update_listings’s `updates` ' +
       '(e.g. { price: { action: "set", value: 24 }, sku: { set: "A-1" } }). At most 1000 rows; a listing may take ' +
       'several rows only for different fields (two marketplaces’ platformPrice). ' +
       'Rows with identical fields are written together; every row’s change is pushed to the marketplaces and logged. ' +
@@ -319,11 +319,11 @@ export const listingsBulk: ToolDef[] = [
     },
   },
   {
-    name: 'list_bulk_update_preview',
+    name: 'preview_bulk_update',
     description:
-      'Preview a list_bulk_update without writing anything: the first 20 listings with their before / after values, and ' +
+      'Preview a bulk_update_listings without writing anything: the first 20 listings with their before / after values, and ' +
       'how many listings a marketplace would refuse (title or description too long for it, a $0 price, an eBay ' +
-      'auction’s price) with the reason and count per marketplace. Same body as list_bulk_update. Read-only.',
+      'auction’s price) with the reason and count per marketplace. Same body as bulk_update_listings. Read-only.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -337,7 +337,7 @@ export const listingsBulk: ToolDef[] = [
     handler: (args) => apiPost('/v1/listings/bulk-update/preview', args),
   },
   {
-    name: 'list_bulk_check_status',
+    name: 'bulk_check_listing_status',
     operation: 'createListingBulkCheckStatus',
     description:
       'Queue a status-refresh check against the originating marketplace for each selected listing. Useful for "is this still ' +
@@ -358,7 +358,7 @@ export const listingsBulk: ToolDef[] = [
     },
   },
   {
-    name: 'list_bulk_delist_preview',
+    name: 'preview_bulk_delist',
     operation: 'createListingBulkDelistPreview',
     description:
       'Preview which marketplaces a bulk delist would touch — returns per-marketplace activeCount + accountStatus so an agent ' +

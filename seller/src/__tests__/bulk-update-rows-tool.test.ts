@@ -1,5 +1,5 @@
 /**
- * list_bulk_update_rows: the rows variant of POST /v1/listings/bulk-update (each listing its own ops).
+ * bulk_update_listing_rows: the rows variant of POST /v1/listings/bulk-update (each listing its own ops).
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,13 +19,13 @@ vi.mock('../api.js', () => ({
 }));
 
 const { listingsBulk } = await import('../tools/listings/bulk.js');
-const tool = listingsBulk.find((t) => t.name === 'list_bulk_update_rows');
+const tool = listingsBulk.find((t) => t.name === 'bulk_update_listing_rows');
 
 beforeEach(() => {
   calls.length = 0;
 });
 
-describe('list_bulk_update_rows', () => {
+describe('bulk_update_listing_rows', () => {
   it('is registered against the bulk-update operation and requires rows', () => {
     expect(tool?.operation).toBe('createListingBulkUpdate');
     expect(tool?.inputSchema.required).toEqual(['rows']);

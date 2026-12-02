@@ -1,45 +1,74 @@
 /**
- * MCP tool annotations: a human `title` plus `readOnlyHint` / `destructiveHint` / `idempotentHint`, so a client
- * (Claude, Cursor, Hermes...) can run reads without a confirmation prompt and ask before anything destructive.
- * Anthropic's Connectors Directory requires every tool to carry a `title` and either `readOnlyHint: true` or an
- * explicit `destructiveHint`; `__tests__/annotations.test.ts` holds every tool to that.
+ * MCP tool annotations: a human `title` plus `readOnlyHint` / `destructiveHint` / `idempotentHint` /
+ * `openWorldHint`, so a client (Claude, ChatGPT, Cursor, Hermes...) can run reads without a confirmation prompt and
+ * ask before anything that changes data or reaches outside Crossly. Anthropic's Connectors Directory requires every
+ * tool to carry a `title` and either `readOnlyHint: true` or an explicit `destructiveHint`; OpenAI's ChatGPT app
+ * directory requires `readOnlyHint`, `destructiveHint` AND `openWorldHint` as explicit booleans on every tool.
+ * `__tests__/annotations.test.ts` holds every tool to both.
  *
- * ── HOW A TOOL IS CLASSIFIED ─────────────────────────────────────────
+ * ── READ-ONLY OR A WRITE ─────────────────────────────────────────────
  *   1. MANUAL_ANNOTATIONS below, by tool name: the tools whose HTTP method cannot be told from their definition
- *      (an action-switch tool that both reads and writes, or a handler that calls a helper). Each entry is decided
- *      by reading the tool; a new such tool fails the test until it is listed here.
+ *      (an action-switch tool that both reads and writes, or a handler that calls a helper), and GETs with a side
+ *      effect. Each entry is decided by reading the tool; a new such tool fails the test until it is listed here.
  *   2. Else the HTTP method, from the tool's `operation` (its row in the shared OPERATIONS table: the route's real
  *      method), else from the calls its handler makes (`apiGet` / `storeGet` / `apiPost` / `storeSend('DELETE', ...)`
- *      ...), read from the handler's source text: one kind of call only.
- *        GET    → read-only.
- *        DELETE → destructive.
- *        POST / PATCH / PUT → a write; destructive when the tool's name carries a destructive verb (delist, cancel,
- *                 refund, accept, purchase, payout, send...) or its description says it charges or spends money or
- *                 cannot be undone (DESTRUCTIVE_WORDS, MONEY_OR_IRREVERSIBLE); otherwise additive (destructiveHint
- *                 false). Over-marking is the safe direction: it only costs a confirmation prompt.
- *   3. Else (nothing could tell): read-write and destructive, the conservative default.
+ *      ...), read from the handler's source text: one kind of call only. GET → read-only; anything else → a write.
+ *   3. Else (nothing could tell): a destructive write, the conservative default.
  *
- * The title is ToolDef.title when a tool sets one, else derived from the name (`list_bulk_delist` → "List bulk
- * delist", with acronyms kept: SKU, CSV, AI, eBay...).
+ * ── DESTRUCTIVE (`destructiveHint`) ──────────────────────────────────
+ * EVERY write is destructive unless it only ADDS a new record (or computes an answer) and changes nothing that
+ * exists. Overwriting, replacing, renaming, re-pricing, adjusting stock, a bulk change, confirming or undoing an
+ * event, importing over existing data, changing settings or policies: all destructive (OpenAI reads each as "a
+ * material loss or a hard-to-reverse change"). Over-marking only costs a confirmation prompt.
+ *   A write is additive (destructiveHint false) when ALL of:
+ *     - its name's verb is in ADDITIVE_VERBS (create, add, log, duplicate...) or NON_MUTATING_VERBS (preview, quote,
+ *       estimate, simulate, check, test, export...). The verb is the first word of the name (after a leading
+ *       `bulk`), or the last word of a noun-first name (`order_platform_label_quote`, `imap_create`);
+ *     - no word of the name is in DESTRUCTIVE_WORDS (delete, cancel, send, publish...);
+ *     - its description does not warn that it charges, spends money or cannot be undone (MONEY_OR_IRREVERSIBLE).
+ *   DELETE is always destructive. A manual entry decides its tool outright.
+ *
+ * The title is ToolDef.title when a tool sets one, else derived from the name (`bulk_delist_listings` → "Bulk
+ * delist listings", with acronyms kept: SKU, CSV, AI, eBay...).
  *
  * ── OPEN WORLD (`openWorldHint`) ─────────────────────────────────────
- * OpenAI's ChatGPT app directory wants `readOnlyHint`, `destructiveHint` AND `openWorldHint` as explicit booleans on
- * every tool, so every tool here carries all three (the test fails a tool missing any).
- *   false (the default): the tool acts on the signed-in account's own, bounded data: its listings, inventory,
- *          orders, inbox, analytics, settings, holdings, and its connected marketplace accounts (publishing to the
- *          seller's own eBay or Poshmark is still closed-world: the target is the seller's account).
- *   true:  the target is public or open-ended: a search or browse of the public Crossly market, catalogue or shop
- *          across all sellers; public comps, prices, indexes and order books; public profiles, rooms and directories;
- *          external catalogues and registries (StockX, a grader's cert lookup, the chain); fetching or scraping an
- *          arbitrary URL. Decided by:
- *     1. OPEN_WORLD_TOOLS, by name: writes and helper-calling tools that reach public data (URL import, scrape).
- *     2. Else, a READ-ONLY tool whose every route matches OPEN_WORLD_READ_ROUTES (route families that serve public,
- *        cross-account data). A write to a public surface (listing an NFT, an RSVP) is the caller's own act on their
- *        own account, so the route rule never makes a write open-world.
- *   Crossly's own reference tables (taxonomy, brands, countries, its fee schedule) are bounded, not open-world.
+ * openWorldHint is true when the tool can read from or write to a system Crossly does not control, or reach people
+ * outside the seller's account:
+ *   - a connected marketplace (eBay, Poshmark, Mercari, Depop...): publish, crosspost, relist, delist, an update to a
+ *     live listing that syncs out, price and stock pushes, imports from a platform, label and shipment calls, account
+ *     connect / refresh / disconnect. The seller owning the marketplace account does not make it closed-world;
+ *   - any third-party integration: an email / IMAP server, a CRM, an AI provider key test, a print / mail service, a
+ *     design tool, accounting, a POS, a carrier, a webhook URL, a scrape or a URL fetch;
+ *   - messages and offers that reach a buyer;
+ *   - public, open-ended data: the public Crossly market, catalogue and comps across all sellers, public profiles and
+ *     directories, external catalogues and registries (StockX, a grader's cert lookup, the chain).
+ * Decided by, in order (the first that matches makes the tool open-world):
+ *   1. OPEN_WORLD_TOOLS, by name: the tools whose handler hides its routes (a helper or factory) yet reaches out.
+ *   2. OPEN_WORLD_ROUTES, any method: route families that call a third party live even to read (a marketplace's
+ *      shipment, its taxonomy, an OAuth authorize URL, a QuickBooks chart of accounts). ANY route of the tool matching.
+ *   3. A write (not read-only) when:
+ *        - any of its routes matches OPEN_WORLD_WRITE_ROUTES (listing publish / update / delist families, order
+ *          fulfilment on the marketplace, connections and integrations, price and offer automation...); or
+ *        - its name carries an OPEN_WORLD_VERBS word (publish, crosspost, relist, delist, sync, connect, scrape,
+ *          reply, send, test...); or
+ *        - its description says it pushes or syncs to the marketplaces (OPEN_WORLD_DESCRIPTION), not negated.
+ *   4. A READ-ONLY tool whose EVERY route matches OPEN_WORLD_READ_ROUTES (public, cross-account data). A `/mine`,
+ *      `/me` or `/my` segment is the caller's own slice and never matches.
+ *   Else false: the tool acts only on the signed-in account's own data inside Crossly (its listings and inventory as
+ *   stored, orders, inbox, analytics, settings) or on Crossly's own reference tables (taxonomy, brands, countries,
+ *   its fee schedule).
  */
 import { OPERATIONS } from './generated/operations.js';
+import {
+  OPEN_WORLD_READ_ROUTES,
+  OPEN_WORLD_ROUTES,
+  OPEN_WORLD_WRITE_ROUTES,
+  PREVIEW_ROUTE,
+} from './open-world-routes.js';
+import { titleFromName } from './titles.js';
 import type { ToolDef } from './tools/types.js';
+
+export { OPEN_WORLD_READ_ROUTES, OPEN_WORLD_ROUTES, OPEN_WORLD_WRITE_ROUTES } from './open-world-routes.js';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
@@ -83,29 +112,32 @@ export function toolMethod(tool: Pick<ToolDef, 'operation' | 'handler'>): HttpMe
 }
 
 const READ: Hints = { readOnlyHint: true, destructiveHint: false, idempotentHint: true };
-const WRITE: Hints = { readOnlyHint: false, destructiveHint: false };
+/** A write that only adds a record or computes an answer (see the docblock, DESTRUCTIVE). */
+const ADDITIVE: Hints = { readOnlyHint: false, destructiveHint: false };
 const DESTRUCTIVE: Hints = { readOnlyHint: false, destructiveHint: true };
 
-/** The annotations a method implies, before the name check. GET reads; DELETE destroys (and repeats harmlessly). */
+/**
+ * The annotations a method implies, before the additive check. GET reads; every write starts destructive (PUT and
+ * DELETE repeat harmlessly, so they are idempotent too).
+ */
 export function annotationsForMethod(method: HttpMethod | null): Hints | undefined {
   switch (method) {
     case 'GET':
       return { ...READ };
     case 'DELETE':
-      return { ...DESTRUCTIVE, idempotentHint: true };
     case 'PUT':
-      return { ...WRITE, idempotentHint: true };
+      return { ...DESTRUCTIVE, idempotentHint: true };
     case 'POST':
     case 'PATCH':
-      return { ...WRITE };
+      return { ...DESTRUCTIVE };
     default:
       return undefined;
   }
 }
 
 /**
- * Name words (snake_case parts) that make a write destructive: it deletes or ends something, moves money, binds the
- * seller to a buyer, or reaches past Crossly in a way that cannot be called back (a message, a published listing).
+ * Name words (snake_case parts) that keep a write destructive even when its verb looks additive: it deletes or ends
+ * something, moves money, binds the seller to a buyer, or reaches past Crossly in a way that cannot be called back.
  */
 const DESTRUCTIVE_WORDS = new Set([
   'accept',
@@ -176,6 +208,31 @@ const DESTRUCTIVE_WORDS = new Set([
   'withdraw',
 ]);
 
+/** Verbs of a write that only ADDS a new record and changes nothing that exists. */
+const ADDITIVE_VERBS = new Set(['create', 'add', 'log', 'duplicate']);
+
+/** Verbs of a POST that computes an answer and stores nothing the seller has (a preview, a quote, a key test). */
+const NON_MUTATING_VERBS = new Set([
+  'preview',
+  'preflight',
+  'quote',
+  'estimate',
+  'simulate',
+  'render',
+  'parse',
+  'translate',
+  'suggest',
+  'lookup',
+  'check',
+  'test',
+  'validate',
+  'export',
+  'get',
+  'search',
+  'compare',
+  'plan',
+]);
+
 /** Description phrases tool authors already use to warn that a call costs money or cannot be taken back. */
 const MONEY_OR_IRREVERSIBLE: readonly RegExp[] = [
   /\bCHARGES\b/, // the shouted warning only: "records its own charges" is not one
@@ -184,10 +241,8 @@ const MONEY_OR_IRREVERSIBLE: readonly RegExp[] = [
 ];
 
 /**
- * Tools the method derivation cannot classify (or classifies too mildly), decided by reading each one.
- * Action-switch tools that mix reads and writes are marked destructive (the conservative choice: a client asks
- * before every call, reads included) unless every write they can make is additive; splitting them into read and
- * write tools is the long-term fix.
+ * Tools the method derivation cannot classify, or classifies wrongly, decided by reading each one. Action-switch
+ * tools that mix reads and writes are destructive unless every write they can make is additive.
  */
 export const MANUAL_ANNOTATIONS: Readonly<Record<string, Hints>> = {
   // ── Reads only: every action is a GET (the handler calls a helper, so the derivation could not see it).
@@ -200,26 +255,48 @@ export const MANUAL_ANNOTATIONS: Readonly<Record<string, Hints>> = {
   price_guarantee: READ,
   inventory_insights: READ,
 
-  // ── Additive or reversible writes (create / update / assign; nothing deleted, charged or sent).
-  assign_record: { ...WRITE, idempotentHint: true }, // assign or unassign; `changed: false` on a repeat
-  bulk_assign_records: WRITE,
-  goals_set: WRITE, // create (POST) or change (PATCH) a goal
-  save_automatic_discount: WRITE, // create (POST) or replace (PUT)
-  save_promo_rule: WRITE,
-  save_loyalty_tier: WRITE,
-  attach_listings_to_show: WRITE,
-  reviews_set_flags: WRITE, // hide / feature on the showcase; never changes the public review
-  reviews_suggest_reply: WRITE, // AI drafts only, nothing is posted
-  collection_sets: WRITE, // reads + a PUT of the buyer's own set goal
-  shop_the_look: WRITE, // reads + replace the seller's own tags
-  seller_loyalty_club: WRITE, // reads + save the club
-  own_price_match: WRITE, // reads + a settings PUT
-  size_memory: WRITE, // reads + record a size answer
-  followed_sellers: WRITE, // list + follow / unfollow
-  video_requests: WRITE, // ask a seller for a video
-  product_passport: WRITE, // read + claim a passport for the buyer
+  // ── Named like an addition or a check, but it changes existing records.
+  bulk_create_listings: DESTRUCTIVE, // publishes every listing to its marketplaces
+  bulk_check_listing_status: DESTRUCTIVE, // rewrites each listing's status from the marketplace
+  add_listings_to_platform_campaign: DESTRUCTIVE, // enrols live listings in a paid marketplace ad campaign
+  add_vault_markets_collateral: DESTRUCTIVE, // answers a margin call: posts cash or CBX, or pays down a loan
+  create_p2p_loan_offer: DESTRUCTIVE, // lends the seller's money when a borrower takes it
+  create_grading_submission: DESTRUCTIVE, // sends cards to a grader, a paid service
 
-  // ── One method, so the derivation would call them additive, but an action they take is destructive.
+  // ── A POST that writes nothing: a preview or a check the route takes as a body (a long id list).
+  preview_bulk_update: READ,
+  preview_bulk_delist: READ,
+  preflight_bulk_crosspost: READ,
+  list_by_ids: READ, // hydrates up to 200 listings by id
+
+  // ── A GET with a side effect: it writes, so it is not read-only.
+  // Reads the marketplace's live shipment and records a label it finds on the Crossly order (sets fields on it).
+  order_platform_label_state: DESTRUCTIVE,
+  order_whatnot_shipment: DESTRUCTIVE,
+  // Reads a thread and marks it read (lowers the unread count): changes the conversation's state.
+  conversation_messages: DESTRUCTIVE,
+
+  // ── Writes that only add (a new record, an AI draft, a request); nothing existing changes.
+  reviews_suggest_reply: ADDITIVE, // AI drafts only, nothing is posted
+  video_requests: ADDITIVE, // ask a seller for a video
+  attach_listings_to_show: ADDITIVE, // adds listings to a show's run-of-show
+
+  // ── Mixed or helper-calling writes that change existing records: destructive.
+  assign_record: { ...DESTRUCTIVE, idempotentHint: true }, // assign or unassign; `changed: false` on a repeat
+  bulk_assign_records: DESTRUCTIVE,
+  goals_set: DESTRUCTIVE, // create (POST) or change (PATCH) a goal
+  save_automatic_discount: DESTRUCTIVE, // create (POST) or replace (PUT)
+  save_promo_rule: DESTRUCTIVE,
+  save_loyalty_tier: DESTRUCTIVE,
+  reviews_set_flags: DESTRUCTIVE, // hide / feature on the showcase
+  collection_sets: DESTRUCTIVE, // reads + a PUT of the buyer's own set goal
+  shop_the_look: DESTRUCTIVE, // reads + replace the seller's own tags
+  seller_loyalty_club: DESTRUCTIVE, // reads + save the club
+  own_price_match: DESTRUCTIVE, // reads + a settings PUT
+  size_memory: DESTRUCTIVE, // reads + record (or change) a size answer
+  followed_sellers: DESTRUCTIVE, // list + follow / unfollow
+  product_passport: DESTRUCTIVE, // read + claim a passport for the buyer
+  listing_audio_summary: DESTRUCTIVE, // read or (re)generate a summary
   conversation_offer_action: DESTRUCTIVE, // accept / decline a buyer's offer
   conversation_block_buyer: DESTRUCTIVE, // hides the thread and blocks the buyer from messaging or buying
   bulk_ai_respond: DESTRUCTIVE, // mode send messages buyers with no review step
@@ -230,8 +307,6 @@ export const MANUAL_ANNOTATIONS: Readonly<Record<string, Hints>> = {
   take_over_listing: DESTRUCTIVE, // withdraws the app's open commands
   take_over_order: DESTRUCTIVE,
   copy_offer_rules: DESTRUCTIVE, // offer rules send real offers once on, like save_offer_rules
-
-  // ── Mixed read/write tools with at least one destructive action: destructive, conservatively.
   own_marketplace_app: DESTRUCTIVE, // remove deletes the seller's app credentials
   linear_integration: DESTRUCTIVE, // disconnect
   sentry_integration: DESTRUCTIVE, // unlink, disconnect
@@ -266,7 +341,6 @@ export const MANUAL_ANNOTATIONS: Readonly<Record<string, Hints>> = {
   packs: DESTRUCTIVE, // open charges the card
   try_on: DESTRUCTIVE, // delete
   protection_plans: DESTRUCTIVE, // cancel
-  listing_audio_summary: WRITE, // read or generate a summary
   shop_with_friends: DESTRUCTIVE, // remove members
   outfit_boards: DESTRUCTIVE, // delete
   loyalty_clubs: DESTRUCTIVE, // leave
@@ -279,77 +353,195 @@ export const MANUAL_ANNOTATIONS: Readonly<Record<string, Hints>> = {
   manage_wishlist: DESTRUCTIVE, // remove_item
 };
 
-function nameIsDestructive(name: string): boolean {
-  return name.split(/[_-]/).some((w) => DESTRUCTIVE_WORDS.has(w));
-}
+const nameWords = (name: string) => name.split(/[_-]/).filter(Boolean);
 
-/** Tools that reach public or open-ended targets whatever their method (see the docblock, OPEN WORLD rule 1). */
-export const OPEN_WORLD_TOOLS: ReadonlySet<string> = new Set([
-  'import_listing_by_url', // fetches the pasted live marketplace URL
-  'import_design', // fetches a Figma / Canva file URL
-  'comp_watchlist_scrape', // scrapes sold comps from other marketplaces
-  'gift_finder', // searches the public catalogue (deprecated buyer tool)
-  'discover_more', // parties, price guide across the public market (deprecated buyer tool)
+/**
+ * First words that are a verb of their own, so the name is verb-first and its last word is a noun
+ * (`set_vault_markets_pro_quote` sets a quote; `answer_wholesale_quote` answers one): the last word is not read.
+ */
+const LEADING_VERBS = new Set([
+  'accept',
+  'answer',
+  'apply',
+  'approve',
+  'archive',
+  'assign',
+  'attach',
+  'book',
+  'cancel',
+  'change',
+  'claim',
+  'clear',
+  'close',
+  'complete',
+  'confirm',
+  'connect',
+  'copy',
+  'decide',
+  'delete',
+  'disable',
+  'dismiss',
+  'edit',
+  'enable',
+  'end',
+  'fix',
+  'fund',
+  'generate',
+  'grant',
+  'hide',
+  'import',
+  'invite',
+  'issue',
+  'join',
+  'leave',
+  'link',
+  'mark',
+  'merge',
+  'move',
+  'pause',
+  'pay',
+  'publish',
+  'push',
+  'put',
+  'record',
+  'redeem',
+  'refresh',
+  'reject',
+  'release',
+  'remove',
+  'rename',
+  'reorder',
+  'replace',
+  'report',
+  'request',
+  'reserve',
+  'reset',
+  'resolve',
+  'restore',
+  'resume',
+  'retry',
+  'revert',
+  'revoke',
+  'rotate',
+  'run',
+  'save',
+  'schedule',
+  'send',
+  'set',
+  'share',
+  'skip',
+  'start',
+  'stop',
+  'submit',
+  'sync',
+  'take',
+  'toggle',
+  'transfer',
+  'unlink',
+  'unschedule',
+  'update',
+  'upload',
+  'verify',
+  'vote',
+  'withdraw',
 ]);
 
 /**
- * Route families that serve public, cross-account data (OPEN WORLD rule 2), matched against a read-only tool's
- * route templates (`{id}` for a path parameter). A read tool is open-world only when EVERY route it calls matches.
+ * The verb of a tool name: its first word (after a leading `bulk`), plus the last word of a noun-first name
+ * (`order_platform_label_quote`, `imap_create`).
  */
-export const OPEN_WORLD_READ_ROUTES: readonly RegExp[] = [
-  // Public Crossly market, catalogue and comps across all sellers; external catalogues and registries.
-  /^\/v1\/pricing\/sold-comps/,
-  /^\/v1\/market\//,
-  /^\/v1\/catalog\/lookup/,
-  /^\/v1\/stockx\/catalog/,
-  /^\/v1\/comp-watchlists\/\{[^}]*\}\/recent$/, // external sold comps scraped from other marketplaces
-  /^\/v1\/grading\/verify-cert/,
-  /^\/v1\/sourcing\/demand$/, // what buyers looked for on other sites
-  /^\/v1\/trade-block\/posts/,
-  /^\/v1\/production\/runs$/,
-  /^\/v1\/shop\/listings\//,
-  /^\/v1\/apps(\/\{[^}]*\})?$/, // the public app directory
-  /^\/v1\/public\//,
-  // The buyer-facing catalogue (deprecated buyer tools still served here).
-  /^\/v1\/buyer\/(catalog|listings|anywhere|identify|events)(\/|$)/,
-  /^\/v1\/buyer\/scan$/,
-  /^\/v1\/buyer\/(sellers|stores)\//,
-  // Public profiles.
-  /^\/v1\/sellers\/[^/]+\/(profile|share-targets)$/,
-  /^\/v1\/reputation\/(?!mine)[^/]+$/,
-  // Crossly World and Carnival public places, directories and boards.
-  /^\/v1\/(streets|neighbourhoods|main-stage|festivals)(\/|$)/,
-  /^\/v1\/homes\/(of-the-week|(?!mine)[^/]+)$/,
-  /^\/v1\/world\/(pulse|items\/search|shelf|skus|best-dressed|promoted|hunt\/scoreboard|wishes|fireflies|lanterns|kites|arcade|jobs\/board|decor\/market)(\/|$)/,
-  /^\/v1\/world\/market(\/(?!listings)|$)/,
-  /^\/v1\/world\/places\/[^/]+\/(offers|seller|bundles|trades|items\/)/,
-  /^\/v1\/world\/games(\/\{[^}]*\}\/leaderboard)?$/,
-  /^\/v1\/world\/(trials\/[^/]+\/leaderboard|crew\/leaderboards|spaces(\/whats-on)?|hall)$/,
-  /^\/v1\/games\/leaderboards$/,
-  /^\/v1\/worlds\/(discover|charts|search|plaza|launcher|experience-events\/upcoming|players\/)/,
-  /^\/v1\/worlds\/games\/[^/]+\/servers$/,
-  /^\/v1\/spatial\/(public|address|auction\/public)(\/|$)/,
-  /^\/v1\/spatial\/streets(\/\{[^}]*\}(\/leases)?)?$/,
-  /^\/v1\/toolbox\/assets$/,
-  /^\/v1\/tcg\/[^/]+\/ladder$/,
-  // NFT directory, books and the chain.
-  /^\/v1\/web3\/(browse|collections|rankings|featured|resolve|activity|profiles|search)(\/|$)/,
-  /^\/v1\/web3\/(drops|listings|sales)$/,
-  /^\/v1\/nft-market\/listings$/,
-  // Vault Markets public market data: marks, books, tape, indexes, estimates, public series and markets.
-  /^\/v1\/vault-markets\/(movers|market|rates|compare|grading-signal|report|press|correlations|estimates-accuracy|opening|pop-reports|rfq\/open|mm\/key|oracle)(\/|$)/,
-  /^\/v1\/vault-markets\/(supply|worth|value|auctions(\/lots\/.+)?|dcm(\/(contracts|options-inputs)\/.+)?)$/,
-  /^\/v1\/vault-markets\/pro\/(snapshot|depth|tape|stats|candles)$/,
-  /^\/v1\/vault-markets\/(indexes|index-(methodology|calendar|events|judgments|committee|consultations|feed)|proof-of-reserves|profiles|widgets|marks|key-stats|estimates|liquidity|risk-stats|gem-rate|market-model|calls)(\/|$)/,
-  /^\/v1\/vault-markets\/bullion\/(keys|for)(\/|$)/,
-  /^\/v1\/vault-markets\/p2p\/(offers|auctions)$/,
-  /^\/v1\/vault-markets\/shares\/series(\/\{[^}]*\}(\/(book|tape|history|appraisals|updates))?)?$/,
-  /^\/v1\/vault-markets\/shares\/(drops|baskets)(\/|$)/,
-  /^\/v1\/vault-markets\/options\/(series|chain|iv|contracts|analytics|combos\/book)(\/|$)/,
-  /^\/v1\/vault-markets\/predictions\/(markets|board|will-it-hit|daily-prices|rulebook|leaderboard|forecasters|comments)(\/|$)/,
-  /^\/v1\/vault-markets\/(paper\/leaderboard|follows\/(leaderboards|profiles\/)|hall\/lenders)/,
-  /^\/v1\/vault-markets\/world\/(floor|market-open|creator-rooms|cohosts|lounge)(\/|$)/,
-];
+function nameVerbs(name: string): string[] {
+  const words = nameWords(name);
+  const first = words[0] === 'bulk' && words.length > 1 ? words[1]! : words[0]!;
+  if (ADDITIVE_VERBS.has(first) || NON_MUTATING_VERBS.has(first) || LEADING_VERBS.has(first)) return [first];
+  return [first, words[words.length - 1]!];
+}
+
+/** Whether a write only adds a record or computes an answer (see the docblock, DESTRUCTIVE). */
+export function writeIsAdditive(tool: Pick<ToolDef, 'name' | 'description'>): boolean {
+  const verbs = nameVerbs(tool.name);
+  const additive = verbs.some((v) => ADDITIVE_VERBS.has(v) || NON_MUTATING_VERBS.has(v));
+  if (!additive) return false;
+  if (nameWords(tool.name).some((w) => DESTRUCTIVE_WORDS.has(w))) return false;
+  return !MONEY_OR_IRREVERSIBLE.some((re) => re.test(tool.description));
+}
+
+/**
+ * Tools that reach a third-party system or the open world whose handler hides its routes (a helper, a factory or
+ * a path builder), decided by reading each one (see the docblock, OPEN WORLD rule 1).
+ */
+export const OPEN_WORLD_TOOLS: ReadonlySet<string> = new Set([
+  'import_design', // fetches a Figma / Canva file URL
+  'gift_finder', // searches the public catalogue (deprecated buyer tool)
+  'discover_more', // parties, price guide across the public market (deprecated buyer tool)
+  'orders_bulk_cancel', // cancels each order on its marketplace
+  'set_connection_panel', // a marketplace account's settings, applied on the marketplace
+  'run_connection_panel_action', // e.g. imports every eBay business policy
+  'sharing_schedule_create', // shares the seller's closet on the marketplace on a schedule
+  'sharing_schedule_update',
+  'sharing_schedule_run_now',
+  'apply_listing_proposal', // pushes the approved changes to the marketplaces
+  'regenerate_listing_proposal', // re-drafts with the AI provider
+  'reprice_assign', // changes live marketplace prices on a schedule
+  'manage_variation_group', // publishes the group to marketplaces
+  'carrier_pickup', // books a carrier
+  'scan_forms', // carrier SCAN forms
+  'save_offer_rules', // sends offers to buyers on the marketplaces
+  'save_marketplace_ad_rule', // enrols listings in the marketplace's ad campaigns
+  'linear_integration', // Linear
+  'sentry_integration', // Sentry
+  'live_destinations', // restreams to YouTube, Facebook, TikTok, any RTMP server
+  'live_show_seller', // buy_label goes to the carrier
+  'reviews_reply', // a public reply the buyer is notified of
+  'seller_video_requests', // answers reach the buyer
+  'bulk_ai_respond', // messages buyers on their marketplaces
+  'run_listing_automation', // offers to likers, shares, relists and price drops on the marketplaces
+  // Confirming or undoing a detected event runs its actions: record a sale and delist elsewhere, relist, restock...
+  'confirm_detected_event',
+  'confirm_detected_event_with_actions',
+  'undo_detected_event',
+  'confirm_event_decision',
+  'confirm_email_event',
+  'reprocess_email_event',
+]);
+
+/** Name words of a write that reaches a marketplace, a third party or a buyer (OPEN WORLD rule 3). */
+const OPEN_WORLD_VERBS = new Set([
+  'publish',
+  'republish',
+  'crosspost',
+  'relist',
+  'delist',
+  'reclone',
+  'sync',
+  'scrape',
+  'connect',
+  'disconnect',
+  'reconnect',
+  'reply',
+  'send',
+  'message',
+  'respond',
+  'test',
+  'retest',
+  'pull',
+  'refund',
+  'void',
+  'repost',
+]);
+
+/**
+ * A description that says the write pushes, syncs, delists or ends something on the marketplaces (OPEN WORLD rule 3),
+ * e.g. "the new quantities are pushed to the marketplaces", "delists the item on the other marketplaces". Read per sentence; a sentence with a
+ * negation ("does NOT propagate edits to live marketplace listings") does not count.
+ */
+const OPEN_WORLD_DESCRIPTION =
+  /\b(?:push(?:es|ed)?|sync(?:s|ed)?|propagat\w*|updated on|delist\w*|relist\w*|ends?|ending|takes? them off)\b[^.]{0,80}\bmarketplaces?\b/i;
+const NEGATION = /\b(?:not|never|no)\b/i;
+
+function descriptionPushesOut(description: string): boolean {
+  return description.split(/(?<=[.:;])\s+/).some((s) => OPEN_WORLD_DESCRIPTION.test(s) && !NEGATION.test(s));
+}
 
 // A `/mine`, `/me` or `/my` segment is the caller's own slice of a public family: never open-world.
 const OWN_SEGMENT = /\/(mine|me|my)(\/|$)/;
@@ -370,11 +562,19 @@ export function toolRoutes(tool: Pick<ToolDef, 'operation' | 'handler'>): string
   return [...routes];
 }
 
-/** Whether a tool's target is public or open-ended (see the docblock, OPEN WORLD). */
-export function toolOpenWorld(tool: Pick<ToolDef, 'name' | 'operation' | 'handler'>, readOnly: boolean): boolean {
+/** Whether a tool reaches a third-party system or the open world (see the docblock, OPEN WORLD). */
+export function toolOpenWorld(
+  tool: Pick<ToolDef, 'name' | 'description' | 'operation' | 'handler'>,
+  readOnly: boolean,
+): boolean {
   if (OPEN_WORLD_TOOLS.has(tool.name)) return true;
-  if (!readOnly) return false;
   const routes = toolRoutes(tool);
+  if (routes.some((r) => OPEN_WORLD_ROUTES.some((re) => re.test(r)))) return true;
+  if (!readOnly) {
+    if (routes.some((r) => !PREVIEW_ROUTE.test(r) && OPEN_WORLD_WRITE_ROUTES.some((re) => re.test(r)))) return true;
+    if (nameWords(tool.name).some((w) => OPEN_WORLD_VERBS.has(w))) return true;
+    return descriptionPushesOut(tool.description);
+  }
   return (
     routes.length > 0 && routes.every((r) => !OWN_SEGMENT.test(r) && OPEN_WORLD_READ_ROUTES.some((re) => re.test(r)))
   );
@@ -391,78 +591,14 @@ export function toolHints(
 function methodHints(tool: Pick<ToolDef, 'name' | 'description' | 'operation' | 'handler'>): Hints {
   const manual = MANUAL_ANNOTATIONS[tool.name];
   if (manual) return { ...manual };
-  const byMethod = annotationsForMethod(toolMethod(tool));
+  const method = toolMethod(tool);
+  const byMethod = annotationsForMethod(method);
   if (!byMethod) return { ...DESTRUCTIVE }; // nothing could tell: assume it may destroy
-  if (byMethod.readOnlyHint) return byMethod;
-  if (
-    !byMethod.destructiveHint &&
-    (nameIsDestructive(tool.name) || MONEY_OR_IRREVERSIBLE.some((re) => re.test(tool.description)))
-  ) {
-    return { ...byMethod, destructiveHint: true };
-  }
-  return byMethod;
+  if (byMethod.readOnlyHint || method === 'DELETE') return byMethod;
+  return writeIsAdditive(tool) ? { ...byMethod, destructiveHint: false } : byMethod;
 }
 
-/** Words a title keeps in a fixed spelling. */
-const TITLE_WORDS: Readonly<Record<string, string>> = {
-  ai: 'AI',
-  api: 'API',
-  cbx: 'CBX',
-  crm: 'CRM',
-  csv: 'CSV',
-  dao: 'DAO',
-  ebay: 'eBay',
-  id: 'ID',
-  ids: 'IDs',
-  imap: 'IMAP',
-  nft: 'NFT',
-  nfts: 'NFTs',
-  oauth: 'OAuth',
-  p2p: 'P2P',
-  pat: 'PAT',
-  pdf: 'PDF',
-  po: 'PO',
-  pos: 'POS',
-  qr: 'QR',
-  rtmp: 'RTMP',
-  sku: 'SKU',
-  skus: 'SKUs',
-  sms: 'SMS',
-  tcg: 'TCG',
-  ui: 'UI',
-  url: 'URL',
-  urls: 'URLs',
-  ups: 'UPS',
-  usps: 'USPS',
-  vm: 'VM',
-  '1099k': '1099-K',
-  mm: 'MM',
-  tod: 'TOD',
-  ipfs: 'IPFS',
-  ar: 'AR',
-  vr: 'VR',
-  mcp: 'MCP',
-  ssh: 'SSH',
-  dns: 'DNS',
-  faq: 'FAQ',
-  kyc: 'KYC',
-  otp: 'OTP',
-  usdc: 'USDC',
-  eth: 'ETH',
-  sol: 'SOL',
-};
-
-/** `list_bulk_delist` → "List bulk delist" (sentence case, acronyms kept). */
-export function titleFromName(name: string): string {
-  const words = name.split(/[_-]+/).filter(Boolean);
-  return words
-    .map((w, i) => {
-      const fixed = TITLE_WORDS[w.toLowerCase()];
-      if (fixed) return fixed;
-      return i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w;
-    })
-    .join(' ');
-}
+export { titleFromName } from './titles.js';
 
 export function toolTitle(tool: Pick<ToolDef, 'name' | 'title'>): string {
   return tool.title ?? titleFromName(tool.name);

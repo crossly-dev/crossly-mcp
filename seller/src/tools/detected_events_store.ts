@@ -48,7 +48,7 @@ export const detectedEventsStoreTools: ToolDef[] = [
     name: 'list_detection_situations',
     operation: 'listDetectedEventSituations',
     description:
-      'Every situation Crossly decides, by topic (sales, orders, listings, buyers, account): its key, title, why ' +
+      'Read-only. Every situation Crossly decides, by topic (sales, orders, listings, buyers, account): its key, title, why ' +
       'the default is what it is, and the choice cards offered for it (each a complete rule body, the recommended ' +
       'one first, e.g. "Record it / Ask me / Just tell me / Ignore"). To pick a card for a store, call ' +
       'update_detection_rule with id default:<key>, the card body and a name.',
@@ -59,7 +59,7 @@ export const detectedEventsStoreTools: ToolDef[] = [
     name: 'get_detection_rule',
     operation: 'getDetectedEventRule',
     description:
-      "One detection rule by ref: a rule id, or default.<key> for the store's effective rule of a situation (your " +
+      "Read-only. One detection rule by ref: a rule id, or default.<key> for the store's effective rule of a situation (your " +
       'edit when there is one, else the shipped default). Returns the rule, its situation (topic, title, why), the ' +
       'choice cards and which card the rule is (custom when none).',
     inputSchema: {

@@ -27,7 +27,7 @@ export const listingsDiscovery: ToolDef[] = [
             + '"draft" (created in Crossly, never published anywhere), "active" (published and live), '
             + '"sold" (the sale cascade closed it out), "paused" (deliberately held back by the seller, '
             + 'e.g. vacation mode) or "archived" (soft-deleted — still recoverable, and the only state '
-            + 'besides "sold" that list_bulk_hard_delete will accept). Omit to match every status.',
+            + 'besides "sold" that bulk_hard_delete_listings will accept). Omit to match every status.',
         },
         platform: {
           type: 'string',
