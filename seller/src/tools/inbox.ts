@@ -1,4 +1,5 @@
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '../api.js';
+import { inboxModerationTools } from './inbox-moderation.js';
 import { IDEMPOTENCY_PROP, PAGINATION_PROPS, ToolDef } from './types.js';
 
 export const inboxTools: ToolDef[] = [
@@ -17,7 +18,7 @@ export const inboxTools: ToolDef[] = [
           type: 'string',
           enum: ['unread', 'needs_reply'],
           description:
-            'unread = threads not yet opened; needs_reply = live threads whose latest message is a real buyer\'s (last 30 days) ' +
+            "unread = threads not yet opened; needs_reply = live threads whose latest message is a real buyer's (last 30 days) " +
             'or that carry a pending offer. Exactly the threads inbox_counts counts under the same name.',
         },
         assignee: {
@@ -28,7 +29,8 @@ export const inboxTools: ToolDef[] = [
         },
         snoozed: {
           type: 'boolean',
-          description: 'true = only threads snoozed until later. Omitted, snoozed threads are left out until they wake.',
+          description:
+            'true = only threads snoozed until later. Omitted, snoozed threads are left out until they wake.',
         },
       },
       additionalProperties: false,
@@ -338,7 +340,8 @@ export const inboxTools: ToolDef[] = [
   {
     name: 'create_canned_response',
     operation: 'createInboxCannedResponse',
-    description: 'Create a canned response. Pass an idempotencyKey on retries.' +
+    description:
+      'Create a canned response. Pass an idempotencyKey on retries.' +
       ' Calls POST /api/v1/inbox/canned-responses; reference: https://crossly.net/docs/ref-inbox.',
     inputSchema: {
       type: 'object',
@@ -369,8 +372,9 @@ export const inboxTools: ToolDef[] = [
   {
     name: 'update_canned_response',
     operation: 'updateInboxCannedResponse',
-    description: "Update a canned response's name or body. Pass an idempotencyKey on retries." +
-      " Calls PUT /api/v1/inbox/canned-responses/{id}; reference: https://crossly.net/docs/ref-inbox.",
+    description:
+      "Update a canned response's name or body. Pass an idempotencyKey on retries." +
+      ' Calls PUT /api/v1/inbox/canned-responses/{id}; reference: https://crossly.net/docs/ref-inbox.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -609,4 +613,5 @@ export const inboxTools: ToolDef[] = [
         args.idempotencyKey as string | undefined,
       ),
   },
+  ...inboxModerationTools,
 ];

@@ -221,6 +221,7 @@ export const MANUAL_ANNOTATIONS: Readonly<Record<string, Hints>> = {
 
   // ── One method, so the derivation would call them additive, but an action they take is destructive.
   conversation_offer_action: DESTRUCTIVE, // accept / decline a buyer's offer
+  conversation_block_buyer: DESTRUCTIVE, // hides the thread and blocks the buyer from messaging or buying
   bulk_ai_respond: DESTRUCTIVE, // mode send messages buyers with no review step
   run_product_set_bulk_action: DESTRUCTIVE, // delist / relist every listing in the set
   order_correct_tracking: DESTRUCTIVE, // replaces tracking already sent to the marketplace
