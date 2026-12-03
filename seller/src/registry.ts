@@ -18,6 +18,7 @@ import { accountsTools } from './tools/accounts.js';
 import { connectionStoresTools } from './tools/connection-stores.js';
 import { connectionPanelsTools } from './tools/connection-panels.js';
 import { connectionHealthTools } from './tools/connection-health.js';
+import { partnerTools } from './tools/partner.js';
 import { marketplaceCatalogTools } from './tools/marketplace-catalog.js';
 import { actionLogTools } from './tools/action_log.js';
 import { adsTools } from './tools/ads.js';
@@ -303,6 +304,7 @@ const TOOL_DOMAINS: ToolDef[][] = [
   connectionStoresTools,
   connectionPanelsTools,
   connectionHealthTools,
+  partnerTools,
   marketplaceCatalogTools,
   accountTools,
   automationTools,

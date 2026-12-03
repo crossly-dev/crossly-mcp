@@ -293,6 +293,7 @@ import { booksIntakeTools } from './tools/books-intake.js';
 import { quickbooksTools } from './tools/quickbooks.js';
 import { offerRulesTools } from './tools/offer-rules.js';
 import { connectionHealthTools } from './tools/connection-health.js';
+import { partnerTools } from './tools/partner.js';
 import { connectionPanelsTools } from './tools/connection-panels.js';
 import { customDataTools } from './tools/custom-data.js';
 import { inboxTriageTools } from './tools/inbox-triage.js';
@@ -439,6 +440,7 @@ export const TOOLSET_GROUPS = {
     storeSetupTools,
     teamGovernanceTools,
     teamRoleTools,
+    partnerTools,
   ],
   storefront: [
     appointmentTools,

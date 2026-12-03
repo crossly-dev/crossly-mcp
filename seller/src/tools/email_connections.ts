@@ -29,7 +29,8 @@ export const emailConnectionsTools: ToolDef[] = [
   {
     name: 'get_email_connection',
     operation: 'getConnectionEmail',
-    description: 'One email connection: health and its sentence, last scan, watched marketplaces, and its 7-day counts.',
+    description:
+      'One email connection: health and its sentence, last scan, watched marketplaces, and its 7-day counts.',
     inputSchema: {
       type: 'object',
       properties: { id: { type: 'string', description: 'Email connection UUID.' }, ...STOREFRONT_ID_PROP },
@@ -128,7 +129,10 @@ export const emailConnectionsTools: ToolDef[] = [
         port: { type: 'number', description: 'Default 993 (IMAP over SSL).' },
         username: { type: 'string', description: 'Usually the full email address.' },
         password: { type: 'string', description: 'The app password.' },
-        preset: { type: ['string', 'null'], description: 'gmail, outlook, icloud, yahoo, aol, fastmail, zoho, gmx, other' },
+        preset: {
+          type: ['string', 'null'],
+          description: 'gmail, outlook, icloud, yahoo, aol, fastmail, zoho, gmx, other',
+        },
         label: { type: ['string', 'null'], description: "The seller's own name for the mailbox." },
         watchedPlatforms: WATCH,
         ...STOREFRONT_ID_PROP,
@@ -184,5 +188,22 @@ export const emailConnectionsTools: ToolDef[] = [
       additionalProperties: false,
     },
     handler: ({ id, ...args }) => storeSend('POST', `/v1/email-events/${enc(id)}/reprocess`, args),
+  },
+  {
+    name: 'push_email_event',
+    description:
+      'Send one marketplace email to Crossly by its raw RFC822 source (base64 or base64url, up to 12 MB): it runs ' +
+      'through the same pipeline as a forwarded email and answers what Crossly did and the order, listing or offer ' +
+      'it matched. Sending the same email twice is a duplicate, never counted twice.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        raw: { type: 'string', description: 'The raw RFC822 message, base64 or base64url encoded.' },
+        ...STOREFRONT_ID_PROP,
+      },
+      required: ['raw'],
+      additionalProperties: false,
+    },
+    handler: (args) => storeSend('POST', '/v1/email-events/push', args),
   },
 ];

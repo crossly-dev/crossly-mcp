@@ -9,11 +9,14 @@
  *   `eyJ….….…`       an Atlas-issued access token (a JWT from
  *                    https://crossly.net/atlas/oauth2/token, `aud` https://crossly.net/api/v1).
  *
+ *   `cst_live_…`     a white-label partner's 15-minute seller token for one managed seller.
+ *   `cpk_live_…`     a white-label partner key: only the partner tools (tools/partner.ts) answer to it.
+ *
  * This used to demand `crossly_pat_` alone, so a token from Atlas, the only OAuth
  * server Crossly runs now, was refused before a request was made. Dependency-free
  * on purpose: it is the one piece of api.ts a test can load without the SDK build.
  */
-export const SELLER_TOKEN_PREFIXES = ['crossly_pat_', 'crossly_oat_'] as const;
+export const SELLER_TOKEN_PREFIXES = ['crossly_pat_', 'crossly_oat_', 'cst_live_', 'cpk_live_'] as const;
 
 /** A compact JWS (three base64url parts, header first): the shape of an Atlas access token. */
 export function looksLikeAtlasAccessToken(token: string): boolean {

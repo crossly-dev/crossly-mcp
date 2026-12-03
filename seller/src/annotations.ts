@@ -503,6 +503,7 @@ export const OPEN_WORLD_TOOLS: ReadonlySet<string> = new Set([
   'confirm_event_decision',
   'confirm_email_event',
   'reprocess_email_event',
+  'push_email_event',
 ]);
 
 /** Name words of a write that reaches a marketplace, a third party or a buyer (OPEN WORLD rule 3). */
