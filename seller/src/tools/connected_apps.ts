@@ -16,17 +16,22 @@ export const connectedAppsTools: ToolDef[] = [
     operation: 'listConnectedApps',
     description:
       'List third-party OAuth apps with access to this Crossly account. Each entry has grantId, appName, ' +
-      'appDescription, developerName, developerEmail, scopes, connectedAt and lastUsedAt. `lastUsedAt` is the ' +
+      'appDescription, developerName ("Built by": the developer or business name the app sets, else its store name, ' +
+      'else its owner display name), developerEmail, scopes, connectedAt and lastUsedAt. `lastUsedAt` is the ' +
       'useful signal when auditing: an app that has never been used, or has been silent for months, is a ' +
       'candidate for disconnection. This is distinct from list_accounts, which is the marketplaces the seller ' +
-      'sells on — these are programs acting on their behalf. publisherName is the store that owns the app. ' +
+      'sells on — these are programs acting on their behalf. publisherName is the same resolved name. ' +
       'Optional filters: q, scope, lastUsed; paging page/pageSize. meta.scopes lists every granted scope.',
     inputSchema: {
       type: 'object',
       properties: {
         q: { type: 'string', description: 'Search text.' },
         scope: { type: 'string', description: 'Only apps granted this scope.' },
-        lastUsed: { type: 'string', enum: ['7d', '30d', '90d', 'never', 'stale'], description: 'Used within 7/30/90 days, never used, or silent 90+ days.' },
+        lastUsed: {
+          type: 'string',
+          enum: ['7d', '30d', '90d', 'never', 'stale'],
+          description: 'Used within 7/30/90 days, never used, or silent 90+ days.',
+        },
         page: { type: 'integer', minimum: 1, description: 'Page number, from 1.' },
         pageSize: { type: 'integer', minimum: 1, maximum: 100, description: 'Apps per page, 1-100.' },
       },
@@ -45,9 +50,9 @@ export const connectedAppsTools: ToolDef[] = [
     name: 'disconnect_app',
     operation: 'deleteConnectedApp',
     description:
-      "Disconnect a third-party app by GRANT id (from list_connected_apps — not the app id). Its access tokens " +
+      'Disconnect a third-party app by GRANT id (from list_connected_apps — not the app id). Its access tokens ' +
       'stop working immediately and anything it was doing on a schedule stops. The seller can reconnect later by ' +
-      'going through the app\'s own connect flow again. Confirm with the user first: this breaks a working ' +
+      "going through the app's own connect flow again. Confirm with the user first: this breaks a working " +
       'integration, and the breakage shows up wherever that app runs rather than in Crossly. Refused with ' +
       '403 not_available_to_apps when the caller is itself an OAuth app — one app may not disconnect another.',
     inputSchema: {

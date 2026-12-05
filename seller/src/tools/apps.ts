@@ -20,7 +20,8 @@ export const appsTools: ToolDef[] = [
     description:
       'Browse the public Crossly app directory — third-party OAuth apps a developer built on the Crossly API and ' +
       'Crossly has listed. Each entry has clientId, name, tagline, category, logoUrl, screenshots, verified, ' +
-      'developerName, scopes (what the app asks a seller to grant at install), monetization (`free` or ' +
+      'developerName ("Built by": the developer or business name the app sets, else its store name, else its ' +
+      'owner display name; null when none), scopes (what the app asks a seller to grant at install), monetization (`free` or ' +
       '`revenue_share`), revShareBps, and the homepage/support/privacy/terms URLs. Walk pages with the cursor ' +
       "returned in the response's `meta.nextCursor`. This is the catalog a seller installs from — distinct from " +
       'list_connected_apps, which is the apps already connected to THIS account.',
@@ -61,7 +62,7 @@ export const appsTools: ToolDef[] = [
     operation: 'getApp',
     description:
       'One listed app from the public directory by its OAuth clientId or profile slug (from list_apps). Returns the same PublicApp ' +
-      'shape: name, tagline, category, logoUrl, screenshots, verified, developerName, scopes, monetization, ' +
+      'shape: name, tagline, category, logoUrl, screenshots, verified, developerName (the "Built by" name), scopes, monetization, ' +
       'revShareBps and the homepage/support/privacy/terms URLs.',
     inputSchema: {
       type: 'object',

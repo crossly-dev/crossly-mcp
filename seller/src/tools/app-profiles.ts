@@ -32,27 +32,44 @@ export const appProfileTools: ToolDef[] = [
     operation: 'updateDeveloperAppProfile',
     description:
       "Edit your app's directory profile. Send only the fields to change (absent = keep, null = clear). " +
-      'Images (logoUrl, bannerUrl 1600×400, screenshots ≤6) that are not on Crossly\'s CDN are copied onto it. ' +
+      "Images (logoUrl, bannerUrl 1600×400, screenshots ≤6) that are not on Crossly's CDN are copied onto it. " +
       'longDescription is markdown (no raw HTML). audience: auto (from scopes) | seller | buyer | both. Renaming a ' +
       'LISTED app or changing its audience sends it back to Crossly review until approved. Needs apps:write.',
     inputSchema: {
       type: 'object',
       properties: {
         appId: APP_ID,
-        name: { type: 'string', maxLength: 80, description: 'Display name in the directory (max 80). A rename sends a listed app back to review.' },
-        slug: { type: 'string', description: '3–48 lowercase letters, numbers and dashes: the /seller-apps/<slug> address.' },
+        name: {
+          type: 'string',
+          maxLength: 80,
+          description: 'Display name in the directory (max 80). A rename sends a listed app back to review.',
+        },
+        developerName: nullableString(
+          'Developer or business name (1–80), shown to sellers as "Built by" when they connect your app. null clears it ' +
+            '(back to your store name). A name passing as Crossly is refused. Changing it on a listed app sends it back to review.',
+        ),
+        slug: {
+          type: 'string',
+          description: '3–48 lowercase letters, numbers and dashes: the /seller-apps/<slug> address.',
+        },
         tagline: nullableString('One line for the directory card (≤140).'),
-        description: nullableString('The consent screen\'s one-line description (≤500).'),
+        description: nullableString("The consent screen's one-line description (≤500)."),
         longDescription: nullableString('Markdown for the profile body (≤8000).'),
         category: nullableString('A directory category, e.g. Automation, Pricing, Shopping.'),
         audience: {
           type: 'string',
           enum: ['auto', 'seller', 'buyer', 'both'],
-          description: 'Which directory lists it: auto (inferred from its scopes), seller (/seller-apps), buyer (/buyer-apps), both.',
+          description:
+            'Which directory lists it: auto (inferred from its scopes), seller (/seller-apps), buyer (/buyer-apps), both.',
         },
         logoUrl: nullableString('Square icon image URL.'),
         bannerUrl: nullableString('4:1 banner image URL.'),
-        screenshots: { type: 'array', items: { type: 'string' }, maxItems: 6, description: 'Up to 6 https image URLs, in order; each is copied to the Crossly CDN.' },
+        screenshots: {
+          type: 'array',
+          items: { type: 'string' },
+          maxItems: 6,
+          description: 'Up to 6 https image URLs, in order; each is copied to the Crossly CDN.',
+        },
         demoVideoUrl: nullableString('https video link.'),
         homepageUrl: nullableString('https website.'),
         installUrl: nullableString('https URL where your app starts its own install / OAuth.'),
@@ -90,11 +107,20 @@ export const appProfileTools: ToolDef[] = [
       'the directory immediately. Returns the profile with `decision` {status, needsReview, changed}. Needs apps:write.',
     inputSchema: {
       type: 'object',
-      properties: { appId: APP_ID, listed: { type: 'boolean', description: 'true lists it publicly (instantly if approved before and unchanged, else to review); false unlists at once.' } },
+      properties: {
+        appId: APP_ID,
+        listed: {
+          type: 'boolean',
+          description:
+            'true lists it publicly (instantly if approved before and unchanged, else to review); false unlists at once.',
+        },
+      },
       required: ['appId', 'listed'],
       additionalProperties: false,
     },
     handler: (args) =>
-      apiPut(`/v1/developer/apps/${encodeURIComponent(args.appId as string)}/listing`, { listed: Boolean(args.listed) }),
+      apiPut(`/v1/developer/apps/${encodeURIComponent(args.appId as string)}/listing`, {
+        listed: Boolean(args.listed),
+      }),
   },
 ];
