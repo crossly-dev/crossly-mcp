@@ -10,6 +10,7 @@ const TYPES = [
   'publish_failed',
   'stale_sync',
   'unlinked_live',
+  'platform_hidden',
 ];
 
 /**
@@ -20,7 +21,7 @@ export const listingIssuesTools: ToolDef[] = [
   {
     name: 'get_listing_issues',
     description:
-      'What needs attention across the seller\'s listings, most severe first. Each issue: `key`, `type` (one of ' +
+      "What needs attention across the seller's listings, most severe first. Each issue: `key`, `type` (one of " +
       `${TYPES.join(', ')}), \`severity\`, \`listingId\`, \`listingTitle\`, \`platform\`, \`reason\` and \`fix\` ` +
       '({ verb, label }: delist, push_quantity, apply_price, add_sku, retry_publish, check_status, link_inventory). ' +
       'qty_mismatch carries listedQuantity / expectedQuantity; price_drift listedPrice / suggestedPrice / currency. ' +
@@ -73,7 +74,13 @@ export const listingIssuesTools: ToolDef[] = [
       type: 'object',
       properties: {
         key: { type: 'string', description: 'The issue key (from get_listing_issues).' },
-        days: { description: '7, 30 or "forever".', oneOf: [{ type: 'number', enum: [7, 30] }, { type: 'string', enum: ['forever'] }] },
+        days: {
+          description: '7, 30 or "forever".',
+          oneOf: [
+            { type: 'number', enum: [7, 30] },
+            { type: 'string', enum: ['forever'] },
+          ],
+        },
         ...IDEMPOTENCY_PROP,
       },
       required: ['key', 'days'],
