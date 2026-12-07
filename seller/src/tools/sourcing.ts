@@ -7,8 +7,8 @@ export const sourcingTools: ToolDef[] = [
     operation: 'getSourcingReceipt',
     description:
       "List parsed sourcing receipts in this user's ledger (newest first, capped at 200 entries). Each row carries " +
-      "{ vendor, dateIso, items: [{ description, priceCents }], sourceImageUrl, loggedAt }. Used by COGS/tax flows " +
-      "to reconcile inventory cost basis against vendor purchases.",
+      '{ vendor, dateIso, items: [{ description, priceCents }], sourceImageUrl, loggedAt }. Used by COGS/tax flows ' +
+      'to reconcile inventory cost basis against vendor purchases.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/sourcing/receipts'),
   },
@@ -16,9 +16,9 @@ export const sourcingTools: ToolDef[] = [
     name: 'log_sourcing_receipt',
     operation: 'createSourcingReceipt',
     description:
-      "Append a parsed receipt to the sourcing ledger. Typically called after AI receipt extraction (see ai_extract_receipt). " +
-      "Vendor, dateIso, and sourceImageUrl may be null; items is required (even if empty). The ledger is capped at " +
-      "200 entries — the oldest fall off the end. Pass an idempotencyKey on retries.",
+      'Append a parsed receipt to the sourcing ledger. Typically called after AI receipt extraction (see ai_extract_receipt). ' +
+      'Vendor, dateIso, and sourceImageUrl may be null; items is required (even if empty). The ledger is capped at ' +
+      '200 entries — the oldest fall off the end. Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -37,7 +37,7 @@ export const sourcingTools: ToolDef[] = [
           description:
             'The purchased line items on this receipt — one entry per thing in the lot, and the cost basis half of ' +
             'the record. Required, but may be an empty array for a receipt whose lines could not be parsed; the ' +
-            'response echoes { ok, count } where count is this array\'s length. All money here is integer CENTS.',
+            "response echoes { ok, count } where count is this array's length. All money here is integer CENTS.",
           items: {
             type: 'object',
             properties: {
@@ -77,6 +77,39 @@ export const sourcingTools: ToolDef[] = [
     handler: (args) => {
       const { idempotencyKey, ...body } = args as Record<string, unknown> & { idempotencyKey?: string };
       return apiPost('/v1/sourcing/receipts', body, idempotencyKey);
+    },
+  },
+  {
+    name: 'lookup_retail_link',
+    description:
+      'Price a retail product link for resale: reads the product behind a store link (Amazon, Walmart, Target, Best ' +
+      'Buy, Costco, Sephora, LEGO, any Shopify store and ~190 more; other sites through their own schema.org / ' +
+      'OpenGraph product tags), searches every resale marketplace for it (sold comps and active asks), and returns ' +
+      '{ product, lookup, estimates, bestProfitCents }. product = { title, brand, images, priceCents (the store ' +
+      'price), listPriceCents, gtin, sku, mpn, model, color, size, category, description, inStock, source }. ' +
+      'estimates = per marketplace { platform, medianCents, basis (sold | active), count, feeCents, netCents, ' +
+      'profitCents }, best net first. All money is integer CENTS. A link that cannot be read fails with error.code ' +
+      'invalid_link, not_a_product_page, unsupported_store, product_not_found or store_unavailable (retry later). ' +
+      'To turn the product into a draft listing instead, call magic_scan with retailUrl. Requires catalog:read.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        url: {
+          type: 'string',
+          minLength: 1,
+          maxLength: 2048,
+          description:
+            "The product page's full link as copied from the browser or a store's share button (https://…; a.co / " +
+            'amzn.to short links are followed). A search or category page is refused with not_a_product_page.',
+        },
+        ...IDEMPOTENCY_PROP,
+      },
+      required: ['url'],
+      additionalProperties: false,
+    },
+    handler: (args) => {
+      const { idempotencyKey, ...body } = args as Record<string, unknown> & { idempotencyKey?: string };
+      return apiPost('/v1/sourcing/link', body, idempotencyKey);
     },
   },
   {

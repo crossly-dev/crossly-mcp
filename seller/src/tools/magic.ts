@@ -10,7 +10,9 @@ export const magicTools: ToolDef[] = [
       'then text-searches other connected platforms with the top eBay title/brand. Pass extra photos in imageUrls ' +
       "(a size tag, a material label, a wear closeup) and the seller's vision model reads Size / Brand / Material " +
       'off them. Legacy `imageUrl` (single) still accepted. Returns a runId + match keys. Costs against the ' +
-      "seller's AI/scan budget. Pass an idempotencyKey on retries.",
+      "seller's AI/scan budget. Or pass retailUrl (a store's product link) instead of photos: the store's photos and " +
+      'title stand in for yours, the reply carries retailProduct, and magic_synthesize drafts from the product even ' +
+      'when no comps match (the store price becomes the MSRP, never the price). Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -27,6 +29,16 @@ export const magicTools: ToolDef[] = [
           type: 'string',
           format: 'uri',
           description: 'Legacy single-photo form. Prefer imageUrls[]. Ignored when imageUrls is provided.',
+        },
+        retailUrl: {
+          type: 'string',
+          minLength: 1,
+          maxLength: 2048,
+          description:
+            "A retail product page's link (Amazon, Walmart, Target, any Shopify store, …) INSTEAD of photos: up to 4 " +
+            "of the store's photos are rehosted and scanned, and the product's title is the hint unless you pass one. " +
+            'An unreadable link fails with error.code invalid_link, not_a_product_page, unsupported_store, ' +
+            'product_not_found or store_unavailable. Do not combine with imageUrls / imageUrl.',
         },
         hint: {
           type: 'string',

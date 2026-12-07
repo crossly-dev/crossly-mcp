@@ -14,6 +14,7 @@ export const OPEN_WORLD_ROUTES: readonly RegExp[] = [
   /^\/v1\/source-sync\/\{[^}]*\}\/locations$/, // the POS's locations
   /^\/v1\/integrations\/quickbooks\/(accounts|tax-codes)$/, // QuickBooks' chart of accounts and tax codes
   /^\/v1\/print-mail\/estimate$/, // the print / mail service's price
+  /^\/v1\/sourcing\/link$/, // the retailer's product page, then every resale marketplace's comps
 ];
 
 /**
@@ -113,4 +114,3 @@ export const OPEN_WORLD_READ_ROUTES: readonly RegExp[] = [
   /^\/v1\/vault-markets\/(paper\/leaderboard|follows\/(leaderboards|profiles\/)|hall\/lenders)/,
   /^\/v1\/vault-markets\/world\/(floor|market-open|creator-rooms|cohosts|lounge)(\/|$)/,
 ];
-
