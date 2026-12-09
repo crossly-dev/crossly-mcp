@@ -49,10 +49,22 @@ describe('handleHostedMcpPost', () => {
     expect(body.id).toBe(1);
     expect(body.result.protocolVersion).toBe(LATEST_PROTOCOL_VERSION);
     expect(body.result.serverInfo.name).toBe('@crossly/mcp');
-    expect(body.result.instructions).toMatch(
-      /Toolsets served: listings, inventory, orders, marketplaces, messaging, analytics/,
-    );
-    expect(out.toolsets).toEqual(['listings', 'inventory', 'orders', 'marketplaces', 'messaging', 'analytics']);
+    expect(body.result.instructions).toMatch(/Toolsets served: directory\./);
+    expect(body.result.instructions).toMatch(/reconnecting with \?toolsets=<names>.*: listings, inventory, orders/);
+    expect(out.toolsets).toEqual(['directory']);
+  });
+
+  it('serves the directory toolset by default and core or all only when asked', async () => {
+    const { client } = recordingClient('a');
+    const names = (o: Awaited<ReturnType<typeof handleHostedMcpPost>>) =>
+      (o.body as { result: { tools: { name: string }[] } }).result.tools.map((t) => t.name);
+    const bare = names(await handleHostedMcpPost({ client, body: rpc(2, 'tools/list') }));
+    const core = names(await handleHostedMcpPost({ client, toolsets: 'core', body: rpc(3, 'tools/list') }));
+    expect(bare).toContain('list_listings');
+    expect(bare).toContain('list_sales');
+    expect(bare).not.toContain('refund_order');
+    expect(core).toContain('refund_order');
+    expect(core.length).toBeGreaterThan(bare.length);
   });
 
   it('lists only the requested toolsets', async () => {

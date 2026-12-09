@@ -234,7 +234,7 @@ const NON_MUTATING_VERBS = new Set([
 ]);
 
 /** Description phrases tool authors already use to warn that a call costs money or cannot be taken back. */
-const MONEY_OR_IRREVERSIBLE: readonly RegExp[] = [
+export const MONEY_OR_IRREVERSIBLE: readonly RegExp[] = [
   /\bCHARGES\b/, // the shouted warning only: "records its own charges" is not one
   /\bspends? (?:real )?money\b|\bmoves money\b|\breal money\b|cannot be undone|can't be undone|\birreversibl/i,
   /\bpermanently (?:delete|remove|erase)/i,

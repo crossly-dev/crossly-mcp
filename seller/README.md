@@ -16,9 +16,9 @@ https://crossly.net/mcp
 
 **Sign in with Crossly (OAuth).** Add the URL to your client and it does the rest: the first call answers `401` with `WWW-Authenticate: Bearer resource_metadata="https://crossly.net/.well-known/oauth-protected-resource/mcp"`, the client finds Crossly's authorization server there (`https://crossly.net/atlas`), registers itself, and opens your browser. You sign in with your Crossly account and approve the permissions it asks for; the client then holds a token for `https://crossly.net/mcp` and refreshes it on its own. No token to copy, nothing to install.
 
-By default the client asks for the day-to-day seller permissions: inventory, listings, orders and shipping, buyer messages and offers, sales and analytics (read), connected marketplaces (read), the activity log and the catalogue. The MCP server never gets permissions that move money (payouts, funding, billing, Vault Markets trading, ad spend) or that manage your team, apps or webhooks; use a personal access token for those. Disconnect a client by removing the server in it.
+By default the client asks for the day-to-day seller permissions: inventory, listings, orders and shipping, buyer messages and offers, sales and analytics (read), connected marketplaces (read) and the catalogue. The MCP server never gets permissions that move money (payouts, funding, billing, Vault Markets trading, ad spend) or that manage your team, apps or webhooks; use a personal access token for those. Disconnect a client by removing the server in it.
 
-The hosted server serves the `core` toolset by default (the day-to-day reselling surface: listings, inventory, orders, marketplaces, messaging, analytics). Choose others with `?toolsets=` (see [Toolsets](#toolsets)), e.g. `https://crossly.net/mcp?toolsets=core,storefront` or `?toolsets=all`. A tool that needs a permission you did not grant answers with a permission error.
+The hosted server serves the `directory` toolset by default: about 270 tools for listings and crossposting, inventory, orders, offers, messages, sales and analytics, with no tool that moves money (refunds, label purchases), generates images or mixes reads and writes in one tool. Every tool is annotated read-only or destructive, so your client can run reads without asking and confirm the rest. Power users choose more with `?toolsets=` (see [Toolsets](#toolsets)): `https://crossly.net/mcp?toolsets=core` for the full day-to-day surface, `?toolsets=core,storefront`, or `?toolsets=all` for every tool. A tool that needs a permission you did not grant answers with a permission error.
 
 **Cursor** (Settings → MCP → Add new MCP server, or `~/.cursor/mcp.json`):
 
@@ -82,12 +82,13 @@ The server reads two environment variables:
 
 ## Toolsets
 
-There are ~2,900 tools, more than most clients handle well (each tool's schema is sent to the model). Serve a slice:
+There are ~3,200 tools, more than most clients handle well (each tool's schema is sent to the model). Serve a slice:
 
 | Toolset | What |
 |---|---|
-| `core` | `listings`, `inventory`, `orders`, `marketplaces`, `messaging`, `analytics` (the hosted default) |
-| `all` | everything (the local default) |
+| `directory` | the hosted default: a curated part of `core` (listings, crossposting, inventory, orders, offers, messages, sales, analytics) without money-moving, image-generating or mixed read/write tools |
+| `core` | `listings`, `inventory`, `orders`, `marketplaces`, `messaging`, `analytics` |
+| `all` | everything (the local default); on the hosted server, `?toolsets=all` |
 | `listings` | listings, bulk edits, templates, variations, presets, Magic List, repricing, imports, scans |
 | `inventory` | catalog items, holds, channel stock, restock, units, sourcing, grading |
 | `orders` | orders, sales, fulfillment, returns, offers, detected events, tax, books |

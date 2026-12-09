@@ -21,6 +21,7 @@ import {
   toolMethod,
   toolRoutes,
 } from '../annotations.js';
+import { directoryExclusion, generatesImages, movesMoney } from '../directory.js';
 import { OPERATIONS } from '../generated/operations.js';
 import { ALL_TOOLS } from '../registry.js';
 import { toolErrorText } from '../server.js';
@@ -174,14 +175,91 @@ describe('the registry', () => {
   });
 });
 
-describe('the hosted default (core) toolsets, as the Connectors Directory reviews them', () => {
-  const { tools } = selectTools(undefined, 'core');
+describe('the hosted default (directory), as the Connectors Directory reviews it', () => {
+  const { toolsets, tools } = selectTools(undefined, 'directory');
 
-  it('serves a bounded number of tools', () => {
-    // 684 on 2026-11-30; 702 on 2026-12-02, when four action-switch tools were split into one tool per operation for
-    // the ChatGPT app directory. Reviewers may push back on very large tool counts: raise this only on purpose.
-    expect(tools.length).toBeGreaterThan(0);
-    expect(tools.length).toBeLessThanOrEqual(710);
+  it('is the directory toolset and serves a bounded number of tools', () => {
+    expect(toolsets).toEqual(['directory']);
+    // 273 on 2026-11-30. Reviewers push back on very large tool counts: raise this only on purpose.
+    expect(tools.length).toBeGreaterThan(150);
+    expect(tools.length).toBeLessThanOrEqual(300);
+    expect(new Set(tools.map((t) => t.name)).size).toBe(tools.length);
+  });
+
+  it('keeps the everyday seller tools', () => {
+    const names = new Set(tools.map((t) => t.name));
+    for (const name of [
+      'list_listings',
+      'crosspost_listing',
+      'delist',
+      'list_inventory',
+      'list_orders',
+      'submit_tracking',
+      'list_conversations',
+      'respond_to_offer',
+      'list_sales',
+      'get_analytics_overview',
+    ]) {
+      expect(names.has(name), name).toBe(true);
+    }
+  });
+
+  it('serves no tool that mixes reads and writes', () => {
+    const mixed = tools.filter((t) => toolMethod(t) === null && MANUAL_ANNOTATIONS[t.name]?.readOnlyHint !== true);
+    expect(mixed.map((t) => t.name)).toEqual([]);
+    const names = new Set(tools.map((t) => t.name));
+    for (const name of [
+      'own_marketplace_app',
+      'card_breaks_seller',
+      'manage_variation_group',
+      'reprice_assign',
+      'carrier_pickup',
+      'scan_forms',
+      'save_offer_rules',
+    ]) {
+      expect(names.has(name), name).toBe(false);
+    }
+  });
+
+  it('serves no tool that moves money', () => {
+    expect(tools.filter((t) => movesMoney(t)).map((t) => t.name)).toEqual([]);
+    const names = new Set(tools.map((t) => t.name));
+    for (const name of [
+      'refund_order',
+      'issue_refund',
+      'pay_restock_order_with_funding',
+      'purchase_production_unit',
+      'order_label',
+      'order_platform_label_purchase',
+      'buy_return_label',
+      'orders_ship_groups_buy_label',
+      'order_whatnot_generate_label',
+      'buy_pickup_point_label',
+      'reserve_grading_slot',
+    ]) {
+      expect(names.has(name), name).toBe(false);
+    }
+  });
+
+  it('serves no AI image generation', () => {
+    expect(tools.filter((t) => generatesImages(t)).map((t) => t.name)).toEqual([]);
+    expect(tools.map((t) => t.name)).not.toContain('generate_listing_image');
+  });
+
+  it('every tool it serves passes directoryExclusion, and the money and image rules catch the known tools', () => {
+    expect(tools.filter((t) => directoryExclusion(t) !== null).map((t) => t.name)).toEqual([]);
+    const byName = new Map(ALL_TOOLS.map((t) => [t.name, t]));
+    expect(directoryExclusion(byName.get('refund_order')!)).toBe('moves_money');
+    expect(directoryExclusion(byName.get('order_label')!)).toBe('moves_money');
+    expect(directoryExclusion(byName.get('generate_listing_image')!)).toBe('generates_images');
+    expect(directoryExclusion(byName.get('reprice_assign')!)).toBe('mixed_read_write');
+    expect(movesMoney(byName.get('list_orders')!)).toBe(false);
+  });
+
+  it('?toolsets=core and ?toolsets=all are unchanged', () => {
+    expect(selectTools('core', 'directory').tools.map((t) => t.name)).toContain('refund_order');
+    expect(selectTools('all', 'directory').tools).toHaveLength(ALL_TOOLS.length);
+    expect(selectTools('directory,storefront', 'core').toolsets[0]).toBe('directory');
   });
 
   it('every tool has a title and either readOnlyHint true or an explicit destructiveHint', () => {

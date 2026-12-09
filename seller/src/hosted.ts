@@ -25,7 +25,7 @@ import {
 
 import { runWithClient, type ToolClient, type ToolRequest } from './api.js';
 import { createToolServer } from './server.js';
-import { selectTools, TOOLSET_NAMES, type ToolsetName, UnknownToolsetError } from './toolsets.js';
+import { type SelectedToolset, selectTools, TOOLSET_NAMES, UnknownToolsetError } from './toolsets.js';
 
 export type { ToolClient, ToolRequest };
 export { DEFAULT_CORE, TOOLSET_NAMES } from './toolsets.js';
@@ -35,7 +35,7 @@ export { isAcceptedSellerToken } from './token.js';
 export interface HostedMcpRequest {
   /** The parsed JSON body of the POST. */
   body: unknown;
-  /** The `toolsets` query parameter, verbatim. Absent: `core`. */
+  /** The `toolsets` query parameter, verbatim. Absent: `directory` (the Connectors Directory-safe default). */
   toolsets?: string | null;
   /** The `MCP-Protocol-Version` header, when the client sent one. */
   protocolVersion?: string | null;
@@ -51,7 +51,7 @@ export interface HostedMcpResponse {
   /** For the caller's log line: the JSON-RPC methods posted, and the tools called. */
   methods: string[];
   tools: string[];
-  toolsets: ToolsetName[];
+  toolsets: SelectedToolset[];
 }
 
 const JSON_HEADERS = { 'content-type': 'application/json' };
@@ -116,11 +116,14 @@ class OneExchangeTransport implements Transport {
   }
 }
 
-function instructionsFor(toolsets: ToolsetName[]): string {
+function instructionsFor(toolsets: SelectedToolset[]): string {
   const others = TOOLSET_NAMES.filter((t) => !toolsets.includes(t));
   return (
     `Crossly seller API tools, acting as the account that owns the bearer token (its scopes apply). ` +
     `Toolsets served: ${toolsets.join(', ')}.` +
+    (toolsets.includes('directory')
+      ? ' "directory" is a curated selection of listings, inventory, orders, offers, messages, sales and analytics.'
+      : '') +
     (others.length
       ? ` More are available by reconnecting with ?toolsets=<names> on the server URL (comma-separated, or "all"): ${others.join(', ')}.`
       : '')
@@ -139,7 +142,7 @@ export async function handleHostedMcpPost(req: HostedMcpRequest): Promise<Hosted
 
   let selected: ReturnType<typeof selectTools>;
   try {
-    selected = selectTools(req.toolsets, 'core');
+    selected = selectTools(req.toolsets, 'directory');
   } catch (err) {
     if (err instanceof UnknownToolsetError) return rpcError(400, INVALID_PARAMS, err.message);
     throw err;
