@@ -19,10 +19,10 @@ Poshmark / Mercari / Depop / Etsy and more, orders, inventory, messages, offers,
    which lets it create and delete tokens).
 3. Copy the token right away: Crossly shows it once. A production token starts with `crossly_pat_live_`.
 
-**Trying it without touching a real store:** sign in at https://sandbox.crossly.net (a separate sandbox account)
-and create the token there under Settings → API & developers. Sandbox tokens start with `crossly_pat_test_`, and the
-server sends them to `https://sandbox.crossly.net/api` automatically; no other setting changes. A test token never
-works on crossly.net, and a live token never works in the sandbox.
+**Trying it without touching a real store:** under Settings → API & developers → your app → Sandbox, create a sandbox seller
+(a seeded test store) and mint a test token for it. Test tokens start with `crossly_pat_test_` and go to the same
+`https://crossly.net/api`; no other setting changes. A test token acts only on its sandbox seller, and a live token
+never acts on one (https://crossly.net/docs/api-app-sandbox).
 
 Never write the token into a file inside a project or repository; it belongs only in the MCP settings `env` block.
 

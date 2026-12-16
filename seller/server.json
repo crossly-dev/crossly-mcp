@@ -59,7 +59,7 @@
         },
         {
           "name": "CROSSLY_API_BASE_URL",
-          "description": "API base override, no trailing slash (default: chosen from the token: https://crossly.net/api, or https://sandbox.crossly.net/api for a _test_ token)",
+          "description": "API base override, no trailing slash (default: https://crossly.net/api, for live and _test_ tokens alike)",
           "isRequired": false,
           "format": "string"
         }
