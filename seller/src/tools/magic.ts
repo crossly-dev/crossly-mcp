@@ -12,7 +12,8 @@ export const magicTools: ToolDef[] = [
       'off them. Legacy `imageUrl` (single) still accepted. Returns a runId + match keys. Costs against the ' +
       "seller's AI/scan budget. Or pass retailUrl (a store's product link) instead of photos: the store's photos and " +
       'title stand in for yours, the reply carries retailProduct, and magic_synthesize drafts from the product even ' +
-      'when no comps match (the store price becomes the MSRP, never the price). Pass an idempotencyKey on retries.',
+      'when no comps match (the store price becomes the MSRP, never the price). The reply also carries kind, ' +
+      'photoSlots, condition and readText (text read off the photos; no model call). Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -20,10 +21,37 @@ export const magicTools: ToolDef[] = [
           type: 'array',
           items: { type: 'string', format: 'uri' },
           minItems: 1,
-          maxItems: 4,
+          maxItems: 6,
           description:
             'Public HTTPS URLs. imageUrls[0] is the primary product shot (drives the eBay search + fanout). ' +
             'Additional photos feed vision-LLM aspect extraction — most valuable use is a size-tag closeup.',
+        },
+        photos: {
+          type: 'array',
+          maxItems: 6,
+          items: {
+            type: 'object',
+            properties: {
+              url: { type: 'string', format: 'uri', description: 'One of imageUrls.' },
+              role: {
+                type: 'string',
+                enum: ['front', 'back', 'tag', 'label', 'sole', 'side', 'top', 'box', 'detail', 'flaw'],
+              },
+            },
+            required: ['url', 'role'],
+            additionalProperties: false,
+          },
+          description:
+            'What each uploaded photo shows. Tag, label and back shots are read for printed text first (brand, size, ' +
+            'style code) and that text steers the match like a hint. The reply lists photoSlots: which shots to add ' +
+            'next for this kind of item (cards: back; clothing: tag, label; shoes: sole, size tag, box).',
+        },
+        condition: {
+          type: 'string',
+          enum: ['new', 'like_new', 'good', 'fair', 'poor'],
+          description:
+            "The item's condition. Comps in the same condition are marked (conditionMatch) and listed first, and the " +
+            'draft is priced off them. When omitted the reply says condition.ask = true: ask the seller, then re-scan.',
         },
         imageUrl: {
           type: 'string',
