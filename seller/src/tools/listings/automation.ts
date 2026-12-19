@@ -26,10 +26,12 @@ export const listingsAutomation: ToolDef[] = [
       properties: {
         verb: {
           type: 'string',
-          enum: ['offer_likers', 'share', 'relist', 'price_drop'],
+          enum: ['offer_likers', 'share', 'relist', 'price_drop', 'bump', 'share_party', 'follow_back', 'like_back'],
           description:
             'offer_likers = a private offer to everyone who liked it (and eBay watchers); share = share it; relist = end ' +
-            'and relist old copies; price_drop = lower the price.',
+            'and relist old copies; price_drop = lower the price; bump = push to the top (params { platforms? }); share_party = ' +
+            'share to followers and a Posh Party ({ partyId?, platforms? }); follow_back = follow back new followers ({ max? 1-200, ' +
+            'platforms? }); like_back = like back the people who liked it ({ maxPerListing? 1-10, cooldownDays?, platforms? }).',
         },
         listingIds: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 500, description: 'Listing UUIDs.' },
         params: {
@@ -43,6 +45,10 @@ export const listingsAutomation: ToolDef[] = [
             message: { type: 'string', maxLength: 250 },
             floorCents: { type: 'integer', minimum: 0 },
             minAgeDays: { type: 'integer', minimum: 0 },
+            partyId: { type: 'string', maxLength: 80 },
+            max: { type: 'integer', minimum: 1, maximum: 200 },
+            maxPerListing: { type: 'integer', minimum: 1, maximum: 10 },
+            cooldownDays: { type: 'integer', minimum: 0, maximum: 365 },
             platforms: PLATFORMS,
           },
           additionalProperties: false,

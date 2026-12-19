@@ -6,7 +6,7 @@ import { IDEMPOTENCY_PROP, ToolDef } from '../types.js';
  * switch, quiet hours, a daily limit per marketplace and action (shares, follows, relists, offers, price_changes),
  * and price safety on every automated price change. In the app: Automations › Settings.
  */
-const ACTIONS = ['shares', 'follows', 'relists', 'offers', 'price_changes'];
+const ACTIONS = ['shares', 'follows', 'relists', 'offers', 'price_changes', 'likes'];
 
 export const automationGuardrails: ToolDef[] = [
   {
