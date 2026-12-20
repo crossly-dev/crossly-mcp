@@ -96,4 +96,26 @@ export const automationGuardrails: ToolDef[] = [
     inputSchema: { type: 'object', properties: { ...IDEMPOTENCY_PROP }, additionalProperties: false },
     handler: (args) => apiPost('/v1/automation/resume', {}, args.idempotencyKey as string | undefined),
   },
+  {
+    name: 'automation_auto_print_get',
+    description:
+      'Whether labels print automatically: enabled, workflowId (the one "Auto-print labels" workflow), lastPrintedAt and ' +
+      'printedToday (prints in the last 24 hours, any source). automation:read.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    handler: () => apiGet('/v1/automation/auto-print'),
+  },
+  {
+    name: 'automation_auto_print_set',
+    description:
+      'Turn auto-print labels on or off. On creates (or re-enables) the one "Auto-print labels" workflow: each new ' +
+      "order's label (one already there, or the marketplace's free prepaid one; it never buys a label) is sent to the print agent once per parcel, only while an agent is online " +
+      '(never queued for later); pause and quiet hours apply. Off until enabled; tell the seller first. automation:write.',
+    inputSchema: {
+      type: 'object',
+      properties: { enabled: { type: 'boolean', description: 'true = turn auto-print on (prints the labels of new orders on the seller’s print agent while it is online; never buys a label); false = turn it off.' }, ...IDEMPOTENCY_PROP },
+      required: ['enabled'],
+      additionalProperties: false,
+    },
+    handler: (args) => apiPut('/v1/automation/auto-print', { enabled: args.enabled }, args.idempotencyKey as string | undefined),
+  },
 ];

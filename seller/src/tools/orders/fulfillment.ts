@@ -443,4 +443,34 @@ export const orderFulfillment: ToolDef[] = [
     },
     handler: (args) => apiGet('/v1/devices/scale', args.agentId ? { agentId: args.agentId } : {}),
   },
+  {
+    name: 'get_print_queue',
+    description:
+      'The labels waiting to print: orders whose label is ready (or a marketplace prepaid label can be pulled: canPull) ' +
+      'and has not gone to the print agent, newest first, up to 100, plus the agent (online, printerName, media; null ' +
+      'when none is paired). orders:read.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    handler: () => apiGet('/v1/orders/print-queue'),
+  },
+  {
+    name: 'print_order_queue',
+    description:
+      'Print the waiting labels on the print agent, one parcel at a time and once each (the whole queue up to 50, or ' +
+      'orderIds). Per-order status: printed | already_printed | no_label | pull_failed | no_agent | failed. With no ' +
+      'agent online it stops at once and queues nothing (a label printing hours later is worse than none). Confirm ' +
+      'before reprint. orders:write.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        orderIds: { type: 'array', items: { type: 'string' }, maxItems: 50, description: 'Order UUIDs. Default: the whole queue (up to 50).' },
+        reprint: { type: 'boolean', description: 'Print again even though a parcel already printed.' },
+        ...IDEMPOTENCY_PROP,
+      },
+      additionalProperties: false,
+    },
+    handler: (args) => {
+      const { idempotencyKey, ...body } = args as { idempotencyKey?: string } & Record<string, unknown>;
+      return apiPost('/v1/orders/print-queue/print', body, idempotencyKey);
+    },
+  },
 ];

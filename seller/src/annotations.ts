@@ -316,6 +316,7 @@ export const MANUAL_ANNOTATIONS: Readonly<Record<string, Hints>> = {
   carrier_pickup: DESTRUCTIVE, // books a courier
   scan_forms: DESTRUCTIVE, // a SCAN form closes the labels on it
   save_offer_rules: DESTRUCTIVE, // an active rule sends real offers to real buyers
+  run_offer_rules_now: DESTRUCTIVE, // confirm sends accept / counter / decline answers to buyers
   save_marketplace_ad_rule: DESTRUCTIVE, // enrols listings in paid ad campaigns
   reviews_reply: DESTRUCTIVE, // public reply; the buyer is notified
   live_show_seller: DESTRUCTIVE, // buy_label charges

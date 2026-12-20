@@ -116,4 +116,30 @@ export const offerRulesTools: ToolDef[] = [
     },
     handler: (args) => apiGet('/v1/offer-rules/activity', { ruleSetId: args.ruleSetId, limit: args.limit }),
   },
+  {
+    name: 'run_offer_rules_now',
+    description:
+      'Run the seller’s automatic offer answers now on the open incoming offers (threads with a pending offer). Without `confirm` it is ' +
+      'a PREVIEW: nothing is sent and `results` says per offer what would happen (`action` accept, counter at `counterCents`, decline, or ' +
+      'none with the `reason`: no rule covers it, it is between the rule’s lines, or the marketplace cannot take it). With `confirm: true` ' +
+      'the answers are sent to the buyers on the marketplaces and `sent` says which went out. The seller’s offer floor and break-even guard ' +
+      'always apply. Preview first and show the seller the list before confirming. Pass an idempotencyKey on retries.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        confirm: { type: 'boolean', description: 'true = send the answers. Default false = preview only.' },
+        conversationIds: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Only these threads’ offers (at most 50). Omit for every open incoming offer.',
+        },
+        ...IDEMPOTENCY_PROP,
+      },
+      additionalProperties: false,
+    },
+    handler: (args) => {
+      const { idempotencyKey, ...body } = args as Record<string, unknown> & { idempotencyKey?: string };
+      return apiPost('/v1/offer-rules/run-now', body, idempotencyKey);
+    },
+  },
 ];
