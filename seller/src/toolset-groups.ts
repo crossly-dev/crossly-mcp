@@ -134,6 +134,7 @@ import { patTools } from './tools/pat.js';
 import { payoutTools } from './tools/payout.js';
 import { policyDetailTools } from './tools/policy-detail.js';
 import { policyPresetsTools } from './tools/policy-presets.js';
+import { priceHistoryTools } from './tools/price-history.js';
 import { priceRulesTools } from './tools/price-rules.js';
 import { productFeedTools } from './tools/product-feeds.js';
 import { productSetTools } from './tools/product-sets.js';
@@ -409,7 +410,7 @@ export const TOOLSET_GROUPS = {
     customDataTools,
   ],
   messaging: [conversationsTools, customersTools, inboxTools, crmTools, reputationTools, inboxTriageTools],
-  analytics: [actionLogTools, analyticsTools, workAssignmentTools, sellerOpsTools, calendarTools],
+  analytics: [actionLogTools, analyticsTools, priceHistoryTools, workAssignmentTools, sellerOpsTools, calendarTools],
   automation: [
     aiTools,
     automationTools,

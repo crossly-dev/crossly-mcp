@@ -293,6 +293,7 @@ export const MANUAL_ANNOTATIONS: Readonly<Record<string, Hints>> = {
   shop_the_look: DESTRUCTIVE, // reads + replace the seller's own tags
   seller_loyalty_club: DESTRUCTIVE, // reads + save the club
   own_price_match: DESTRUCTIVE, // reads + a settings PUT
+  price_rule_save: DESTRUCTIVE, // creates a rule or rewrites one (POST or PATCH by id)
   size_memory: DESTRUCTIVE, // reads + record (or change) a size answer
   followed_sellers: DESTRUCTIVE, // list + follow / unfollow
   product_passport: DESTRUCTIVE, // read + claim a passport for the buyer
