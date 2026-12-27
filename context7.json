@@ -1,0 +1,5 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Crossly MCP Server",
+  "description": "Model Context Protocol server for the Crossly crosslisting platform: tools that let AI agents manage inventory, listings, orders and offers. Seller and buyer servers; also hosted at https://crossly.net/mcp."
+}
