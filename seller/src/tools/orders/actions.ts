@@ -78,7 +78,7 @@ export const orderActions: ToolDef[] = [
     operation: 'createOrderTracking',
     description:
       'Mark an order shipped by submitting a tracking number + carrier to the originating marketplace. ' +
-      'Dispatches an async platform job (eBay Fulfillment API for eBay, extension job for cookie platforms, etc.). ' +
+      'Crossly sends it in the background over the connection the seller set up for that marketplace. ' +
       'Carrier must be a slug the platform recognises ("usps", "ups", "fedex", "dhl"). ' +
       'ALWAYS pass an idempotencyKey on retries — duplicate submissions can confuse buyers.',
     inputSchema: {

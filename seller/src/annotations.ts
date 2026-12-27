@@ -257,6 +257,9 @@ export const MANUAL_ANNOTATIONS: Readonly<Record<string, Hints>> = {
 
   // ── Named like an addition or a check, but it changes existing records.
   bulk_create_listings: DESTRUCTIVE, // publishes every listing to its marketplaces
+  log_sourcing_receipt: DESTRUCTIVE, // the ledger holds 200 entries: adding one drops the oldest (OpenAI review 2026-12-27)
+  create_return: DESTRUCTIVE, // opens a return on a buyer's order, which changes the order's state
+  create_experiment: DESTRUCTIVE, // a sequential experiment can change the live price at changeAt
   bulk_check_listing_status: DESTRUCTIVE, // rewrites each listing's status from the marketplace
   add_listings_to_platform_campaign: DESTRUCTIVE, // enrols live listings in a paid marketplace ad campaign
   add_vault_markets_collateral: DESTRUCTIVE, // answers a margin call: posts cash or CBX, or pays down a loan
@@ -474,6 +477,9 @@ export function writeIsAdditive(tool: Pick<ToolDef, 'name' | 'description'>): bo
  */
 export const OPEN_WORLD_TOOLS: ReadonlySet<string> = new Set([
   'import_design', // fetches a Figma / Canva file URL
+  'check_listing_duplicates', // compares against the listings on the connected marketplaces (OpenAI review 2026-12-27)
+  'card_breaks_seller', // sells spots to buyers and reveals the draw to them
+  'start_group_buy', // opens a public group buy that buyers join and pay into
   'gift_finder', // searches the public catalogue (deprecated buyer tool)
   'discover_more', // parties, price guide across the public market (deprecated buyer tool)
   'orders_bulk_cancel', // cancels each order on its marketplace
@@ -500,7 +506,6 @@ export const OPEN_WORLD_TOOLS: ReadonlySet<string> = new Set([
   'run_listing_automation', // offers to likers, shares, relists and price drops on the marketplaces
   // Confirming or undoing a detected event runs its actions: record a sale and delist elsewhere, relist, restock...
   'confirm_detected_event',
-  'confirm_detected_event_with_actions',
   'undo_detected_event',
   'confirm_event_decision',
   'confirm_email_event',

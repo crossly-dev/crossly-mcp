@@ -31,7 +31,7 @@ describe('take over / reclone tools', () => {
     await tool('take_over_listing').handler({ listingId: 'l1', platform: 'ebay', mode: 'full', idempotencyKey: 'k' });
     await tool('take_over_order').handler({ orderId: 'o1', confirm: true });
     await tool('reclone_listing').handler({ listingId: 'l1', platform: 'ebay', consent: true });
-    await tool('get_reclone').handler({ listingId: 'l1', platform: 'ebay' });
+    await tool('get_listing_reclone_status').handler({ listingId: 'l1', platform: 'ebay' });
     await tool('reclone_seller_ended').handler({ listingId: 'l1', platform: 'ebay' });
     await tool('cancel_reclone').handler({ listingId: 'l1', platform: 'ebay' });
     expect(calls.map((c) => `${c.verb} ${c.path}`)).toEqual([

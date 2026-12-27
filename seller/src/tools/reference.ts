@@ -144,7 +144,7 @@ export const referenceTools: ToolDef[] = [
     operation: 'listConnections',
     description:
       'List the seller\'s OAuth-connected API platforms (eBay, Etsy, Shopify, Amazon, Walmart). Returns ' +
-      "isActive + shopUrl + last-seen timestamp. For COOKIE platforms (Poshmark/Mercari/etc.) use list_platform_accounts instead.",
+      "isActive + shopUrl + last-seen timestamp. For marketplaces connected through the browser extension (Poshmark, Mercari and others) use list_platform_accounts instead.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/connections'),
   },

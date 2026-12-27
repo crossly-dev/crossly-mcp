@@ -93,7 +93,7 @@ export const takeOverTools: ToolDef[] = [
       ),
   },
   {
-    name: 'get_reclone',
+    name: 'get_listing_reclone_status',
     operation: 'getListingPlatformReclone',
     description:
       'The latest relist-under-Crossly run for a listing on a platform: state (ending, awaiting_seller, confirming_end, publishing, completed, failed, cancelled), the new item id, and any message for the seller. Scope listings:read.',

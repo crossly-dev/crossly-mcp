@@ -82,9 +82,9 @@ export const accountsTools: ToolDef[] = [
     name: 'extension_online',
     operation: 'getConnectionExtensionOnline',
     description:
-      "Check whether the browser extension is currently online. Returns { online: boolean }. Cookie-platform jobs only " +
-      "drain while the extension is online — use this to decide whether to crosspost now or queue. The extension writes a " +
-      "60s-TTL heartbeat key, so a 'true' result means it pinged in the last minute.",
+      "Check whether the seller's Crossly browser extension is currently online. Returns { online: boolean }. The " +
+      "extension keeps the marketplace accounts connected through it signed in; 'true' means it checked in within the " +
+      'last minute.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/connections/extension-online'),
   },
@@ -285,8 +285,8 @@ export const accountsTools: ToolDef[] = [
     name: 'refresh_account_status',
     operation: 'createPlatformAccountRefreshStatus',
     description:
-      'Run on-demand healthchecks across every cookie account. Each one calls the platform\'s getMe equivalent — a 200 marks ' +
-      'the account active; a 401/403 marks it needs_reauth and pushes a WebSocket event. Returns one row per checked ' +
+      'Check now whether each marketplace account connected through the Crossly browser extension is still signed in. ' +
+      'An account that answers is marked active; one that refuses is marked needs_reauth. Returns one row per checked ' +
       "account. Pass an idempotencyKey on retries.",
     inputSchema: {
       type: 'object',

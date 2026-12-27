@@ -126,7 +126,8 @@ export const detectedEventsTools: ToolDef[] = [
     description:
       'Create one new detection rule: which detected events it matches (filter + optional condition) and the actions ' +
       'Crossly runs automatically when a later event matches (then / else). Creating it runs nothing now. Without ' +
-      'order it is placed most-specific-first above the defaults. Try it first with simulate_detected_event.',
+      'order it is placed most-specific-first above the defaults; to put it at an exact place, pass order or call ' +
+      'reorder_detection_rules afterwards. Try it first with simulate_detected_event.',
     inputSchema: {
       type: 'object',
       properties: RULE_PROPS,
@@ -141,7 +142,8 @@ export const detectedEventsTools: ToolDef[] = [
     description:
       'Replace one existing detection rule with the fields given (every field: read it from list_detection_rules or ' +
       'get_detection_rule first; a field left out is cleared). An id default:<key> stores your edit of that shipped ' +
-      'default. Changes what Crossly does for future events; runs nothing now.',
+      'default. To move it as well, pass order or call reorder_detection_rules afterwards. Changes what Crossly does ' +
+      'for future events; runs nothing now.',
     inputSchema: {
       type: 'object',
       properties: { id: { type: 'string', description: 'Rule id from list_detection_rules.' }, ...RULE_PROPS },
@@ -258,47 +260,6 @@ export const detectedEventsTools: ToolDef[] = [
       ),
   },
   {
-    name: 'insert_detection_rule',
-    operation: 'createDetectedEventRulePlace',
-    description:
-      'Create one NEW detection rule at an exact position in the evaluation order, in one step: id is a new id you ' +
-      'choose (not one in list_detection_rules), ids is every rule id top-down with the new id where the rule goes. ' +
-      'To add a rule without choosing its position use create_detection_rule; to move existing rules only, ' +
-      'reorder_detection_rules.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: { type: 'string', description: 'A new rule id you choose, e.g. "my-ebay-sales".' },
-        ...RULE_PROPS,
-        ids: { type: 'array', items: { type: 'string' }, description: 'Every rule id top-down, the new id included.' },
-      },
-      required: ['id', 'name', 'filter', 'then', 'ids'],
-      additionalProperties: false,
-    },
-    handler: (args) =>
-      apiPost('/v1/detected-events/rules/place', { rule: { id: args.id, ...ruleBody(args) }, ids: args.ids }),
-  },
-  {
-    name: 'replace_detection_rule_at_position',
-    operation: 'createDetectedEventRulePlace',
-    description:
-      'Replace one EXISTING detection rule and move it, in one step: id is the rule id from list_detection_rules ' +
-      '(default:<key> stores your edit of a shipped default), the rule fields replace it whole, ids is every rule id ' +
-      'top-down with this id where it goes. Changes what Crossly does for future events; runs nothing now.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: { type: 'string', description: 'The existing rule id from list_detection_rules.' },
-        ...RULE_PROPS,
-        ids: { type: 'array', items: { type: 'string' }, description: 'Every rule id top-down, this one included.' },
-      },
-      required: ['id', 'name', 'filter', 'then', 'ids'],
-      additionalProperties: false,
-    },
-    handler: (args) =>
-      apiPost('/v1/detected-events/rules/place', { rule: { id: args.id, ...ruleBody(args) }, ids: args.ids }),
-  },
-  {
     name: 'list_detected_events',
     operation: 'listDetectedEventEvents',
     description:
@@ -375,9 +336,9 @@ export const detectedEventsTools: ToolDef[] = [
     operation: 'createDetectedEventEventConfirm',
     description:
       'Answer an open ask (an event with canConfirm true) with yes: Crossly runs the actions the ask preselected ' +
-      '(shown by get_detected_event), optionally for the item you name (itemId, one of its match candidates). To run ' +
-      'other actions instead use confirm_detected_event_with_actions; to close it without acting, ' +
-      'dismiss_detected_event. Returns the event as it stands after.',
+      '(shown by get_detected_event), optionally for the item you name (itemId, one of its match candidates). If the ' +
+      'match is wrong use reject_detected_event_match; to close it without acting, dismiss_detected_event; to change ' +
+      'what Crossly does for events like it, update_detection_rule. Returns the event as it stands after.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -392,29 +353,6 @@ export const detectedEventsTools: ToolDef[] = [
         `/v1/detected-events/events/${encodeURIComponent(args.id as string)}/confirm`,
         args.itemId ? { itemId: args.itemId } : {},
       ),
-  },
-  {
-    name: 'confirm_detected_event_with_actions',
-    operation: 'createDetectedEventEventConfirm',
-    description:
-      'Answer an open ask (an event with canConfirm true) by running the actions you list INSTEAD of the ones it ' +
-      'preselected, each { type, params? } from the action catalog (e.g. record_sale, delist_siblings, ' +
-      'restore_stock), optionally for the item you name. Returns the event as it stands after.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: { type: 'string', description: 'Event UUID from list_detected_events.' },
-        actions: { ...ACTIONS('The actions to run, in order.'), minItems: 1 },
-        itemId: { type: 'string', description: 'Inventory item UUID the event is about (from candidateTitles).' },
-      },
-      required: ['id', 'actions'],
-      additionalProperties: false,
-    },
-    handler: (args) =>
-      apiPost(`/v1/detected-events/events/${encodeURIComponent(args.id as string)}/confirm`, {
-        ...(args.itemId ? { itemId: args.itemId } : {}),
-        actions: args.actions,
-      }),
   },
   {
     name: 'undo_detected_event',

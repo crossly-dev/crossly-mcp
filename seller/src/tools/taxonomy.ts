@@ -6,10 +6,10 @@ export const taxonomyTools: ToolDef[] = [
     name: 'list_platform_categories',
     operation: 'getTaxonomyCategory',
     description:
-      'Top-level categories for a marketplace. eBay + Etsy return live taxonomy from the platform; cookie platforms ' +
-      '(Poshmark, Mercari, Depop, Grailed, Vinted, Whatnot, Vestiaire, OfferUp, Facebook, Curtsy) return the static ' +
-      'enum the recipe layer uses. Use this as the first step of a programmatic listing flow — pick a category, ' +
-      'walk children if not a leaf, then get_platform_category_aspects on the leaf.',
+      'Top-level categories for a marketplace. eBay + Etsy return live taxonomy from the platform; the other ' +
+      'marketplaces (Poshmark, Mercari, Depop, Grailed, Vinted, Whatnot, Vestiaire, OfferUp, Facebook, Curtsy) return ' +
+      "Crossly's own category list for them. Use this as the first step of a programmatic listing flow: pick a " +
+      'category, walk children if not a leaf, then get_platform_category_aspects on the leaf.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -29,7 +29,7 @@ export const taxonomyTools: ToolDef[] = [
     operation: 'getTaxonomyCategoryChildren',
     description:
       'One level of children under a category node. Walks deeper into the platform taxonomy. eBay nodes are string ' +
-      'ids; Etsy nodes are numeric ids; cookie platforms typically return [] (no real tree).',
+      'ids; Etsy nodes are numeric ids; the other marketplaces typically return [] (no real tree).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -46,7 +46,7 @@ export const taxonomyTools: ToolDef[] = [
             "A node id in THAT platform's own id space — never reuse an id across platforms. eBay: the " +
             'categoryId string from eBay\'s Taxonomy API (e.g. "15709"). Etsy: the numeric taxonomy-node id ' +
             'as a string (the server parses it with Number(), so a non-numeric value yields NaN and an ' +
-            'empty result). Cookie platforms: the `id` exactly as returned by list_platform_categories for ' +
+            'empty result). Other marketplaces: the `id` exactly as returned by list_platform_categories for ' +
             'that platform. Only platforms whose categories are a flat parent-linked list (e.g. Mercari, ' +
             'Depop) return children; structurally top-only ones (Poshmark departments, Grailed depts) ' +
             'return [].',
@@ -66,7 +66,7 @@ export const taxonomyTools: ToolDef[] = [
     name: 'get_platform_category_aspects',
     operation: 'getTaxonomyCategoryAspect',
     description:
-      'Item-specific aspects (eBay) / properties (Etsy) / hard-coded enums (cookie platforms) for a category. Each ' +
+      'Item-specific aspects (eBay) / properties (Etsy) / fixed option lists (the other marketplaces) for a category. Each ' +
       'aspect carries: name, required, dataType, selectionOnly, enumValues (when constrained), cardinality. The ' +
       'required ones MUST be filled in the listing body for the platform to accept it.',
     inputSchema: {
@@ -84,7 +84,7 @@ export const taxonomyTools: ToolDef[] = [
           description:
             "The LEAF category id in that platform's own id space — aspects are per-leaf, so a branch node " +
             'usually returns few or none. eBay: the Taxonomy API categoryId string; Etsy: the numeric ' +
-            'taxonomy-node id as a string (parsed with Number()); cookie platforms: the `id` returned by ' +
+            'taxonomy-node id as a string (parsed with Number()); other marketplaces: the `id` returned by ' +
             'list_platform_categories for that same platform. Ids are NOT interchangeable between platforms.',
         },
       },
@@ -149,7 +149,7 @@ export const taxonomyTools: ToolDef[] = [
           type: 'string',
           description:
             "Optional leaf category id in THIS platform's own id space (eBay Taxonomy categoryId string, Etsy " +
-            'numeric taxonomy-node id as a string, or the cookie-platform id from list_platform_categories). ' +
+            'numeric taxonomy-node id as a string, or, for any other marketplace, the id from list_platform_categories). ' +
             "When set, that category's aspects are returned inline as `inlineAspects`; when omitted, " +
             '`inlineAspects` is [] and only the platform-level field union comes back.',
         },

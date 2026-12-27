@@ -59,10 +59,7 @@ describe('detected-events tools', () => {
     await tool('get_detected_event').handler({ id: 'e1' });
     await tool('confirm_detected_event').handler({ id: 'e1', itemId: 'i1' });
     await tool('undo_detected_event').handler({ id: 'e1' });
-    await tool('insert_detection_rule').handler({ id: 'tmp', ...rule, ids: ['tmp'] });
     await tool('simulate_detection_rules_impact').handler({ rules: [], days: 7 });
-    await tool('replace_detection_rule_at_position').handler({ id: 'r1', ...rule, ids: ['r1'] });
-    await tool('confirm_detected_event_with_actions').handler({ id: 'e1', actions: [{ type: 'record_sale' }] });
     expect(calls.map((c) => `${c.verb} ${c.path}`)).toEqual([
       'GET /v1/detected-events/rules',
       'POST /v1/detected-events/rules',
@@ -75,16 +72,14 @@ describe('detected-events tools', () => {
       'GET /v1/detected-events/events/e1',
       'POST /v1/detected-events/events/e1/confirm',
       'POST /v1/detected-events/events/e1/undo',
-      'POST /v1/detected-events/rules/place',
       'POST /v1/detected-events/simulate/impact',
-      'POST /v1/detected-events/rules/place',
-      'POST /v1/detected-events/events/e1/confirm',
     ]);
-    // The place tools send the flat arguments as { rule: { id, ...fields }, ids }.
-    expect(calls[11]!.body).toEqual({ rule: { id: 'tmp', ...rule }, ids: ['tmp'] });
-    expect(calls[13]!.body).toEqual({ rule: { id: 'r1', ...rule }, ids: ['r1'] });
-    expect(calls[14]!.body).toEqual({ actions: [{ type: 'record_sale' }] });
-    expect(calls[12]!.body).toEqual({ rules: [], days: 7 });
+    expect(calls[11]!.body).toEqual({ rules: [], days: 7 });
+    // No tool that does two things at once or runs a caller-written action list (OpenAI review 2026-12-27): placing
+    // a rule is create / update then reorder, and an ask is answered by confirm, reject-match or dismiss.
+    for (const gone of ['insert_detection_rule', 'replace_detection_rule_at_position', 'confirm_detected_event_with_actions']) {
+      expect(tool(gone), gone).toBeUndefined();
+    }
     // The id travels in the path, never in the rule body.
     expect(calls[2]!.body).toEqual(rule);
     expect(calls[7]!.query).toEqual({ statuses: 'asked', limit: 5 });

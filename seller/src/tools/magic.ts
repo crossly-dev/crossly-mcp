@@ -142,7 +142,7 @@ export const magicTools: ToolDef[] = [
     },
   },
   {
-    name: 'magic_recent',
+    name: 'list_recent_magic_scans',
     operation: 'listMagicRecent',
     description:
       "List the seller's recent Magic List scans (up to 8). Each row has { id, imageUrl, createdAt, topMatchTitle, " +
