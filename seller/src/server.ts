@@ -10,20 +10,27 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 
 import { listedTool } from './annotations.js';
+import { compactListedTool } from './compact.js';
 import type { ToolDef } from './tools/types.js';
 
 export const SERVER_NAME = '@crossly/mcp';
 export const SERVER_VERSION = '0.3.1';
 
-export function createToolServer(tools: readonly ToolDef[], instructions?: string): Server {
+export function createToolServer(
+  tools: readonly ToolDef[],
+  instructions?: string,
+  /** `compact`: list the tools in their compact form (compact.ts). Calling a tool is the same either way. */
+  options: { compact?: boolean } = {},
+): Server {
   const index = new Map<string, ToolDef>(tools.map((t) => [t.name, t]));
+  const listed = options.compact ? (t: ToolDef) => compactListedTool(listedTool(t)) : listedTool;
   const server = new Server(
     { name: SERVER_NAME, version: SERVER_VERSION },
     { capabilities: { tools: {} }, ...(instructions ? { instructions } : {}) },
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: tools.map(listedTool),
+    tools: tools.map(listed),
   }));
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
