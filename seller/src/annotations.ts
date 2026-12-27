@@ -503,7 +503,18 @@ export const OPEN_WORLD_TOOLS: ReadonlySet<string> = new Set([
   'reviews_reply', // a public reply the buyer is notified of
   'seller_video_requests', // answers reach the buyer
   'bulk_ai_respond', // messages buyers on their marketplaces
-  'run_listing_automation', // offers to likers, shares, relists and price drops on the marketplaces
+  // The listing automations: offers, shares, relists, price drops, bumps, follows and likes on the marketplaces.
+  'send_offers_to_likers',
+  'share_listings',
+  'relist_stale_listings',
+  'drop_listing_prices',
+  'bump_listings',
+  'share_listings_to_party',
+  'follow_back_followers',
+  'like_back_likers',
+  'combine_duplicate_listings', // OpenAI's review (2026-12-27) reads these three as reaching a marketplace or a provider
+  'magic_scan',
+  'order_link_listing',
   // Confirming or undoing a detected event runs its actions: record a sale and delist elsewhere, relist, restock...
   'confirm_detected_event',
   'undo_detected_event',
