@@ -173,7 +173,9 @@ export async function handleHostedMcpPost(req: HostedMcpRequest): Promise<Hosted
 
   if (!messages.some(isRequest)) return { status: 202, headers: {}, ...meta };
 
-  const server = createToolServer(selected.tools, instructionsFor(selected.toolsets));
+  // The default (the URL the Connectors Directory lists) is served compact so its list fits the directory's size limit.
+  const compact = selected.toolsets.length === 1 && selected.toolsets[0] === 'directory';
+  const server = createToolServer(selected.tools, instructionsFor(selected.toolsets), { compact });
   const transport = new OneExchangeTransport();
   await server.connect(transport);
   try {

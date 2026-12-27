@@ -12,6 +12,10 @@
  *
  * Every tool stays reachable: `?toolsets=core`, `?toolsets=all` or any named toolset serves exactly what it did.
  * `__tests__/annotations.test.ts` holds the default to these rules and caps its size.
+ *
+ * The directory also limits how large the list may be. Two things keep the default inside that limit: the rarely used
+ * tools named in LEFT_OUT_NAMES / LEFT_OUT_PATTERNS below are not in it, and the hosted endpoint serves it through
+ * compact.ts (long descriptions cut at a sentence end, deep schemas flattened).
  */
 import { MANUAL_ANNOTATIONS, MONEY_OR_IRREVERSIBLE, toolHints, toolMethod } from './annotations.js';
 import { accountsTools } from './tools/accounts.js';
@@ -140,10 +144,75 @@ export function directoryExclusion(tool: ToolDef): 'mixed_read_write' | 'moves_m
   return null;
 }
 
+/**
+ * Tools of the kept domains the default still leaves out, so the whole list fits the directory's size limit (listing
+ * text and tool list together at most 250 KB; `__tests__/directory-size.test.ts` holds the list under 200 KB). These
+ * are the ones a seller rarely asks an assistant for. All of them stay in their named toolsets.
+ */
+const LEFT_OUT_NAMES = new Set([
+  // templates and listing defaults
+  'list_templates',
+  'get_template',
+  'suggest_template',
+  'create_template',
+  'update_template',
+  'delete_template',
+  'share_template',
+  'revoke_template_share',
+  'import_templates',
+  'apply_template_bulk',
+  'render_template',
+  'get_listing_defaults',
+  'update_listing_defaults',
+  // connecting and disconnecting marketplaces and mailboxes (done in the app, with its sign-in screens)
+  'add_platform_account',
+  'remove_platform_account',
+  'connect_platform',
+  'disconnect_platform',
+  'disconnect_oauth_connection',
+  'connect_cardnexus',
+  'set_history_import_window',
+  'oauth_init_url',
+  'imap_create',
+  'imap_update',
+  'imap_delete',
+  'imap_test',
+  'update_platform_preferences',
+  // one-marketplace or app-screen helpers
+  'read_scale',
+  'message_triage',
+  'parse_listings_query',
+  'list_by_ids',
+  'order_pull_platform_label',
+  'import_order_history',
+  'stockx_catalog',
+  'get_automation_catalog',
+  'search_ebay_charities',
+  'get_ebay_variations',
+  'resolve_ebay_variations',
+]);
+
+const LEFT_OUT_PATTERNS: readonly RegExp[] = [
+  /(^|_)bulk(_|$)/, // batch operations
+  /_csv(_|$)/, // spreadsheet import and export
+  /canned_response/, // saved replies
+  /experiment|benchmark|^goals_/, // experiments, goals, benchmarks
+  /^order_platform_label_|^order_whatnot_|^orders_ship_groups_/, // marketplace label screens
+  /print|pick_list|pack_scan|packing_slip/, // packing station
+  /_tags?$|^(?:rename|delete)_listing_tag$|inventory_labels?/, // tag and label upkeep
+  /ai_detection|photo_cleanup|cleanup_listing_photos|revert_listing_photo/, // photo upkeep
+  /_ids$|_facets$|sku_exists$/, // list plumbing of the app's own screens
+];
+
+/** Whether a tool of a kept domain is left out of the default for size (see LEFT_OUT_NAMES). */
+export function leftOutOfDirectory(name: string): boolean {
+  return LEFT_OUT_NAMES.has(name) || LEFT_OUT_PATTERNS.some((p) => p.test(name));
+}
+
 let cached: ToolDef[] | null = null;
 
 /** The tools of the `directory` toolset, in domain order. */
 export function directoryTools(): ToolDef[] {
-  cached ??= DIRECTORY_DOMAINS.flat().filter((t) => directoryExclusion(t) === null);
+  cached ??= DIRECTORY_DOMAINS.flat().filter((t) => directoryExclusion(t) === null && !leftOutOfDirectory(t.name));
   return cached;
 }
