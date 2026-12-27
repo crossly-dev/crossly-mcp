@@ -179,6 +179,7 @@ const LEFT_OUT_NAMES = new Set([
   'imap_test',
   'update_platform_preferences',
   // one-marketplace or app-screen helpers
+  'extension_online',
   'read_scale',
   'message_triage',
   'parse_listings_query',

@@ -285,7 +285,7 @@ export const accountsTools: ToolDef[] = [
     name: 'refresh_account_status',
     operation: 'createPlatformAccountRefreshStatus',
     description:
-      'Check now whether each marketplace account connected through the Crossly browser extension is still signed in. ' +
+      'Check now whether each connected marketplace account is still working. ' +
       'An account that answers is marked active; one that refuses is marked needs_reauth. Returns one row per checked ' +
       "account. Pass an idempotencyKey on retries.",
     inputSchema: {

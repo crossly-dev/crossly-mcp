@@ -11,8 +11,8 @@ export const marketplaceCatalogTools: ToolDef[] = [
     name: 'list_marketplaces',
     operation: 'listPlatforms',
     description:
-      'List every marketplace the seller can connect, each in exactly one state: "connect" (connect normally, through ' +
-      'Crossly\'s app or the browser extension), "own_app" (connect with the seller\'s own developer app or seller keys; ' +
+      'List every marketplace the seller can connect, each in exactly one state: "connect" (connect normally), ' +
+      '"own_app" (connect with the seller\'s own developer app or seller keys; ' +
       'ownApp says which) or "coming_soon" (cannot connect yet). chips are small capability notes ("Beta", ' +
       '"Listing soon"); multiAccount says whether more than one account can be added.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },

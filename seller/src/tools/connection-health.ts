@@ -12,10 +12,10 @@ export const connectionHealthTools: ToolDef[] = [
   {
     name: 'get_connections_health',
     description:
-      'Every marketplace account with how it is signed in (oauth / browser_session), when Crossly last saw it work, and its ' +
+      'Every marketplace account with its connection type, when Crossly last saw it work, and its ' +
       'expiry forecast (forecast.daysLeft; forecast.expiringSoon = live and ending within 3 days; source "token" is a hard ' +
       'expiry, "typical" the marketplace\'s usual lifetime: eBay 18 months from connecting, Etsy 90 days from last use, ' +
-      'Mercari about a month from sign-in). Each account also lists what needs it: workflows (automations acting on it; ' +
+      'Mercari about a month from connecting). Each account also lists what needs it: workflows (automations acting on it; ' +
       'pausedReason "connection_expired" = Crossly paused it because the account died, it resumes after a reconnect), ' +
       'detected-event rules written for it, and listingsAtRisk (live listings here whose item is live elsewhere too). ' +
       'meta.expiringSoon counts the accounts to reconnect soon.',
