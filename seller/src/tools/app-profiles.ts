@@ -12,7 +12,10 @@ import { ToolDef } from './types.js';
  * redirect URIs, scopes or revenue-share terms, or mints a secret. A profile is
  * presentation, and listing an app still goes through Crossly review.
  */
-const APP_ID = { type: 'string', description: 'The app id from Settings → Developers (not its clientId).' } as const;
+const APP_ID = {
+  type: 'string',
+  description: 'The app id from Settings → API & developers → OAuth apps (not its clientId).',
+} as const;
 const nullableString = (description: string) => ({ type: ['string', 'null'], description });
 
 export const appProfileTools: ToolDef[] = [

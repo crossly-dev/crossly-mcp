@@ -113,14 +113,14 @@ The server reads two environment variables:
 
 | Var | Required | Default | Purpose |
 |-----|---|---|---|
-| `CROSSLY_PAT` | yes | - | Personal access token. Mint one in the Crossly web app at **Settings → Personal Access Tokens**. Also accepted: an Atlas access token (a JWT from `https://crossly.net/atlas/oauth2/token`) or a legacy `crossly_oat_…`. Atlas-held API keys have the `crossly_pat_` shape. |
+| `CROSSLY_PAT` | yes | - | Personal access token. Mint one in the Crossly web app at **Settings → API & developers → Personal access tokens**. Also accepted: an Atlas access token (a JWT from `https://crossly.net/atlas/oauth2/token`) or a legacy `crossly_oat_…`. Atlas-held API keys have the `crossly_pat_` shape. |
 | `CROSSLY_API_BASE_URL` | no | `https://crossly.net/api` | Override for self-hosted or staging environments. No trailing slash. |
 | `CROSSLY_STOREFRONT_ID` | no | the default store | The store store-scoped tools act on when a call names none. |
 | `CROSSLY_TOOLSETS` | no | every tool | Comma-separated toolsets to serve (see below). Also `--toolsets=listings,orders`. |
 
 ## Toolsets
 
-There are ~3,200 tools, more than most clients handle well (each tool's schema is sent to the model). Serve a slice:
+There is a tool for every seller endpoint, which is more than most clients handle well (each tool's schema is sent to the model). Serve a slice:
 
 | Toolset | What |
 |---|---|

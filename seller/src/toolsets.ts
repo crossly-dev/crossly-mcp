@@ -1,5 +1,5 @@
 /**
- * Toolsets: serve a slice of the registry instead of all ~3,200 tools.
+ * Toolsets: serve a slice of the registry instead of every tool.
  *
  * Most MCP clients degrade (or refuse) past a few hundred tools: every tool's name, description and schema is sent
  * to the model on every turn. So both servers take a comma-separated list of toolset names:

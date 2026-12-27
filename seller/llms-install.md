@@ -13,7 +13,7 @@ Poshmark / Mercari / Depop / Etsy and more, orders, inventory, messages, offers,
 ## Get a token (the user does this)
 
 1. Sign in at https://crossly.net and open https://crossly.net/settings/api/tokens/new
-   (Settings → API & developers → Personal Access Tokens → New Token).
+   (Settings → API & developers → Personal access tokens → New token).
 2. Name it (e.g. `Cline`), choose the scopes the agent should have, and create it. Read-only scopes mean the agent
    can only call `list_*` / `get_*` tools; leave out scopes the agent should never use (for example `accounts:write`,
    which lets it create and delete tokens).
@@ -56,7 +56,7 @@ On Windows, if `npx` is not found when Cline starts the server, use `"command": 
 | Variable | Required | What it does |
 |---|---|---|
 | `CROSSLY_PAT` | yes | The personal access token above. |
-| `CROSSLY_TOOLSETS` | no | Which tools to serve. Default: every tool (about 2,900, too many for most models). **Recommend `core`**: listings, inventory, orders, marketplaces, messaging, analytics. Combine names with commas, e.g. `core,storefront`. Others: `account`, `automation`, `storefront`, `ads`, `money`, `wholesale`, `buyer`, `world`, `tcg`, `vault-markets`, `web3`. An unknown name is a startup error. |
+| `CROSSLY_TOOLSETS` | no | Which tools to serve. Default: every tool (one for every endpoint, too many for most models). **Recommend `core`**: listings, inventory, orders, marketplaces, messaging, analytics. Combine names with commas, e.g. `core,storefront`. Others: `account`, `automation`, `storefront`, `ads`, `money`, `wholesale`, `buyer`, `world`, `tcg`, `vault-markets`, `web3`. An unknown name is a startup error. |
 | `CROSSLY_STOREFRONT_ID` | no | The store that store-scoped tools act on when a call names none. Default: the account's default store. |
 | `CROSSLY_API_BASE_URL` | no | Override the API base (no trailing slash). Default: chosen from the token (`https://crossly.net/api`, or the sandbox for a `_test_` token). Leave unset. |
 

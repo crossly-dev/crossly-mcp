@@ -30,5 +30,5 @@ export function isAcceptedSellerToken(token: string | undefined): token is strin
 
 export const SELLER_TOKEN_REQUIRED =
   'CROSSLY_PAT env var is required: a personal access token ("crossly_pat_…", minted in the Crossly ' +
-  'web app at Settings → Personal Access Tokens) or an Atlas access token (a JWT from ' +
+  'web app at Settings → API & developers → Personal access tokens) or an Atlas access token (a JWT from ' +
   'https://crossly.net/atlas/oauth2/token). Pass it via the `env` block of your MCP client config.';

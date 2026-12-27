@@ -1,14 +1,17 @@
 /**
  * The app-directory tools read /v1/apps (+ /earnings), are registered, and
  * offer NO verb that creates, edits, submits or mints a secret for an app:
- * that stays human-only in Settings → Developers (same stance as connected_apps).
+ * that stays human-only in Settings → API & developers → OAuth apps (same stance as connected_apps).
  */
 import { describe, expect, it, vi } from 'vitest';
 
 const calls = vi.hoisted(() => [] as Array<{ verb: string; path: string }>);
 
 vi.mock('../api.js', () => ({
-  apiGet: vi.fn(async (path: string) => { calls.push({ verb: 'GET', path }); return {}; }),
+  apiGet: vi.fn(async (path: string) => {
+    calls.push({ verb: 'GET', path });
+    return {};
+  }),
   apiPost: vi.fn(async () => ({})),
   apiPatch: vi.fn(async () => ({})),
   apiPut: vi.fn(async () => ({})),
@@ -20,7 +23,6 @@ vi.mock('../api.js', () => ({
 const { appsTools } = await import('../tools/apps.js');
 
 describe('app directory tools', () => {
-
   it('offer no verb that creates, edits or mints a secret', () => {
     for (const t of appsTools) expect(t.name).not.toMatch(/create|register|edit|update|submit|secret|delete/);
   });

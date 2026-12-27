@@ -9,7 +9,7 @@ import { ToolDef } from './types.js';
  * register an OAuth app, change its credentials, scopes or redirect URIs, or
  * mint it a client secret. Creating a credential other people's software
  * authenticates with is a deliberate act by a developer at a keyboard in
- * Settings → Developers — not a button to hand an agent. The developer's own
+ * Settings → API & developers → OAuth apps — not a button to hand an agent. The developer's own
  * public PROFILE and its listing toggle (still gated by Crossly review) are in
  * tools/app-profiles.ts.
  */
@@ -82,11 +82,14 @@ export const appsTools: ToolDef[] = [
       'pendingCents (accrued, still in the hold window), paidCents (already paid out) and lifetimeCents (gross ' +
       'ever accrued) — all US CENTS — plus a `ledger` of entries (id, kind, amountCents in CENTS, basisCents in ' +
       'CENTS, bps, status, saleId, createdAt). Needs the `apps:read` scope and a token that owns the app. `appId` ' +
-      'is the app id from Settings → Developers, not a clientId.',
+      'is the app id from Settings → API & developers → OAuth apps, not a clientId.',
     inputSchema: {
       type: 'object',
       properties: {
-        appId: { type: 'string', description: 'The app id (from Settings → Developers), not its clientId.' },
+        appId: {
+          type: 'string',
+          description: 'The app id (from Settings → API & developers → OAuth apps), not its clientId.',
+        },
       },
       required: ['appId'],
       additionalProperties: false,
@@ -103,7 +106,10 @@ export const appsTools: ToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        appId: { type: 'string', description: 'The app id (from Settings → Developers), not its clientId.' },
+        appId: {
+          type: 'string',
+          description: 'The app id (from Settings → API & developers → OAuth apps), not its clientId.',
+        },
       },
       required: ['appId'],
       additionalProperties: false,
