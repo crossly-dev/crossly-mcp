@@ -1,10 +1,48 @@
-# @crossly/mcp
+<p align="center">
+  <a href="https://crossly.net"><img src="https://crossly.net/logo.png" alt="Crossly" height="64"></a>
+</p>
+<h1 align="center">@crossly/mcp</h1>
+<p align="center">The Crossly MCP server: lets an AI agent run a reseller's store through the Crossly seller API.</p>
+<p align="center">
+  <a href="https://crossly.net"><img src="https://raw.githubusercontent.com/crossly-dev/.github/main/badges/mcp-server.svg" alt="Crossly MCP server" height="28"></a><br>
+  <a href="https://www.npmjs.com/package/@crossly/mcp"><img src="https://img.shields.io/npm/v/@crossly/mcp" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/@crossly/mcp"><img src="https://img.shields.io/npm/dm/@crossly/mcp" alt="npm downloads"></a>
+  <a href="https://github.com/crossly-dev/crossly-mcp/blob/main/LICENSE"><img src="https://img.shields.io/github/license/crossly-dev/crossly-mcp" alt="License"></a>
+</p>
+<p align="center">
+  <a href="https://crossly.net/docs">Docs</a> ·
+  <a href="https://crossly.net/docs/mcp-agent">Guide</a> ·
+  <a href="https://crossly.net/register">Free account</a> ·
+  <a href="https://github.com/crossly-dev">All Crossly repos</a>
+</p>
 
-[Model Context Protocol](https://modelcontextprotocol.io) server for [Crossly](https://crossly.net) — the multi-marketplace crossposting platform for resellers.
-
-> Building your own integration in TypeScript instead of letting an AI drive? Use [`@crossly/sdk`](https://www.npmjs.com/package/@crossly/sdk) — same API, typed methods, no MCP host needed.
+> Building your own integration in TypeScript instead of letting an AI drive? Use [`@crossly/sdk`](https://www.npmjs.com/package/@crossly/sdk) - same API, typed methods, no MCP host needed.
 
 Exposes Crossly's public API as MCP tools so an AI agent (Claude Desktop, Cursor, Cline, Continue, etc.) can drive a seller's store end-to-end: list new items, crosspost across Poshmark / Mercari / eBay / Etsy / Depop / Grailed / Vinted / Whatnot / Vestiaire / Facebook / OfferUp / Shopify, edit prices, submit tracking, reply to buyer messages, accept/counter offers, run analytics, and configure automation rules.
+
+## Quick start
+
+Easiest: add the hosted server and sign in with your Crossly account. Claude Code:
+
+```bash
+claude mcp add --transport http crossly https://crossly.net/mcp
+```
+
+Or run it locally with a Personal Access Token:
+
+```json
+{
+  "mcpServers": {
+    "crossly": {
+      "command": "npx",
+      "args": ["-y", "@crossly/mcp"],
+      "env": { "CROSSLY_PAT": "crossly_pat_live_..." }
+    }
+  }
+}
+```
+
+Details for both are below.
 
 ## Hosted server (no install)
 
@@ -63,9 +101,9 @@ claude mcp add --transport http crossly https://crossly.net/mcp --header "Author
 
 The hosted server is stateless: each POST stands alone, no `Mcp-Session-Id` is issued, and GET/DELETE answer `405`.
 
-## Install
+## Run locally
 
-No install — invoke via `npx`:
+No install, invoke via `npx`:
 
 ```bash
 npx -y @crossly/mcp
@@ -75,7 +113,7 @@ The server reads two environment variables:
 
 | Var | Required | Default | Purpose |
 |-----|---|---|---|
-| `CROSSLY_PAT` | yes | — | Personal access token. Mint one in the Crossly web app at **Settings → Personal Access Tokens**. Also accepted: an Atlas access token (a JWT from `https://crossly.net/atlas/oauth2/token`) or a legacy `crossly_oat_…`. Atlas-held API keys have the `crossly_pat_` shape. |
+| `CROSSLY_PAT` | yes | - | Personal access token. Mint one in the Crossly web app at **Settings → Personal Access Tokens**. Also accepted: an Atlas access token (a JWT from `https://crossly.net/atlas/oauth2/token`) or a legacy `crossly_oat_…`. Atlas-held API keys have the `crossly_pat_` shape. |
 | `CROSSLY_API_BASE_URL` | no | `https://crossly.net/api` | Override for self-hosted or staging environments. No trailing slash. |
 | `CROSSLY_STOREFRONT_ID` | no | the default store | The store store-scoped tools act on when a call names none. |
 | `CROSSLY_TOOLSETS` | no | every tool | Comma-separated toolsets to serve (see below). Also `--toolsets=listings,orders`. |
@@ -131,69 +169,69 @@ Restart Claude Desktop. The Crossly tools appear under the hammer/MCP icon.
 
 ## Cursor / Cline / Continue
 
-Same shape — every MCP host accepts `command` + `args` + `env`. Point them at `npx -y @crossly/mcp` with `CROSSLY_PAT` in env.
+Same shape - every MCP host accepts `command` + `args` + `env`. Point them at `npx -y @crossly/mcp` with `CROSSLY_PAT` in env.
 
 ## Tools
 
 ### Inventory
 
-- **`list_inventory`** — List catalog items (filter by status / search).
-- **`get_inventory_item`** — Get one item plus its per-platform listing rows.
-- **`create_inventory_item`** — Add a new item to the catalog.
-- **`update_inventory_item`** — Edit catalog defaults (does not push to live listings).
-- **`archive_inventory_item`** — Soft-delete an item.
+- **`list_inventory`** - List catalog items (filter by status / search).
+- **`get_inventory_item`** - Get one item plus its per-platform listing rows.
+- **`create_inventory_item`** - Add a new item to the catalog.
+- **`update_inventory_item`** - Edit catalog defaults (does not push to live listings).
+- **`archive_inventory_item`** - Soft-delete an item.
 
 ### Listings
 
-- **`list_listings`** — List live listings across marketplaces.
-- **`get_listing`** — Get one listing with all per-platform rows / URLs.
-- **`crosspost_listing`** — Publish an item to one or more marketplaces.
-- **`update_listing`** — Push a price/title/image edit to live platforms.
-- **`delist`** — Remove a listing from one or all platforms.
+- **`list_listings`** - List live listings across marketplaces.
+- **`get_listing`** - Get one listing with all per-platform rows / URLs.
+- **`crosspost_listing`** - Publish an item to one or more marketplaces.
+- **`update_listing`** - Push a price/title/image edit to live platforms.
+- **`delist`** - Remove a listing from one or all platforms.
 
 ### Orders
 
-- **`list_orders`** — List orders (filter by status / platform).
-- **`get_order`** — Get one order with buyer + shipping + tracking detail.
-- **`submit_tracking`** — Mark shipped with a tracking number.
-- **`issue_refund`** — Refund full or partial via the marketplace's API.
+- **`list_orders`** - List orders (filter by status / platform).
+- **`get_order`** - Get one order with buyer + shipping + tracking detail.
+- **`submit_tracking`** - Mark shipped with a tracking number.
+- **`issue_refund`** - Refund full or partial via the marketplace's API.
 
 ### Sales
 
-- **`list_sales`** — List unique sale events across marketplaces.
+- **`list_sales`** - List unique sale events across marketplaces.
 
 ### Inbox
 
-- **`list_conversations`** — List buyer-message conversations.
-- **`get_conversation`** — Get one conversation with its messages.
-- **`reply_to_conversation`** — Send a text reply.
-- **`respond_to_offer`** — Accept / counter / decline a buyer offer.
+- **`list_conversations`** - List buyer-message conversations.
+- **`get_conversation`** - Get one conversation with its messages.
+- **`reply_to_conversation`** - Send a text reply.
+- **`respond_to_offer`** - Accept / counter / decline a buyer offer.
 
 ### Analytics
 
-- **`get_analytics_summary`** — Sales count, revenue, fees for the last N days.
+- **`get_analytics_summary`** - Sales count, revenue, fees for the last N days.
 
 ### Platform accounts
 
-- **`list_platform_accounts`** — List connected marketplace accounts.
-- **`add_platform_account`** — Add a new account slot (OAuth/extension login still required in the UI).
-- **`remove_platform_account`** — Disconnect an account.
+- **`list_platform_accounts`** - List connected marketplace accounts.
+- **`add_platform_account`** - Add a new account slot (OAuth/extension login still required in the UI).
+- **`remove_platform_account`** - Disconnect an account.
 
 ### Automation
 
-- **`list_automation_rules`** — List automation rules.
-- **`create_automation_rule`** — Create a trigger-condition-action rule.
-- **`delete_automation_rule`** — Remove a rule.
+- **`list_automation_rules`** - List automation rules.
+- **`create_automation_rule`** - Create a trigger-condition-action rule.
+- **`delete_automation_rule`** - Remove a rule.
 
 ### Webhooks
 
-- **`list_webhooks`** — List registered webhook endpoints.
-- **`register_webhook`** — Register a new endpoint (response includes the HMAC secret — shown once).
-- **`delete_webhook`** — Remove an endpoint.
+- **`list_webhooks`** - List registered webhook endpoints.
+- **`register_webhook`** - Register a new endpoint (response includes the HMAC secret - shown once).
+- **`delete_webhook`** - Remove an endpoint.
 
 ## Idempotency
 
-Every mutation tool accepts an optional `idempotencyKey` argument. If the agent might retry a call (transient network error, client crash, ambiguous timeout), pass a stable unique key — the Crossly API stores the first response and replays it for any retry within 24 hours. Strongly recommended for `crosspost_listing`, `submit_tracking`, `issue_refund`, and `register_webhook`.
+Every mutation tool accepts an optional `idempotencyKey` argument. If the agent might retry a call (transient network error, client crash, ambiguous timeout), pass a stable unique key - the Crossly API stores the first response and replays it for any retry within 24 hours. Strongly recommended for `crosspost_listing`, `submit_tracking`, `issue_refund`, and `register_webhook`.
 
 ## Error handling
 
@@ -203,8 +241,22 @@ API errors are surfaced as MCP tool errors with the structured `{ error: { code,
 Crossly API 403 (insufficient_scope): missing scope listings:write
 ```
 
-This is intentional — the agent can read it, decide whether to retry or escalate, and explain it back to the user.
+This is intentional - the agent can read it, decide whether to retry or escalate, and explain it back to the user.
+
+## Help
+
+Questions or bugs: [support@crossly.net](mailto:support@crossly.net), [crossly.net/contact](https://crossly.net/contact), or open an issue in this repo.
 
 ## License
 
 MIT
+
+---
+
+<p align="center">
+  <a href="https://crossly.net"><img src="https://raw.githubusercontent.com/crossly-dev/.github/main/badges/crossly.svg" alt="Crossly"></a>
+</p>
+<p align="center">
+  <b>Crossly</b>: list once, sell everywhere.<br>
+  <a href="https://crossly.net">Website</a> · <a href="https://crossly.net/docs">API docs</a> · <a href="https://github.com/crossly-dev/crossly-sdk">SDK</a> · <a href="https://github.com/crossly-dev/crossly-cli">CLI</a> · <a href="https://github.com/crossly-dev/crossly-mcp">MCP</a> · <a href="https://github.com/crossly-dev">All repos</a>
+</p>

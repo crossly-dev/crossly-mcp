@@ -1,8 +1,62 @@
-# Crossly MCP servers
+<p align="center">
+  <a href="https://crossly.net"><img src="https://crossly.net/logo.png" alt="Crossly" height="64"></a>
+</p>
+<h1 align="center">Crossly MCP servers</h1>
+<p align="center">Model Context Protocol servers that give an AI agent the Crossly APIs as tools.</p>
+<p align="center">
+  <a href="https://crossly.net"><img src="https://raw.githubusercontent.com/crossly-dev/.github/main/badges/mcp-server.svg" alt="Crossly MCP server" height="28"></a><br>
+  <a href="https://www.npmjs.com/package/@crossly/mcp"><img src="https://img.shields.io/npm/v/@crossly/mcp?label=%40crossly%2Fmcp" alt="npm @crossly/mcp"></a>
+  <a href="https://www.npmjs.com/package/@crossly/buyer-mcp"><img src="https://img.shields.io/npm/v/@crossly/buyer-mcp?label=%40crossly%2Fbuyer-mcp" alt="npm @crossly/buyer-mcp"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/crossly-dev/crossly-mcp" alt="License"></a>
+  <a href="https://glama.ai/mcp/servers/crossly-dev/crossly-mcp"><img src="https://glama.ai/mcp/servers/crossly-dev/crossly-mcp/badges/score.svg" alt="crossly-dev/crossly-mcp MCP server"></a>
+</p>
+<p align="center">
+  <a href="https://crossly.net/docs">Docs</a> ·
+  <a href="https://crossly.net/docs/mcp-agent">Guide</a> ·
+  <a href="https://crossly.net/register">Free account</a> ·
+  <a href="https://github.com/crossly-dev">All Crossly repos</a>
+</p>
 
-[![npm @crossly/mcp](https://img.shields.io/npm/v/@crossly/mcp?label=%40crossly%2Fmcp)](https://www.npmjs.com/package/@crossly/mcp) [![npm @crossly/buyer-mcp](https://img.shields.io/npm/v/@crossly/buyer-mcp?label=%40crossly%2Fbuyer-mcp)](https://www.npmjs.com/package/@crossly/buyer-mcp) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Docs](https://img.shields.io/badge/docs-crossly.net-0a7cff.svg)](https://crossly.net/docs/mcp-agent) [![crossly-dev/crossly-mcp MCP server](https://glama.ai/mcp/servers/crossly-dev/crossly-mcp/badges/score.svg)](https://glama.ai/mcp/servers/crossly-dev/crossly-mcp)
+## Quick start
 
-Model Context Protocol servers that give an AI agent the Crossly APIs as tools.
+Hosted, nothing to install (sign in with your Crossly account when the client asks). Claude Code:
+
+```bash
+claude mcp add --transport http crossly https://crossly.net/mcp
+```
+
+Or run the seller server locally with a Personal Access Token. Add this to your MCP client config:
+
+```json
+{
+  "mcpServers": {
+    "crossly": {
+      "command": "npx",
+      "args": ["-y", "@crossly/mcp"],
+      "env": { "CROSSLY_PAT": "crossly_pat_live_..." }
+    }
+  }
+}
+```
+
+## Packages in this repo
+
+Crossly has two APIs with separate keys: the **seller** API runs a store, the **buyer** API is for shoppers. Each has its own package in this repo.
+
+| Folder | Package | For |
+|---|---|---|
+| [`seller/`](./seller) | [`@crossly/mcp`](https://www.npmjs.com/package/@crossly/mcp) | run a reselling account: every seller endpoint as a tool |
+| [`buyer/`](./buyer) | [`@crossly/buyer-mcp`](https://www.npmjs.com/package/@crossly/buyer-mcp) | manage a shopper's cart, orders, wishlists and offers |
+
+Each folder has its own README with setup and examples. Docs: https://crossly.net/docs/mcp-agent
+
+## Authentication
+
+- **Hosted server** (`https://crossly.net/mcp`): OAuth. The client finds the Crossly authorization server, opens your browser and you approve the permissions. No token to copy.
+- **Seller server** (`@crossly/mcp`): `CROSSLY_PAT`, a Personal Access Token. Its scopes decide what the agent can do, so grant the minimum.
+- **Buyer server** (`@crossly/buyer-mcp`): `CROSSLY_BUYER_TOKEN`, a buyer OAuth token with `buyer:*` scopes. A seller token is refused.
+
+## Links
 
 **[Crossly](https://crossly.net)** is the crosslisting platform for resellers: list an item once to eBay, Poshmark, Mercari, Depop, Grailed, Etsy and more, keep one inventory synced across every marketplace, and delist sold items everywhere automatically.
 
@@ -10,30 +64,25 @@ Model Context Protocol servers that give an AI agent the Crossly APIs as tools.
 - [Use Crossly from an AI agent (MCP guide)](https://crossly.net/docs/mcp-agent)
 - [Crossly docs](https://crossly.net/docs)
 - [Get a personal access token](https://crossly.net/guides/personal-access-tokens)
-
-Crossly has two APIs with separate keys: the **seller** API runs a store, the **buyer** API is for shoppers. Each has its own package in this repo.
-
-| Folder | Package | For |
-|---|---|---|
-| [`seller/`](./seller) | `@crossly/mcp` | run a reselling account: every seller endpoint as a tool |
-| [`buyer/`](./buyer) | `@crossly/buyer-mcp` | manage a shopper's cart, orders, wishlists and offers |
-
-```bash
-npm install @crossly/mcp
-npm install @crossly/buyer-mcp
-```
-
-Each folder has its own README with setup and examples. Docs: https://crossly.net/docs/mcp-agent
-
-## Links
-
-- [Crossly](https://crossly.net): list once, sell on eBay, Poshmark, Mercari, Depop, Etsy and more
-- [Create a free Crossly account](https://crossly.net/register)
-- [Documentation](https://crossly.net/docs/mcp-agent)
+- [Crossly: list once, sell on eBay, Poshmark, Mercari, Depop, Etsy and more](https://crossly.net)
 - [All Crossly developer tools](https://github.com/crossly-dev)
+
+## Help
+
+Questions or bugs: [support@crossly.net](mailto:support@crossly.net), [crossly.net/contact](https://crossly.net/contact), or open an issue here.
 
 ## License
 
 [MIT](LICENSE)
 
-_Synced from the Crossly monorepo at 97f1bf01cb. Open issues here; pull requests are welcome but are applied upstream._
+_Synced from the Crossly monorepo at 936fdfe60c. Open issues here; pull requests are welcome but are applied upstream._
+
+---
+
+<p align="center">
+  <a href="https://crossly.net"><img src="https://raw.githubusercontent.com/crossly-dev/.github/main/badges/crossly.svg" alt="Crossly"></a>
+</p>
+<p align="center">
+  <b>Crossly</b>: list once, sell everywhere.<br>
+  <a href="https://crossly.net">Website</a> · <a href="https://crossly.net/docs">API docs</a> · <a href="https://github.com/crossly-dev/crossly-sdk">SDK</a> · <a href="https://github.com/crossly-dev/crossly-cli">CLI</a> · <a href="https://github.com/crossly-dev/crossly-mcp">MCP</a> · <a href="https://github.com/crossly-dev">All repos</a>
+</p>
