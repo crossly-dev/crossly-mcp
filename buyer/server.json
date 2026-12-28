@@ -3,7 +3,7 @@
   "name": "net.crossly/crossly-buyer",
   "title": "Crossly Buyer",
   "description": "A shopper's Crossly account: cart, orders, wishlists, offers and cashback. Never checks out.",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "websiteUrl": "https://crossly.net/shop/docs/mcp",
   "repository": {
     "url": "https://github.com/crossly-dev/crossly-mcp",
@@ -32,7 +32,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@crossly/buyer-mcp",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
@@ -50,6 +50,20 @@
           "description": "API base override, no trailing slash (default: https://crossly.net/api)",
           "isRequired": false,
           "format": "string"
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://crossly.net/shop/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer <buyer access token>: a JWT with buyer:* scopes (https://crossly.net/shop/docs/authentication). Not a seller PAT.",
+          "isRequired": true,
+          "isSecret": true
         }
       ]
     }

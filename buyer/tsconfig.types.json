@@ -1,0 +1,21 @@
+{
+  // The composite "types" project for @crossly/buyer-mcp, for the one in-repo consumer that imports its SOURCE: the
+  // api's hosted buyer MCP endpoint (packages/api-v1 routes/buyer-mcp.ts imports `@crossly/buyer-mcp/hosted`). A
+  // composite project may only contain files of projects it references, so api-v1 references this one and reads the
+  // declarations it emits into .cache/tsc/types (gitignored), exactly as it does with @crossly/mcp.
+  //
+  // Separate from tsconfig.json (whose `build` emits dist/ for npm, the CLI and the stdio binary), with its own
+  // .tsbuildinfo beside its own output. No source file here imports @crossly/buyer-sdk (api.ts loads it lazily,
+  // through a variable specifier), so these declarations need no SDK build.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "declaration": true,
+    "sourceMap": false,
+    "outDir": "./.cache/tsc/types",
+    "tsBuildInfoFile": "./.cache/tsc/types.tsbuildinfo"
+  },
+  "exclude": ["src/**/__tests__/**", "src/**/*.test.ts"]
+}

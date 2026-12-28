@@ -13,7 +13,9 @@
  * vars precisely so that works.
  *
  * Transport: stdio. The host launches us, talks JSON-RPC over stdin/stdout,
- * tears us down at session end.
+ * tears us down at session end. The same server (server.ts) is hosted over
+ * Streamable HTTP at https://crossly.net/shop/mcp by the Crossly api (hosted.ts)
+ * for clients that take a URL.
  *
  * Auth: a buyer OAuth token in CROSSLY_BUYER_TOKEN, carrying `buyer:*` scopes.
  * Scopes are enforced server-side — a token without `buyer:cashback:read`
@@ -22,57 +24,19 @@
  * NOTHING HERE SPENDS MONEY. No tool completes a purchase and no endpoint sits
  * behind one. An agent must never tell a user it has bought something.
  */
-import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import {
-  CallToolRequestSchema,
-  ListToolsRequestSchema,
-} from '@modelcontextprotocol/sdk/types.js';
 
 import { requireToken } from './api.js';
-import { listedTool } from './annotations.js';
-import { ALL_TOOLS, TOOL_INDEX } from './registry.js';
+import { ALL_TOOLS } from './registry.js';
+import { createToolServer } from './server.js';
 
 async function main(): Promise<void> {
   // Fail fast with a useful message if the token is missing or the wrong kind.
   // This is what the host process's error popup shows, so be explicit.
-  requireToken();
+  await requireToken();
 
-  const server = new Server(
-    { name: '@crossly/buyer-mcp', version: '0.2.1' },
-    { capabilities: { tools: {} } },
-  );
-
-  server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: ALL_TOOLS.map(listedTool),
-  }));
-
-  server.setRequestHandler(CallToolRequestSchema, async (request) => {
-    const { name, arguments: args } = request.params;
-    const tool = TOOL_INDEX.get(name);
-    if (!tool) {
-      return {
-        isError: true,
-        content: [
-          {
-            type: 'text',
-            text:
-              `Unknown tool: ${name}. Use tools/list to discover what is available. ` +
-              'Note this is the BUYER server — store-management tools live in @crossly/mcp.',
-          },
-        ],
-      };
-    }
-
-    try {
-      const result = await tool.handler((args ?? {}) as Record<string, unknown>);
-      const text = typeof result === 'string' ? result : JSON.stringify(result, null, 2);
-      return { content: [{ type: 'text', text }] };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return { isError: true, content: [{ type: 'text', text: msg }] };
-    }
-  });
+  // The same server the hosted endpoint runs (server.ts), over every tool.
+  const server = createToolServer(ALL_TOOLS);
 
   const transport = new StdioServerTransport();
   await server.connect(transport);

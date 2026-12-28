@@ -42,6 +42,23 @@ Claude Desktop (`claude_desktop_config.json`), Cursor, Cline - same shape everyw
 
 Hand it a seller `crossly_pat_…` and it refuses at startup with a message saying which token it wanted - rather than a 403 on the agent's first tool call, which reads as a broken tool.
 
+## Hosted server (no install)
+
+Clients that take a URL can use the copy Crossly hosts, over Streamable HTTP, with the same buyer token as a header:
+
+```json
+{
+  "mcpServers": {
+    "crossly-buyer": {
+      "url": "https://crossly.net/shop/mcp",
+      "headers": { "Authorization": "Bearer eyJ... (an Atlas access token)" }
+    }
+  }
+}
+```
+
+By default it serves the `directory` toolset: reads of the cart, purchases, wishlists, offers and the catalog, plus adding to the cart or a wishlist. Nothing that makes an offer, redeems, cancels or deletes. Add `?toolsets=core` (shopping in full) or `?toolsets=all` for more. It keeps no session, and a seller token is refused. Details: https://crossly.net/shop/docs/mcp
+
 ## This is not the seller server
 
 [`@crossly/mcp`](https://github.com/crossly-dev/crossly-mcp) drives a seller's **store** - listings, crossposting, fulfilment. This drives a shopper's **account** - cart, orders, wishlists, offers, cashback.

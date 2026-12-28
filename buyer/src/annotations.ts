@@ -257,12 +257,26 @@ export function toolAnnotations(tool: Pick<ToolDef, 'name' | 'description' | 'ha
   return { ...hints, openWorldHint: toolOpenWorld(tool, hints.readOnlyHint) };
 }
 
-/** A tool as `tools/list` serves it. */
+/** Words a title keeps in a fixed spelling. */
+const TITLE_WORDS: Readonly<Record<string, string>> = { ai: 'AI', fx: 'FX', id: 'ID', po: 'PO', usdc: 'USDC' };
+
+/** `get_my_cart` → "Get my cart" (sentence case, acronyms kept), the way the seller server titles its tools. */
+export function titleFromName(name: string): string {
+  return name
+    .split(/[_-]+/)
+    .filter(Boolean)
+    .map((w, i) => TITLE_WORDS[w.toLowerCase()] ?? (i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w))
+    .join(' ');
+}
+
+/** A tool as `tools/list` serves it: the title at the top level (MCP 2025-06-18) and in the annotations. */
 export function listedTool(tool: ToolDef) {
+  const annotations = { title: titleFromName(tool.name), ...toolAnnotations(tool) };
   return {
     name: tool.name,
+    title: annotations.title,
     description: tool.description,
     inputSchema: tool.inputSchema,
-    annotations: toolAnnotations(tool),
+    annotations,
   };
 }
