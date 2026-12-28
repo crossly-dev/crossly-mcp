@@ -19,6 +19,7 @@ export const analyticsTools: ToolDef[] = [
   {
     name: 'get_analytics_summary',
     operation: 'getAnalyticSummary',
+    view: 'sales',
     description:
       'Headline KPIs for the last N calendar days (today included, default 30, max 365), the same numbers as ' +
       'get_analytics_overview: sales = completed sales plus sales whose details are pending (pendingDetailsCount, no ' +
@@ -70,6 +71,7 @@ export const analyticsTools: ToolDef[] = [
   {
     name: 'get_analytics_timeseries',
     operation: 'getAnalyticTimesery',
+    view: 'sales',
     description:
       'Completed sales and revenue (net sales, DOLLARS) over the last N calendar days, one zero-filled row per ' +
       'calendar day (even for 365 days): { day (YYYY-MM-DD in tz), sales, revenue, netSalesCents, netProfitCents }; ' +
@@ -149,6 +151,7 @@ export const analyticsTools: ToolDef[] = [
   {
     name: 'get_analytics_today',
     operation: 'getAnalyticToday',
+    view: 'today',
     title: "Today's to-do counts and activity streak",
     description:
       "Use this when the seller asks what needs doing today. Returns counts only, read from the seller's own " +

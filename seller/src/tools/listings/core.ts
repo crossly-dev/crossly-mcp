@@ -34,6 +34,7 @@ export const listingsCore: ToolDef[] = [
   {
     name: 'list_listings',
     operation: 'listListings',
+    view: 'listings',
     description:
       "List the seller's listings across all connected marketplaces. Use this to see what's live, " +
       'find a listing to edit or delist, or audit coverage per platform. Filter by ' +
@@ -127,6 +128,7 @@ export const listingsCore: ToolDef[] = [
   {
     name: 'get_listing',
     operation: 'getListing',
+    view: 'listings',
     description:
       'Fetch one listing by UUID, including every per-platform row (platformListingId, URL, status). ' +
       'Use this to find the public URL on each marketplace, or to inspect failure reasons.',

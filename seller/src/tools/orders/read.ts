@@ -6,6 +6,7 @@ export const orderReads: ToolDef[] = [
   {
     name: 'list_orders',
     operation: 'listOrders',
+    view: 'orders',
     description:
       "List the seller's orders across all marketplaces. Use to find what's pending shipment, what shipped, " +
       'or to look up a buyer. Filter by status="pending"|"shipped"|"delivered"|"refunded"|"cancelled" and/or ' +

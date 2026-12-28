@@ -67,6 +67,7 @@ import {
 } from './open-world-routes.js';
 import { titleFromName } from './titles.js';
 import type { ToolDef } from './tools/types.js';
+import { toolViewMeta } from './view-meta.js';
 
 export { OPEN_WORLD_READ_ROUTES, OPEN_WORLD_ROUTES, OPEN_WORLD_WRITE_ROUTES } from './open-world-routes.js';
 
@@ -639,5 +640,6 @@ export function listedTool(tool: ToolDef) {
     description: tool.description,
     inputSchema: tool.inputSchema,
     annotations,
+    ...(tool.view ? { _meta: toolViewMeta(tool.view) } : {}),
   };
 }

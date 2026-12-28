@@ -11,7 +11,8 @@
  * the JSON-RPC messages in it as a single JSON response (the spec's `application/json` option), and drops it:
  *   - no `Mcp-Session-Id` is issued, so DELETE has nothing to end and GET has no stream to resume: both 405;
  *   - the server never sends requests of its own (sampling, elicitation) and its notifications are dropped.
- * Tools are plain request/response calls, so nothing is lost.
+ * Tools are plain request/response calls, so nothing is lost. The MCP Apps views (views.ts) are plain reads too:
+ * `resources/list` and `resources/read` of a `ui://` view are static and need no session.
  *
  * Imported by the api from SOURCE (package export `./hosted`, workspace-only: the public mirror drops it), so it
  * must not import `@crossly/sdk` (api.ts explains why).

@@ -7,6 +7,7 @@
  * content block at the call site.
  */
 import type { OperationId } from '../generated/operations.js';
+import type { ToolView } from '../view-meta.js';
 
 export interface ToolDef {
   name: string;
@@ -29,6 +30,12 @@ export interface ToolDef {
     additionalProperties?: boolean;
   };
   handler: (args: Record<string, unknown>) => Promise<unknown>;
+  /**
+   * The interactive view (MCP Apps) a host may render beside this tool's result: `tools/list` then carries
+   * `_meta.ui.resourceUri` for it (view-meta.ts) and the server serves the view as a `ui://` resource (views.ts).
+   * The view reads the result this handler returns, so only set it on a tool whose result shape the view knows.
+   */
+  view?: ToolView;
 }
 
 /** Common pagination block — reused so every list tool exposes it the same way. */

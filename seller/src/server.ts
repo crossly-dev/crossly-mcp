@@ -3,18 +3,35 @@
  * Crossly api serves at https://crossly.net/mcp (hosted.ts). One factory, so the two can never answer
  * `tools/list` or `tools/call` differently.
  *
+ * It also serves the MCP Apps views (views.ts) as `ui://` resources: `resources/list` and `resources/read`. A tool
+ * with a view names its resource in `_meta.ui.resourceUri` (view-meta.ts); a host that supports the extension
+ * declares it in ITS capabilities (`extensions['io.modelcontextprotocol/ui']`). The spec gives the server nothing to
+ * declare beyond `resources`, and the hosted endpoint is stateless (it never sees the client's capabilities on a
+ * `tools/list`), so the metadata is always sent: a host without the extension ignores it.
+ *
  * Auth is not here. A tool handler calls the api through api.ts, which uses the client in scope: the env-built
  * one on stdio, the caller's own token on the hosted endpoint (runWithClient).
  */
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
-import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import {
+  CallToolRequestSchema,
+  ListResourcesRequestSchema,
+  ListResourceTemplatesRequestSchema,
+  ListToolsRequestSchema,
+  McpError,
+  ReadResourceRequestSchema,
+} from '@modelcontextprotocol/sdk/types.js';
 
 import { listedTool } from './annotations.js';
 import { compactListedTool } from './compact.js';
 import type { ToolDef } from './tools/types.js';
+import { listedViewResources, readViewResource } from './views.js';
 
 export const SERVER_NAME = '@crossly/mcp';
 export const SERVER_VERSION = '0.3.1';
+
+/** JSON-RPC error code MCP uses for a `resources/read` of a URI the server does not have. */
+export const RESOURCE_NOT_FOUND = -32002;
 
 export function createToolServer(
   tools: readonly ToolDef[],
@@ -26,7 +43,7 @@ export function createToolServer(
   const listed = options.compact ? (t: ToolDef) => compactListedTool(listedTool(t)) : listedTool;
   const server = new Server(
     { name: SERVER_NAME, version: SERVER_VERSION },
-    { capabilities: { tools: {} }, ...(instructions ? { instructions } : {}) },
+    { capabilities: { tools: {}, resources: {} }, ...(instructions ? { instructions } : {}) },
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
@@ -51,6 +68,15 @@ export function createToolServer(
     } catch (err) {
       return { isError: true, content: [{ type: 'text', text: toolErrorText(err) }] };
     }
+  });
+
+  // The MCP Apps views: static, the same for every caller and every toolset (views.ts).
+  server.setRequestHandler(ListResourcesRequestSchema, async () => ({ resources: listedViewResources() }));
+  server.setRequestHandler(ListResourceTemplatesRequestSchema, async () => ({ resourceTemplates: [] }));
+  server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
+    const content = readViewResource(request.params.uri);
+    if (!content) throw new McpError(RESOURCE_NOT_FOUND, 'Resource not found', { uri: request.params.uri });
+    return { contents: [content] };
   });
 
   return server;
