@@ -143,6 +143,9 @@ describe('handleHostedMcpPost', () => {
     expect(unknown.body).toMatchObject({ error: { code: -32602, message: expect.stringMatching(/lisstings/) } });
     const version = await handleHostedMcpPost({ client, protocolVersion: '1999-01-01', body: rpc(9, 'ping') });
     expect(version.status).toBe(400);
+    // A revision newer than any this server knows is a newer client, not a mistake.
+    const newer = await handleHostedMcpPost({ client, protocolVersion: '2999-01-01', body: rpc(10, 'ping') });
+    expect(newer.status).toBe(200);
     const junk = await handleHostedMcpPost({ client, body: { hello: 'world' } });
     expect(junk.status).toBe(400);
     expect(junk.body).toMatchObject({ jsonrpc: '2.0', id: null, error: { code: -32600 } });

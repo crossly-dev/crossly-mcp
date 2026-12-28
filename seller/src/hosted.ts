@@ -20,6 +20,7 @@ import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import {
   type JSONRPCMessage,
   JSONRPCMessageSchema,
+  LATEST_PROTOCOL_VERSION,
   SUPPORTED_PROTOCOL_VERSIONS,
 } from '@modelcontextprotocol/sdk/types.js';
 
@@ -130,9 +131,20 @@ function instructionsFor(toolsets: SelectedToolset[]): string {
   );
 }
 
+/**
+ * A revision this server knows, or a dated revision NEWER than the newest it knows. A client built for a later
+ * revision (ChatGPT's scanner sends one, 2026-12-28) names it in MCP-Protocol-Version on every request; refusing it
+ * failed the whole session. `initialize` still answers with the newest revision this server speaks, and tools/list
+ * and tools/call have the same shape across revisions.
+ */
+function protocolVersionAccepted(version: string): boolean {
+  if (SUPPORTED_PROTOCOL_VERSIONS.includes(version)) return true;
+  return /^\d{4}-\d{2}-\d{2}$/.test(version) && version > LATEST_PROTOCOL_VERSION;
+}
+
 /** Answer one POST to the hosted endpoint. Never throws for a client mistake: those are JSON-RPC errors. */
 export async function handleHostedMcpPost(req: HostedMcpRequest): Promise<HostedMcpResponse> {
-  if (req.protocolVersion && !SUPPORTED_PROTOCOL_VERSIONS.includes(req.protocolVersion)) {
+  if (req.protocolVersion && !protocolVersionAccepted(req.protocolVersion)) {
     return rpcError(
       400,
       INVALID_REQUEST,
