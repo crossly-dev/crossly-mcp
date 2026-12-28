@@ -1,0 +1,70 @@
+# Copied into this mirror by the Crossly monorepo (scripts/sync-public-mirrors.mjs): edits here are overwritten.
+#
+# Publishes seller/server.json and buyer/server.json to the official MCP Registry
+# (https://registry.modelcontextprotocol.io, names net.crossly/crossly and net.crossly/crossly-buyer) after the
+# Publish workflow has put a new version on npm. A version the registry already has, or one npm does not have yet,
+# is skipped, so a run with nothing new does nothing.
+#
+# The net.crossly names are proven with a DNS key: the public half is a TXT record on crossly.net, the private half
+# is the MCP_REGISTRY_KEY repository secret (hex). Without the secret the run warns and stops.
+name: MCP Registry
+
+on:
+  workflow_run:
+    workflows: [Publish]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MCP_REGISTRY_KEY: ${{ secrets.MCP_REGISTRY_KEY }}
+      PUBLISHER_VERSION: v1.8.46
+      REGISTRY: https://registry.modelcontextprotocol.io
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Find versions the registry does not have
+        id: todo
+        run: |
+          todo=""
+          for dir in seller buyer; do
+            name=$(jq -r .name "$dir/server.json")
+            version=$(jq -r .version "$dir/server.json")
+            pkg=$(jq -r '.packages[0].identifier' "$dir/server.json")
+            pkgver=$(jq -r '.packages[0].version' "$dir/server.json")
+            have=$(curl -fsS --get --data-urlencode "search=$name" "$REGISTRY/v0/servers" \
+              | jq -r --arg n "$name" --arg v "$version" '[.servers[] | select(.server.name == $n and .server.version == $v)] | length')
+            if [ "$have" != 0 ]; then
+              echo "$name $version is already in the registry"
+            elif ! npm view "$pkg@$pkgver" version >/dev/null 2>&1; then
+              echo "::warning::$name $version waits: $pkg@$pkgver is not on npm yet"
+            else
+              echo "$name $version will be published"
+              todo="$todo $dir"
+            fi
+          done
+          echo "dirs=$todo" >> "$GITHUB_OUTPUT"
+      - name: Publish
+        if: steps.todo.outputs.dirs != ''
+        env:
+          DIRS: ${{ steps.todo.outputs.dirs }}
+        run: |
+          [ -n "$MCP_REGISTRY_KEY" ] || { echo "::warning::MCP_REGISTRY_KEY is not set: nothing was published to the MCP Registry"; exit 0; }
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/$PUBLISHER_VERSION/mcp-publisher_linux_amd64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP" mcp-publisher
+          "$RUNNER_TEMP/mcp-publisher" login dns --domain crossly.net --private-key "$MCP_REGISTRY_KEY" > /dev/null
+          for dir in $DIRS; do
+            (cd "$dir" && "$RUNNER_TEMP/mcp-publisher" publish)
+          done
