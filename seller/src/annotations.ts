@@ -478,6 +478,7 @@ export function writeIsAdditive(tool: Pick<ToolDef, 'name' | 'description'>): bo
 export const OPEN_WORLD_TOOLS: ReadonlySet<string> = new Set([
   'import_design', // fetches a Figma / Canva file URL
   'check_listing_duplicates', // compares against the listings on the connected marketplaces (OpenAI review 2026-12-27)
+  'order_update', // a tracking number is sent on to the marketplace; status changes fire the seller's webhooks
   'card_breaks_seller', // sells spots to buyers and reveals the draw to them
   'start_group_buy', // opens a public group buy that buyers join and pay into
   'gift_finder', // searches the public catalogue (deprecated buyer tool)

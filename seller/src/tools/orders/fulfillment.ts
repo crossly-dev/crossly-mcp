@@ -13,9 +13,10 @@ export const orderFulfillment: ToolDef[] = [
       // agent reading this description would pick a value it had just been
       // told was supported and get a validation error it could not explain.
       // The list below is that enum, verbatim.
-      'PATCH a single order — set status/notes/trackingNumber. Transitions to shipped/delivered/completed/disputed/refunded ' +
-      'fire the matching webhook and automation triggers. Submitting trackingNumber also dispatches platform-side ' +
-      'submit-tracking when a platformOrderId is present. Pass an idempotencyKey on retries.',
+      'Update one order: its fulfillment status, the private seller note, or the tracking number. A change to ' +
+      "shipped, delivered, completed, disputed or refunded fires the seller's matching webhook and automation " +
+      'triggers. A tracking number marks the order shipped and is also sent to the marketplace the order came from, ' +
+      'so the buyer sees it there. Pass an idempotencyKey on retries.',
     inputSchema: {
       type: 'object',
       properties: {
