@@ -149,10 +149,12 @@ export const analyticsTools: ToolDef[] = [
   {
     name: 'get_analytics_today',
     operation: 'getAnalyticToday',
+    title: "Today's to-do counts and activity streak",
     description:
-      "Today's seller checklist + 14-day activity streak: { checklist: { ordersToShip, unreadMessages, " +
-      "listingsStaleEnoughToRelist, draftsWaiting }, streak: { current, longest, lastActiveDate }, " +
-      "activitySparkline: number[14] }. Drives the 'today view' on web + mobile home screens.",
+      "Use this when the seller asks what needs doing today. Returns counts only, read from the seller's own " +
+      'Crossly account: checklist { ordersToShip, unreadMessages, listingsStaleEnoughToRelist, draftsWaiting }, ' +
+      'streak { current, longest, lastActiveDate } in days, and activitySparkline, the activity count for each of ' +
+      'the last 14 days. It takes no input, changes nothing and returns no message text or buyer details.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     handler: () => apiGet('/v1/analytics/today'),
   },
