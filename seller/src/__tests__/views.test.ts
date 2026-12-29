@@ -114,7 +114,7 @@ describe('tools/list carries the view metadata and nothing else moved', () => {
     });
   });
 
-  it('only read-only tools have a view (the views are read-only and may call their own tool again)', () => {
+  it('only read-only tools have a view (a view opens beside a read; its writes are confirmed in the view)', () => {
     for (const tool of ALL_TOOLS.filter((t) => t.view)) {
       expect(listedTool(tool).annotations.readOnlyHint, tool.name).toBe(true);
     }
@@ -226,11 +226,12 @@ describe('the hosted endpoint serves the views as resources', () => {
 });
 
 describe('the built view documents', () => {
-  it('there is one small document per view: each under 20 KB (they were one 255 KB document with the SDK inside)', () => {
+  it('there is one small document per view: each under 24 KB (they were one 255 KB document with the SDK inside)', () => {
     expect(Object.keys(VIEW_DOCUMENTS)).toEqual([...VIEW_NAMES]);
-    // Built sizes: orders 15.6 KB, listings 16.0 KB, sales 18.4 KB, today 14.8 KB. The cap is the largest + 10%; the
-    // build (scripts/build-views.mjs MAX_VIEW_BYTES) refuses to write a larger one. A directory reads every resource.
-    expect(VIEW_MAX_BYTES).toBeLessThanOrEqual(20_480);
+    // Built sizes with the actions: orders 22.5 KB, listings 22.3 KB, sales 20.3 KB, today 16.7 KB (they were 14.8 to
+    // 18.4 KB read-only). The build (scripts/build-views.mjs MAX_VIEW_BYTES) refuses to write a larger one, and the
+    // cap itself may never pass 30,720 bytes. A directory reads every resource.
+    expect(VIEW_MAX_BYTES).toBeLessThanOrEqual(30_720);
     for (const view of VIEW_NAMES) {
       expect(Buffer.byteLength(viewHtml(view)), view).toBeLessThan(VIEW_MAX_BYTES);
       expect(viewHtml(view), view).toBe(VIEW_DOCUMENTS[view]);
@@ -264,7 +265,8 @@ describe('the built view documents', () => {
     const viewsDir = join(PACKAGE_DIR, 'views', 'src');
     if (!existsSync(viewsDir)) return; // a checkout without the view sources (the bundle is what ships)
     const banned = /cookie|extension|session|sign[ -]?in|log[ -]?in|password|credential|token|oauth/i;
-    for (const file of ['main.ts', 'client.ts', 'shared.ts', 'orders.ts', 'listings.ts', 'sales.ts', 'today.ts']) {
+    const sources = ['main.ts', 'client.ts', 'shared.ts', 'actions.ts', 'orders.ts', 'listings.ts', 'sales.ts', 'today.ts'];
+    for (const file of sources) {
       const source = readFileSync(join(viewsDir, file), 'utf8');
       // String literals only: comments and identifiers (e.g. the SDK's import path) are not shown to anyone.
       const strings = source.match(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g) ?? [];

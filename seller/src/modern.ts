@@ -12,6 +12,8 @@
  * Stateless like the rest of the endpoint: one POST in, one JSON answer out. So the two long-lived streams of the
  * revision are not served (`subscriptions/listen`, and `events/stream` of the Events extension): they are answered
  * "method not found", and `server/discover` advertises no `listChanged`, which is what tells a client not to ask.
+ * The Events extension's webhook delivery needs no stream: `events/subscribe` stores a subscription and the host
+ * delivers to the client's URL (events-webhooks.ts).
  *
  * Tools are listed and run by the same code as the older revisions (annotations.ts, compact.ts, server.ts
  * `runToolCall`), so a tool's name, description, schema and annotations cannot differ between the two.
@@ -28,6 +30,7 @@ import { declaresTasksExtension, TasksExtension } from '@modelcontextprotocol/se
 import { listedTool } from './annotations.js';
 import { compactListedTool } from './compact.js';
 import { eventsExtension } from './events.js';
+import { installEventWebhooks } from './events-webhooks.js';
 import { invokeTool, SERVER_NAME, SERVER_VERSION, toolResult } from './server.js';
 import { skillsCatalog } from './skills.js';
 import { type HostedKeyValueStore, JobTaskStore, TASK_POLL_INTERVAL_MS, TASK_TTL_MS, trackedJobs } from './tasks.js';
@@ -94,7 +97,8 @@ export function createModernServer(exchange: ModernExchange, extensions: readonl
       // `listChanged: false` is explicit: the SDK would otherwise advertise true, and nothing here can notify.
       capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
       instructions: exchange.instructions,
-      // Events (events.ts): poll only, a new instance per exchange (it keeps nothing between requests).
+      // Events (events.ts): a new instance per exchange (it keeps nothing between requests). It serves poll;
+      // webhook subscriptions are answered by events-webhooks.ts, below.
       extensions: [...extensions, ...(tasks ? [tasks] : []), eventsExtension(principal ?? null)],
       cacheHints: {
         'server/discover': STATIC_HINT,
@@ -105,6 +109,9 @@ export function createModernServer(exchange: ModernExchange, extensions: readonl
       },
     },
   );
+
+  // Webhook delivery of those events (events-webhooks.ts): answered only where the host supplies a store and a sender.
+  installEventWebhooks(mcp, principal ?? null);
 
   // Low-level handlers, as in server.ts: the tools carry their own JSON Schemas and the API validates the arguments.
   mcp.server.setRequestHandler('tools/list', async () => ({

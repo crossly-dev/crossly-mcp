@@ -38,10 +38,6 @@ import { campaignTools } from './tools/campaigns.js';
 import { canonicalCategoryTools } from './tools/canonical-categories.js';
 import { catalogLookupTools } from './tools/catalog-lookup.js';
 import { catalogMatchesTools } from './tools/catalog-matches.js';
-import { cbxTools } from './tools/cbx.js';
-import { cbxOpsTools } from './tools/cbx-ops.js';
-import { cbxRewardTools } from './tools/cbx-rewards.js';
-import { cbxWalletPaymentTools } from './tools/cbx-wallet-payments.js';
 import { channelInventoryTools } from './tools/channel-inventory.js';
 import { compWatchlistsTools } from './tools/comp_watchlists.js';
 import { connectedAppsTools } from './tools/connected_apps.js';
@@ -50,7 +46,6 @@ import { connectionPanelsTools } from './tools/connection-panels.js';
 import { connectionStoresTools } from './tools/connection-stores.js';
 import { consignmentTools } from './tools/consignment.js';
 import { conversationsTools } from './tools/conversations.js';
-import { cosmTools } from './tools/cosm.js';
 import { creatorCardsTools } from './tools/creator-cards.js';
 import { creatorCreationsTools } from './tools/creator-creations.js';
 import { creatorItemsTools } from './tools/creator-items.js';
@@ -60,7 +55,6 @@ import { crmTools } from './tools/crm.js';
 import { crosslyWalletTools } from './tools/crossly-wallet.js';
 import { customDataTools } from './tools/custom-data.js';
 import { customersTools } from './tools/customers.js';
-import { daoTools } from './tools/dao.js';
 import { delistOutcomesTools } from './tools/delist-outcomes.js';
 import { detectedEventsTools } from './tools/detected_events.js';
 import { developerAppsTools } from './tools/developer-apps.js';
@@ -110,7 +104,6 @@ import { listingsTools } from './tools/listings.js';
 import { liveDestinationsTools } from './tools/live-destinations.js';
 import { liveShowTools } from './tools/live-shows.js';
 import { lookbookTools } from './tools/lookbooks.js';
-import { loyaltyAirdropTools } from './tools/loyalty-airdrops.js';
 import { loyaltyPointsRewardsTools } from './tools/loyalty-points-rewards.js';
 import { magicTools } from './tools/magic.js';
 import { magicAutoTools } from './tools/magic-auto.js';
@@ -120,11 +113,11 @@ import { marketplaceAdsTools } from './tools/marketplace-ads.js';
 import { marketplaceCatalogTools } from './tools/marketplace-catalog.js';
 import { mobileTools } from './tools/mobile.js';
 import { neighbourhoodsTools } from './tools/neighbourhoods.js';
-import { nftMarketTools } from './tools/nft-market.js';
 import { notificationRoutingTools } from './tools/notification-routing.js';
 import { notionTools } from './tools/notion.js';
 import { offerRulesTools } from './tools/offer-rules.js';
 import { offersTools } from './tools/offers.js';
+import { offersReceivedTools } from './tools/offers-received.js';
 import { openPlatformTools } from './tools/open-platform.js';
 import { orderRelayTools } from './tools/order-relay.js';
 import { ordersTools } from './tools/orders.js';
@@ -199,6 +192,7 @@ import { teamStoreTools } from './tools/team-stores.js';
 import { templatesTools } from './tools/templates.js';
 import { toolboxTools } from './tools/toolbox.js';
 import { tradeBlockTools } from './tools/trade-block.js';
+import { WEB3_TOOLSET } from './toolset-groups-web3.js';
 import type { ToolDef } from './tools/types.js';
 import { unitsTools } from './tools/units.js';
 import { variationGroupTools } from './tools/variation_groups.js';
@@ -258,14 +252,6 @@ import { vaultMarketsWidgetTools } from './tools/vault-markets-widget.js';
 import { vaultMarketsWorldTools } from './tools/vault-markets-world.js';
 import { videoStudioTools } from './tools/video-studio.js';
 import { walletContextTools } from './tools/wallet-contexts.js';
-import { web3Tools } from './tools/web3.js';
-import { web3BookTools } from './tools/web3-book.js';
-import { web3CrossListTools } from './tools/web3-crosslist.js';
-import { web3HubTools } from './tools/web3-hub.js';
-import { web3LaunchToolsTools } from './tools/web3-launch-tools.js';
-import { web3LaunchpadTools } from './tools/web3-launchpad.js';
-import { web3StoreWalletTools } from './tools/web3-store-wallets.js';
-import { web3WorldLiveTools } from './tools/web3-world-live.js';
 import { webhooksTools } from './tools/webhooks.js';
 import { wholesaleTools } from './tools/wholesale.js';
 import { wholesaleDropTools } from './tools/wholesale-drops.js';
@@ -381,6 +367,7 @@ export const TOOLSET_GROUPS = {
     eventPoliciesTools,
     fulfillmentTools,
     offersTools,
+    offersReceivedTools,
     orderRelayTools,
     ordersTools,
     returnsTools,
@@ -628,22 +615,5 @@ export const TOOLSET_GROUPS = {
     vaultMarketsWidgetTools,
     vaultMarketsWorldTools,
   ],
-  web3: [
-    cbxTools,
-    cbxOpsTools,
-    cbxRewardTools,
-    cbxWalletPaymentTools,
-    cosmTools,
-    daoTools,
-    loyaltyAirdropTools,
-    nftMarketTools,
-    web3Tools,
-    web3BookTools,
-    web3CrossListTools,
-    web3HubTools,
-    web3LaunchToolsTools,
-    web3LaunchpadTools,
-    web3StoreWalletTools,
-    web3WorldLiveTools,
-  ],
+  web3: WEB3_TOOLSET,
 } satisfies Record<string, ToolDef[][]>;

@@ -135,6 +135,7 @@ import { notificationRoutingTools } from './tools/notification-routing.js';
 import { notionTools } from './tools/notion.js';
 import { offerRulesTools } from './tools/offer-rules.js';
 import { offersTools } from './tools/offers.js';
+import { offersReceivedTools } from './tools/offers-received.js';
 import { openPlatformTools } from './tools/open-platform.js';
 import { orderRelayTools } from './tools/order-relay.js';
 import { ordersTools } from './tools/orders.js';
@@ -374,6 +375,7 @@ const TOOL_DOMAINS: ToolDef[][] = [
   eventPoliciesTools,
   detectedEventsTools,
   offersTools,
+  offersReceivedTools,
   tradeBlockTools,
   productionTools,
   gradingTools,
