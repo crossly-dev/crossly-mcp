@@ -1,5 +1,14 @@
 /**
- * The hosted MCP endpoint's protocol half: one Streamable HTTP POST (MCP 2025-06-18) in, one HTTP answer out.
+ * The hosted MCP endpoint's protocol half: one Streamable HTTP POST in, one HTTP answer out.
+ *
+ * ── TWO PROTOCOL ERAS, ONE ENDPOINT ──────────────────────────────────
+ * A POST is served by what its BODY says, never by a header alone:
+ *   - no envelope (`initialize`, then bare `tools/list`, `tools/call`, …: revisions 2025-03-26 to 2025-11-25, and
+ *     every client that connected before 2026-07-28 existed): the path below, on the v1 SDK, exactly as it always
+ *     answered. `__tests__/hosted.test.ts` and `hosted-eras.test.ts` hold those answers.
+ *   - the per-request envelope of revision 2026-07-28 (`params._meta["io.modelcontextprotocol/protocolVersion"]`):
+ *     modern.ts, on the v2 SDK. No `initialize`; `server/discover` instead.
+ * Tools, views and instructions are the same in both.
  *
  * The Crossly api serves it at https://crossly.net/mcp (packages/api-v1 routes/mcp.ts owns auth, rate limits and
  * logging, and hands each tool request to its own /api/v1 in-process). This module is framework-free: it takes the
@@ -26,13 +35,21 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 
 import { runWithClient, type ToolClient, type ToolRequest } from './api.js';
+import { envelopeVersion, handleModernPost, MODERN_PROTOCOL_VERSIONS } from './modern.js';
 import { createToolServer } from './server.js';
+import type { HostedKeyValueStore } from './tasks.js';
 import { type SelectedToolset, selectTools, TOOLSET_NAMES, UnknownToolsetError } from './toolsets.js';
 
-export type { ToolClient, ToolRequest };
+export type { HostedKeyValueStore, ToolClient, ToolRequest };
 export { DEFAULT_CORE, TOOLSET_NAMES } from './toolsets.js';
 /** The token shapes the stdio server accepts in CROSSLY_PAT: the hosted endpoint accepts exactly these. */
 export { isAcceptedSellerToken } from './token.js';
+
+/** Every protocol revision the hosted endpoint serves, newest first (the server card lists them). */
+export const HOSTED_PROTOCOL_VERSIONS: readonly string[] = [
+  ...MODERN_PROTOCOL_VERSIONS,
+  ...SUPPORTED_PROTOCOL_VERSIONS,
+];
 
 export interface HostedMcpRequest {
   /** The parsed JSON body of the POST. */
@@ -41,6 +58,22 @@ export interface HostedMcpRequest {
   toolsets?: string | null;
   /** The `MCP-Protocol-Version` header, when the client sent one. */
   protocolVersion?: string | null;
+  /**
+   * The request's `mcp-*` headers, names lower-cased (`mcp-protocol-version`, `mcp-method`, `mcp-name`,
+   * `mcp-param-*`). Revision 2026-07-28 requires them to agree with the body; older revisions never read them.
+   * Absent: `protocolVersion` stands in for `mcp-protocol-version`.
+   */
+  mcpHeaders?: Readonly<Record<string, string>> | null;
+  /**
+   * Who the request acts as (the account id), or null/absent when nobody is signed in. Never sent anywhere: it is
+   * what a handle given out by one request is bound to, so only the same account can use it on a later one.
+   */
+  principal?: string | null;
+  /**
+   * A shared key-value store with expiry (Redis in the api: both containers must read what either wrote). With it,
+   * revision 2026-07-28 clients are offered the Tasks extension (tasks.ts). Absent: no tasks, plain answers.
+   */
+  taskStore?: HostedKeyValueStore | null;
   /** Acts as the caller: every tool call this request makes goes through it. */
   client: ToolClient;
 }
@@ -54,6 +87,8 @@ export interface HostedMcpResponse {
   methods: string[];
   tools: string[];
   toolsets: SelectedToolset[];
+  /** Which path answered: `modern` for a 2026-07-28 envelope request, `legacy` for everything else. */
+  era: 'legacy' | 'modern';
 }
 
 const JSON_HEADERS = { 'content-type': 'application/json' };
@@ -76,6 +111,7 @@ function rpcError(
     methods: [],
     tools: [],
     toolsets: [],
+    era: 'legacy',
     ...extra,
   };
 }
@@ -136,7 +172,9 @@ function instructionsFor(toolsets: SelectedToolset[]): string {
  * A revision this server knows, or a dated revision NEWER than the newest it knows. A client built for a later
  * revision (ChatGPT's scanner sends one, 2026-12-28) names it in MCP-Protocol-Version on every request; refusing it
  * failed the whole session. `initialize` still answers with the newest revision this server speaks, and tools/list
- * and tools/call have the same shape across revisions.
+ * and tools/call have the same shape across revisions. This is about the header on a request WITHOUT the 2026-07-28
+ * envelope (2026-07-28 itself included): such a request is an older-revision one whatever its header says. A request
+ * with the envelope never gets here; modern.ts answers a revision it does not serve with the spec's -32022.
  */
 function protocolVersionAccepted(version: string): boolean {
   if (SUPPORTED_PROTOCOL_VERSIONS.includes(version)) return true;
@@ -149,7 +187,7 @@ export async function handleHostedMcpPost(req: HostedMcpRequest): Promise<Hosted
     return rpcError(
       400,
       INVALID_REQUEST,
-      `Unsupported MCP-Protocol-Version "${req.protocolVersion}". Supported: ${SUPPORTED_PROTOCOL_VERSIONS.join(', ')}.`,
+      `Unsupported MCP-Protocol-Version "${req.protocolVersion}". Supported: ${HOSTED_PROTOCOL_VERSIONS.join(', ')}.`,
     );
   }
 
@@ -161,6 +199,51 @@ export async function handleHostedMcpPost(req: HostedMcpRequest): Promise<Hosted
     throw err;
   }
 
+  if (envelopeVersion(req.body) !== null) return modernPost(req, selected);
+  // The 2026-07-28 revision has no batches, and one answered by the older path would come back in the wrong shape.
+  if (Array.isArray(req.body) && req.body.some((m) => envelopeVersion(m) !== null)) {
+    return rpcError(
+      400,
+      INVALID_REQUEST,
+      'JSON-RPC batches may not contain requests for protocol revision 2026-07-28.',
+    );
+  }
+  return legacyPost(req, selected);
+}
+
+/** The tool list of the default URL (the one the Connectors Directory lists) is served compact, to fit its size limit. */
+const isCompact = (toolsets: SelectedToolset[]): boolean => toolsets.length === 1 && toolsets[0] === 'directory';
+
+/** A request carrying the 2026-07-28 envelope: modern.ts answers it. */
+async function modernPost(req: HostedMcpRequest, selected: ReturnType<typeof selectTools>): Promise<HostedMcpResponse> {
+  const message = req.body as { method?: unknown; params?: { name?: unknown } };
+  const method = typeof message.method === 'string' ? message.method : null;
+  const headers: Record<string, string> = { ...(req.mcpHeaders ?? {}) };
+  if (req.protocolVersion && !headers['mcp-protocol-version']) headers['mcp-protocol-version'] = req.protocolVersion;
+  const out = await runWithClient(req.client, () =>
+    handleModernPost({
+      body: req.body,
+      headers,
+      tools: selected.tools,
+      instructions: instructionsFor(selected.toolsets),
+      compact: isCompact(selected.toolsets),
+      principal: req.principal ?? null,
+      taskStore: req.taskStore ?? null,
+    }),
+  );
+  return {
+    status: out.status,
+    headers: out.body === undefined ? {} : JSON_HEADERS,
+    ...(out.body === undefined ? {} : { body: out.body }),
+    methods: method ? [method] : [],
+    tools: method === 'tools/call' && typeof message.params?.name === 'string' ? [message.params.name] : [],
+    toolsets: selected.toolsets,
+    era: 'modern',
+  };
+}
+
+/** Every request without the envelope: revisions 2025-03-26 to 2025-11-25, answered as they always were. */
+async function legacyPost(req: HostedMcpRequest, selected: ReturnType<typeof selectTools>): Promise<HostedMcpResponse> {
   const raw = Array.isArray(req.body) ? req.body : [req.body];
   if (raw.length === 0) return rpcError(400, INVALID_REQUEST, 'Empty JSON-RPC batch.');
   const messages: JSONRPCMessage[] = [];
@@ -182,12 +265,11 @@ export async function handleHostedMcpPost(req: HostedMcpRequest): Promise<Hosted
       ? [(m.params as { name: string }).name]
       : [],
   );
-  const meta = { methods, tools, toolsets: selected.toolsets };
+  const meta = { methods, tools, toolsets: selected.toolsets, era: 'legacy' as const };
 
   if (!messages.some(isRequest)) return { status: 202, headers: {}, ...meta };
 
-  // The default (the URL the Connectors Directory lists) is served compact so its list fits the directory's size limit.
-  const compact = selected.toolsets.length === 1 && selected.toolsets[0] === 'directory';
+  const compact = isCompact(selected.toolsets);
   const server = createToolServer(selected.tools, instructionsFor(selected.toolsets), { compact });
   const transport = new OneExchangeTransport();
   await server.connect(transport);

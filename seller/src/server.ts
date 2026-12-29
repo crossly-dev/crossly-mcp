@@ -50,25 +50,9 @@ export function createToolServer(
     tools: tools.map(listed),
   }));
 
-  server.setRequestHandler(CallToolRequestSchema, async (request) => {
-    const { name, arguments: args } = request.params;
-    const tool = index.get(name);
-    if (!tool) {
-      return {
-        isError: true,
-        content: [
-          { type: 'text', text: `Unknown tool: ${name}. Use the tools/list method to discover available tools.` },
-        ],
-      };
-    }
-    try {
-      const result = await tool.handler((args ?? {}) as Record<string, unknown>);
-      const text = typeof result === 'string' ? result : JSON.stringify(result, null, 2);
-      return { content: [{ type: 'text', text }] };
-    } catch (err) {
-      return { isError: true, content: [{ type: 'text', text: toolErrorText(err) }] };
-    }
-  });
+  server.setRequestHandler(CallToolRequestSchema, async (request) =>
+    runToolCall(index, request.params.name, request.params.arguments),
+  );
 
   // The MCP Apps views: static, the same for every caller and every toolset (views.ts).
   server.setRequestHandler(ListResourcesRequestSchema, async () => ({ resources: listedViewResources() }));
@@ -80,6 +64,49 @@ export function createToolServer(
   });
 
   return server;
+}
+
+/** A `tools/call` answer: the tool's result as text, or its failure as a tool error (never a protocol error). */
+export type ToolCallOutcome = {
+  isError?: true;
+  content: Array<{ type: 'text'; text: string }>;
+};
+
+/** One tool run: its raw answer (what the API returned), or the tool error to send back. */
+export type ToolInvocation = { ok: true; value: unknown } | { ok: false; outcome: ToolCallOutcome };
+
+/** Run one tool by name and keep its raw answer. A failure is already the tool error to answer with. */
+export async function invokeTool(
+  index: ReadonlyMap<string, ToolDef>,
+  name: string,
+  args: Record<string, unknown> | undefined,
+): Promise<ToolInvocation> {
+  const tool = index.get(name);
+  if (!tool) {
+    const text = `Unknown tool: ${name}. Use the tools/list method to discover available tools.`;
+    return { ok: false, outcome: { isError: true, content: [{ type: 'text', text }] } };
+  }
+  try {
+    return { ok: true, value: await tool.handler((args ?? {}) as Record<string, unknown>) };
+  } catch (err) {
+    return { ok: false, outcome: { isError: true, content: [{ type: 'text', text: toolErrorText(err) }] } };
+  }
+}
+
+/** A tool's raw answer as the `tools/call` result: one text block (a string as is, anything else as JSON). */
+export function toolResult(value: unknown): ToolCallOutcome {
+  const text = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+  return { content: [{ type: 'text', text }] };
+}
+
+/** Run one tool by name. Both protocol eras answer `tools/call` with this (server.ts, modern.ts). */
+export async function runToolCall(
+  index: ReadonlyMap<string, ToolDef>,
+  name: string,
+  args: Record<string, unknown> | undefined,
+): Promise<ToolCallOutcome> {
+  const run = await invokeTool(index, name, args);
+  return run.ok ? toolResult(run.value) : run.outcome;
 }
 
 const MAX_DETAILS_CHARS = 2000;

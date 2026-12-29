@@ -63,6 +63,25 @@ export const listingsPublishTasks: ToolDef[] = [
     },
   },
   {
+    name: 'get_bulk_job',
+    description:
+      'Progress of one bulk job: pass the `bulkJobId` that bulk_crosspost_listings, bulk_delist_listings, ' +
+      'bulk_relist_listings or retry_publish_tasks answered with. Returns `status` (queued, running, completed = ' +
+      'every item went through, failed = every item failed, partial = finished with some failures), `totalItems`, ' +
+      '`completedItems`, `failedItems` (one item is one listing on one marketplace), `lastError` (the latest ' +
+      'failure in plain words) and the created / started / finished times. Read-only. To see which listings ' +
+      'failed and why, use list_publish_tasks with state=failed.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        bulkJobId: { type: 'string', description: 'The `bulkJobId` a bulk action returned (UUID).' },
+      },
+      required: ['bulkJobId'],
+      additionalProperties: false,
+    },
+    handler: (args) => apiGet(`/v1/bulk-jobs/${encodeURIComponent((args as { bulkJobId: string }).bulkJobId)}`),
+  },
+  {
     name: 'discard_publish_task',
     description:
       'Discard one failed publish task: it leaves the failed list as `discarded` and nothing is sent to the ' +

@@ -1,4 +1,8 @@
 /** The Publishing queue tools map onto /v1/listings/publish-tasks, /retry and /:id/discard. */
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { describe, expect, it, vi } from 'vitest';
 
 const calls = vi.hoisted(() => [] as Array<{ m: string; path: string; arg?: unknown; key?: string }>);
@@ -40,6 +44,19 @@ describe('publish tasks tools', () => {
     await tool('retry_publish_tasks').handler({ taskIds: ['a', 'b'], idempotencyKey: 'k1' });
     expect(calls).toEqual([{ m: 'POST', path: '/v1/listings/publish-tasks/retry', arg: { taskIds: ['a', 'b'] }, key: 'k1' }]);
     expect(tool('retry_publish_tasks').inputSchema).toMatchObject({ required: ['taskIds'] });
+  });
+
+  it('get_bulk_job reads the job by id, and stays out of the default (directory) tools', async () => {
+    calls.length = 0;
+    await tool('get_bulk_job').handler({ bulkJobId: 'job 1' });
+    expect(calls).toEqual([{ m: 'GET', path: '/v1/bulk-jobs/job%201', arg: undefined }]);
+    expect(listingsTools.map((t) => t.name)).toContain('get_bulk_job');
+    // The default list itself is pinned tool by tool in views.test.ts (directory-tools.fingerprints.json): importing
+    // directory.js here would load every tool module against this file's partial api.js mock.
+    const pinned = JSON.parse(
+      readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'fixtures/directory-tools.fingerprints.json'), 'utf8'),
+    ) as unknown;
+    expect(JSON.stringify(pinned)).not.toContain('"get_bulk_job"');
   });
 
   it('discard_publish_task url-encodes the id', async () => {
