@@ -108,6 +108,7 @@ import { inventoryHoldsTools } from './tools/inventory-holds.js';
 import { inventoryKitsTools } from './tools/inventory-kits.js';
 import { inventoryLabelsTools } from './tools/inventory-labels.js';
 import { inventoryLocationTools } from './tools/inventory-locations.js';
+import { asanaTools } from './tools/asana.js';
 import { linearTools } from './tools/linear.js';
 import { listingAdsTools } from './tools/listing-ads.js';
 import { listingDefaultsTools } from './tools/listing-defaults.js';
@@ -318,6 +319,7 @@ const TOOL_DOMAINS: ToolDef[][] = [
   aiTools,
   integrationTools,
   linearTools,
+  asanaTools,
   importsTools,
   catalogMatchesTools,
   priceHistoryTools,

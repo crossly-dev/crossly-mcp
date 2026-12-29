@@ -315,6 +315,7 @@ export const MANUAL_ANNOTATIONS: Readonly<Record<string, Hints>> = {
   copy_offer_rules: DESTRUCTIVE, // offer rules send real offers once on, like save_offer_rules
   own_marketplace_app: DESTRUCTIVE, // remove deletes the seller's app credentials
   linear_integration: DESTRUCTIVE, // disconnect
+  asana_integration: DESTRUCTIVE, // update, disconnect
   sentry_integration: DESTRUCTIVE, // unlink, disconnect
   card_breaks_seller: DESTRUCTIVE, // draw is final
   manage_variation_group: DESTRUCTIVE, // publish to marketplaces, delete
@@ -500,6 +501,7 @@ export const OPEN_WORLD_TOOLS: ReadonlySet<string> = new Set([
   'save_offer_rules', // sends offers to buyers on the marketplaces
   'save_marketplace_ad_rule', // enrols listings in the marketplace's ad campaigns
   'linear_integration', // Linear
+  'asana_integration', // Asana
   'sentry_integration', // Sentry
   'live_destinations', // restreams to YouTube, Facebook, TikTok, any RTMP server
   'live_show_seller', // buy_label goes to the carrier
