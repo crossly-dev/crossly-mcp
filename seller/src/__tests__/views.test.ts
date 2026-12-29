@@ -228,7 +228,7 @@ describe('the hosted endpoint serves the views as resources', () => {
 describe('the built view documents', () => {
   it('there is one small document per view: each under 24 KB (they were one 255 KB document with the SDK inside)', () => {
     expect(Object.keys(VIEW_DOCUMENTS)).toEqual([...VIEW_NAMES]);
-    // Built sizes with the actions: orders 22.5 KB, listings 22.3 KB, sales 20.3 KB, today 16.7 KB (they were 14.8 to
+    // Built sizes with the actions: orders 22.5 KB, listings 22.4 KB, sales 20.3 KB, today 16.7 KB (they were 14.8 to
     // 18.4 KB read-only). The build (scripts/build-views.mjs MAX_VIEW_BYTES) refuses to write a larger one, and the
     // cap itself may never pass 30,720 bytes. A directory reads every resource.
     expect(VIEW_MAX_BYTES).toBeLessThanOrEqual(30_720);

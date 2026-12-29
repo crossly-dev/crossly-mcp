@@ -641,17 +641,36 @@ const LISTING_FULL = {
     { platform: 'depop', status: 'ended' },
   ],
 };
+/** GET /v1/accounts rows: status is 'active', 'needs_reauth' or 'archived'. */
 const ACCOUNTS = {
   data: [
-    { platform: 'ebay', status: 'connected' },
-    { platform: 'poshmark', status: 'connected' },
-    { platform: 'depop', status: 'connected' },
+    { platform: 'mercari', status: 'active' },
+    { platform: 'poshmark', status: 'active' },
+    { platform: 'poshmark', status: 'active', accountSlot: 2 },
+    { platform: 'depop', status: 'active' },
     { platform: 'grailed', status: 'needs_reauth' },
+    { platform: 'vinted', status: 'archived' },
+  ],
+};
+/** GET /v1/connections rows: usable when isActive is true. */
+const CONNECTIONS = {
+  data: [
+    { platform: 'ebay', isActive: true },
+    { platform: 'etsy', isActive: true },
+    { platform: 'etsy', isActive: true, shopUrl: 'https://second.example' },
+    { platform: 'shopify', isActive: false },
+    { platform: 'depop', isActive: true },
   ],
 };
 const LISTINGS = { tool: 'list_listings', args: { status: 'active' }, data: { data: [LISTING] } };
 const listingServer = (call: Call): unknown =>
-  call.name === 'get_listing' ? LISTING_FULL : call.name === 'list_platform_accounts' ? ACCOUNTS : { data: [LISTING] };
+  call.name === 'get_listing'
+    ? LISTING_FULL
+    : call.name === 'list_platform_accounts'
+      ? ACCOUNTS
+      : call.name === 'list_connections'
+        ? CONNECTIONS
+        : { data: [LISTING] };
 const boxes = (v: Mounted) => [...v.doc.querySelectorAll<HTMLInputElement>('.act input[type=checkbox]')];
 const tick = (v: Mounted, platform: string): void => {
   boxes(v).find((box) => box.value === platform)!.checked = true;
@@ -775,20 +794,61 @@ describe('listings view: edit price, delist, crosspost', () => {
     expect(v.calls).toEqual([
       { name: 'get_listing', arguments: { id: 'l1' } },
       { name: 'list_platform_accounts', arguments: {} },
+      { name: 'list_connections', arguments: {} },
     ]);
-    // Not eBay (live there already), not Grailed (that account cannot take a listing now).
-    expect(boxes(v).map((box) => box.value)).toEqual(['poshmark', 'depop']);
+    // Both lists merged, each marketplace once (Poshmark has two accounts, Etsy two connections, Depop is in both).
+    // Not eBay or Mercari (live there already), not Grailed (needs_reauth), Vinted (archived) or Shopify (inactive).
+    expect(boxes(v).map((box) => box.value)).toEqual(['poshmark', 'depop', 'etsy']);
     tick(v, 'poshmark');
+    tick(v, 'etsy');
     v.press('Continue');
-    expect(v.shown()).toContain('Ask the assistant to crosspost "Vintage Levi 501" to Poshmark.');
+    expect(v.shown()).toContain('Ask the assistant to crosspost "Vintage Levi 501" to Poshmark and Etsy.');
     await settle();
     expect(v.messages).toEqual([]);
     v.press('Confirm');
     await until('the message', () => v.messages.length === 1);
-    expect(v.messages).toEqual(['Crosspost my listing "Vintage Levi 501" (listing id l1) to Poshmark.']);
-    expect(v.calls).toHaveLength(2); // two reads; the view itself calls no crosspost tool
+    expect(v.messages).toEqual(['Crosspost my listing "Vintage Levi 501" (listing id l1) to Poshmark and Etsy.']);
+    expect(v.calls).toHaveLength(3); // three reads; the view itself calls no crosspost tool
     await until('the outcome', () => v.shown().includes('Sent to the conversation.'));
     await v.close();
+  });
+
+  it('Crosspost: one of the two reads failing leaves the marketplaces of the other; both failing says so', async () => {
+    const failing = (...names: string[]) => (call: Call) => (names.includes(call.name) ? failure() : listingServer(call));
+    const noConnections = await mount('listings', {
+      ...LISTINGS,
+      capabilities: FULL,
+      answer: failing('list_connections'),
+    });
+    noConnections.press('Crosspost');
+    await until('the marketplaces', () => noConnections.shown().includes('Crosspost to'));
+    expect(boxes(noConnections).map((box) => box.value)).toEqual(['poshmark', 'depop']);
+    expect(noConnections.shown()).not.toContain('23505');
+    await noConnections.close();
+
+    const noAccounts = await mount('listings', {
+      ...LISTINGS,
+      capabilities: FULL,
+      answer: failing('list_platform_accounts'),
+    });
+    noAccounts.press('Crosspost');
+    await until('the marketplaces', () => noAccounts.shown().includes('Crosspost to'));
+    expect(boxes(noAccounts).map((box) => box.value)).toEqual(['etsy', 'depop']);
+    await noAccounts.close();
+
+    const neither = await mount('listings', {
+      ...LISTINGS,
+      capabilities: FULL,
+      answer: failing('list_platform_accounts', 'list_connections'),
+    });
+    neither.press('Crosspost');
+    await until('the message', () =>
+      neither.shown().includes('This could not be loaded. Try again, or ask the assistant.'),
+    );
+    expect(neither.calls.map((call) => call.name)).toEqual(['get_listing', 'list_platform_accounts', 'list_connections']);
+    expect(neither.shown()).not.toContain('23505');
+    expect(neither.button('Continue')).toBeUndefined();
+    await neither.close();
   });
 
   it('Cancel sends nothing; a failed write shows the plain sentence only', async () => {
