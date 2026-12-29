@@ -24,7 +24,13 @@ const INSTRUCTIONS =
   'Toolsets served: directory. "directory" is a curated selection of listings, inventory, orders, offers, messages, ' +
   'sales and analytics. More are available by reconnecting with ?toolsets=<names> on the server URL ' +
   '(comma-separated, or "all"): listings, inventory, orders, marketplaces, messaging, analytics, automation, ' +
-  'account, storefront, ads, money, wholesale, buyer, world, tcg, vault-markets, web3.';
+  'account, storefront, ads, money, wholesale, buyer, world, tcg, vault-markets, web3. ' +
+  // The AI disclosure the directories require (ai-disclosure.ts), added 2026-12-28.
+  'AI models: magic_scan, magic_synthesize, listing_magic_fill, inbox_ai_suggest, import_listing_by_url, ' +
+  'start_import, crosspost_listing, update_listing send part of the request to an AI model run by the AI provider ' +
+  "set for the seller's account, by the seller or by the partner that manages it (OpenAI," +
+  ' Anthropic, Google, Groq, OpenRouter, xAI, Together AI or ' +
+  'their own endpoint); with none set, no outside AI model is used. Each of these tools says what it sends.';
 
 const initialize = (protocolVersion: string, clientName = 'openai-mcp') => ({
   jsonrpc: '2.0',

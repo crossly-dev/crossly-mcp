@@ -34,6 +34,7 @@ import {
   SUPPORTED_PROTOCOL_VERSIONS,
 } from '@modelcontextprotocol/sdk/types.js';
 
+import { aiServerNote } from './ai-disclosure.js';
 import { runWithClient, type ToolClient, type ToolRequest } from './api.js';
 import { envelopeVersion, handleModernPost, MODERN_PROTOCOL_VERSIONS } from './modern.js';
 import { createToolServer } from './server.js';
@@ -154,7 +155,13 @@ class OneExchangeTransport implements Transport {
   }
 }
 
-function instructionsFor(toolsets: SelectedToolset[]): string {
+/**
+ * What a client is told at `initialize` / `server/discover`. Kept short (directory-size.test.ts): the directories
+ * read it, and a model reads it on every connection. It names the tools that send something to an outside AI model
+ * and who runs that model (ai-disclosure.ts): a directory requirement.
+ */
+function instructionsFor({ toolsets, tools }: ReturnType<typeof selectTools>): string {
+  const ai = aiServerNote(tools.map((t) => t.name));
   const others = TOOLSET_NAMES.filter((t) => !toolsets.includes(t));
   return (
     `Crossly seller API tools, acting as the account that owns the bearer token (its scopes apply). ` +
@@ -164,7 +171,8 @@ function instructionsFor(toolsets: SelectedToolset[]): string {
       : '') +
     (others.length
       ? ` More are available by reconnecting with ?toolsets=<names> on the server URL (comma-separated, or "all"): ${others.join(', ')}.`
-      : '')
+      : '') +
+    (ai ? ` ${ai}` : '')
   );
 }
 
@@ -225,7 +233,7 @@ async function modernPost(req: HostedMcpRequest, selected: ReturnType<typeof sel
       body: req.body,
       headers,
       tools: selected.tools,
-      instructions: instructionsFor(selected.toolsets),
+      instructions: instructionsFor(selected),
       compact: isCompact(selected.toolsets),
       principal: req.principal ?? null,
       taskStore: req.taskStore ?? null,
@@ -270,7 +278,7 @@ async function legacyPost(req: HostedMcpRequest, selected: ReturnType<typeof sel
   if (!messages.some(isRequest)) return { status: 202, headers: {}, ...meta };
 
   const compact = isCompact(selected.toolsets);
-  const server = createToolServer(selected.tools, instructionsFor(selected.toolsets), { compact });
+  const server = createToolServer(selected.tools, instructionsFor(selected), { compact });
   const transport = new OneExchangeTransport();
   await server.connect(transport);
   try {

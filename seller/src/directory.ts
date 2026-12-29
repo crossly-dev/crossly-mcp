@@ -13,9 +13,13 @@
  * Every tool stays reachable: `?toolsets=core`, `?toolsets=all` or any named toolset serves exactly what it did.
  * `__tests__/annotations.test.ts` holds the default to these rules and caps its size.
  *
- * The directory also limits how large the list may be. Two things keep the default inside that limit: the rarely used
- * tools named in LEFT_OUT_NAMES / LEFT_OUT_PATTERNS below are not in it, and the hosted endpoint serves it through
- * compact.ts (long descriptions cut at a sentence end, deep schemas flattened).
+ * The directory also limits how large the list may be (120 KB). Three things keep the default inside that limit: the
+ * rarely used tools named in LEFT_OUT_NAMES / LEFT_OUT_PATTERNS below are not in it, the hosted endpoint serves it
+ * through compact.ts (long descriptions cut at a sentence end, deep schemas flattened), and directory-text.ts holds a
+ * hand-written short text for the tools and arguments whose full text was long.
+ *
+ * The directory also requires a tool whose answer is written by another company's AI model to say so and name the
+ * company: ai-disclosure.ts adds that sentence to those tools in every toolset.
  */
 import { MANUAL_ANNOTATIONS, MONEY_OR_IRREVERSIBLE, toolHints, toolMethod } from './annotations.js';
 import { accountsTools } from './tools/accounts.js';
@@ -145,9 +149,9 @@ export function directoryExclusion(tool: ToolDef): 'mixed_read_write' | 'moves_m
 }
 
 /**
- * Tools of the kept domains the default still leaves out, so the whole list fits the directory's size limit (listing
- * text and tool list together at most 250 KB; `__tests__/directory-size.test.ts` holds the list under 200 KB). These
- * are the ones a seller rarely asks an assistant for. All of them stay in their named toolsets.
+ * Tools of the kept domains the default still leaves out, so the whole list fits the directory's size limit (at most
+ * 300 tools totalling under 120 KB; `__tests__/directory-size.test.ts` holds the list under 118 KB). These are the
+ * ones a seller rarely asks an assistant for. All of them stay in their named toolsets (`?toolsets=`).
  */
 const LEFT_OUT_NAMES = new Set([
   // templates and listing defaults
@@ -195,6 +199,72 @@ const LEFT_OUT_NAMES = new Set([
   'search_ebay_charities',
   'get_ebay_variations',
   'resolve_ebay_variations',
+
+  // ── Moved out on 2026-12-28 (the directory's limit is 120 KB for the whole list; see the docblock above) ──
+  // analytics: the deep-dive reports. The default keeps the overview, summary, today, timeseries, by-platform,
+  // per-item P&L, listing performance and the marketplace comparison.
+  'get_niche_analytics',
+  'get_niche_detail',
+  'compare_listings',
+  'analytics_offers',
+  'get_inventory_analytics',
+  'get_marketplace_analytics', // one row of compare_marketplaces in depth
+  'get_analytics_dashboard', // the app's home screen payload: the overview answers the same question
+  'get_analytics_bookkeeping',
+  'get_insights_by_platform', // a fixed 90-day slice of compare_marketplaces
+  'analytics_automation_impact',
+  'get_marketplace_fit',
+  'get_item_analytics', // one listing in depth: list_item_performance has its row
+  // history and limit reads a seller rarely asks an assistant for
+  'get_platform_limits',
+  'get_inventory_activity',
+  'list_stock_adjustments',
+  'order_correct_tracking',
+  // single-field value lookups: the category aspects tools return the same values with the field they belong to
+  'search_styles',
+  'search_patterns',
+  'search_departments',
+  'search_genders',
+  'search_types',
+  'search_size_systems',
+  'list_categories', // the old two-level tree: search_crossly_categories is the one a listing takes
+  'list_countries',
+  // warehouse layout upkeep
+  'list_locations',
+  'get_location_contents',
+  'create_location',
+  'update_location',
+  'archive_location',
+  'move_items',
+  // a second tool for something another default tool already does
+  'conversation_offer_action', // respond_to_offer
+  'conversation_messages', // get_conversation
+  'inbox_unread_count', // inbox_counts
+  'list_buyer_conversations', // list_conversations
+  'get_buyer_conversation_messages', // get_conversation
+  'reply_to_buyer_conversation', // reply_to_conversation
+  // rare moderation and repair actions
+  'conversation_report',
+  'conversation_block_buyer',
+  'order_dispute',
+  'order_link_listing',
+  'listing_list_discrepancies',
+  'listing_resolve_discrepancy',
+  'combine_duplicate_listings',
+  'merge_listings',
+  'merge_inventory_items',
+  'set_listing_site_price',
+  // helpers of tools that are not in the default (buying a label, refunding), and one-marketplace order chat
+  'order_rates',
+  'get_order_shipping_protection',
+  'get_suggested_parcel',
+  'get_order_refund_options',
+  'get_return_refund_quote',
+  'get_return_back_to_selling',
+  'send_return_label',
+  'accept_return_request', // it buys a return label, which the seller pays for
+  'order_chat_list',
+  'order_chat_send',
 ]);
 
 const LEFT_OUT_PATTERNS: readonly RegExp[] = [

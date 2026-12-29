@@ -58,6 +58,7 @@
  *   stored, orders, inbox, analytics, settings) or on Crossly's own reference tables (taxonomy, brands, countries,
  *   its fee schedule).
  */
+import { withAiDisclosure } from './ai-disclosure.js';
 import { OPERATIONS } from './generated/operations.js';
 import {
   OPEN_WORLD_READ_ROUTES,
@@ -637,7 +638,7 @@ export function listedTool(tool: ToolDef) {
   return {
     name: tool.name,
     title: annotations.title,
-    description: tool.description,
+    description: withAiDisclosure(tool.name, tool.description),
     inputSchema: tool.inputSchema,
     annotations,
     ...(tool.view ? { _meta: toolViewMeta(tool.view) } : {}),

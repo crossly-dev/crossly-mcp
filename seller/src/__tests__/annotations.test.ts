@@ -180,9 +180,10 @@ describe('the hosted default (directory), as the Connectors Directory reviews it
 
   it('is the directory toolset and serves a bounded number of tools', () => {
     expect(toolsets).toEqual(['directory']);
-    // 147 on 2026-12-27 (273 before the directory refused the list for its size): raise this only on purpose.
-    expect(tools.length).toBeGreaterThan(100);
-    expect(tools.length).toBeLessThanOrEqual(160);
+    // 93 on 2026-12-28 (149 before the directory refused the list at 197 KB: its limit is 120 KB; 273 before the
+    // refusal of 2026-12-16). Raise this only on purpose: directory-size.test.ts holds the bytes.
+    expect(tools.length).toBeGreaterThan(80);
+    expect(tools.length).toBeLessThanOrEqual(110);
     expect(new Set(tools.map((t) => t.name)).size).toBe(tools.length);
   });
 

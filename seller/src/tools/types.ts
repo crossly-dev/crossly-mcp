@@ -60,6 +60,6 @@ export const IDEMPOTENCY_PROP = {
   idempotencyKey: {
     type: 'string',
     description:
-      'Optional unique key (e.g. a UUID or stable hash of the action). If the same key is replayed within 24h the server returns the original response instead of re-executing — pass one whenever you might retry on a transient error.',
+      'Optional unique key: a retry with the same key within 24h returns the first result instead of running again.',
   },
 } as const;

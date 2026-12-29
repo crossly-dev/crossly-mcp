@@ -65,7 +65,7 @@ describe('revision 2026-07-28: tools', () => {
 
   it('keeps the default list under the directory size limit', async () => {
     const out = await modern('tools/list');
-    expect(Buffer.byteLength(JSON.stringify(out.body))).toBeLessThan(200_000);
+    expect(Buffer.byteLength(JSON.stringify(out.body))).toBeLessThan(118_000);
   });
 
   it('runs a tool as the caller and answers with the same content as the older revisions', async () => {

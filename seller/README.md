@@ -56,7 +56,7 @@ https://crossly.net/mcp
 
 By default the client asks for the day-to-day seller permissions: inventory, listings, orders and shipping, buyer messages and offers, sales and analytics (read), connected marketplaces (read) and the catalogue. The MCP server never gets permissions that move money (payouts, funding, billing, Vault Markets trading, ad spend) or that manage your team, apps or webhooks; use a personal access token for those. Disconnect a client by removing the server in it.
 
-The hosted server serves the `directory` toolset by default: about 270 tools for listings and crossposting, inventory, orders, offers, messages, sales and analytics, with no tool that moves money (refunds, label purchases), generates images or mixes reads and writes in one tool. Every tool is annotated read-only or destructive, so your client can run reads without asking and confirm the rest. Power users choose more with `?toolsets=` (see [Toolsets](#toolsets)): `https://crossly.net/mcp?toolsets=core` for the full day-to-day surface, `?toolsets=core,storefront`, or `?toolsets=all` for every tool. A tool that needs a permission you did not grant answers with a permission error.
+The hosted server serves the `directory` toolset by default: about 90 tools for listings and crossposting, inventory, orders, offers, messages, sales and analytics, with no tool that moves money (refunds, label purchases), generates images or mixes reads and writes in one tool. Every tool is annotated read-only or destructive, so your client can run reads without asking and confirm the rest. Power users choose more with `?toolsets=` (see [Toolsets](#toolsets)): `https://crossly.net/mcp?toolsets=core` for the full day-to-day surface, `?toolsets=core,storefront`, or `?toolsets=all` for every tool. A tool that needs a permission you did not grant answers with a permission error.
 
 **Cursor** (Settings → MCP → Add new MCP server, or `~/.cursor/mcp.json`):
 
@@ -148,6 +148,25 @@ There is a tool for every seller endpoint, which is more than most clients handl
 Names combine: `CROSSLY_TOOLSETS=core,storefront`. An unknown name is an error, not a smaller server.
 
 The PAT's scopes determine what the agent can do. A read-only token can only call `list_*` / `get_*` tools; a token without `listings:write` can't crosspost. Grant the minimum scopes the agent needs.
+
+## AI models used
+
+Most tools read or change the seller's own Crossly data and call no AI model. A few tools of the default (`directory`) toolset hand part of the request to **another AI model, and that model's answer is what the tool returns or saves**. Crossly does not run that model. It is run by the AI provider set for the seller's account in Crossly: the one the seller chose (Settings › Integrations, with the seller's own key at that provider) or, for a seller whose account is managed by a partner and who has set none, the one that partner chose: **OpenAI, Anthropic, Google, Groq, OpenRouter, xAI or Together AI**, or an OpenAI-compatible endpoint of the seller's own. Crossly has no provider key of its own for these tools: when the seller has set none, no outside AI model is called.
+
+| Tool | What the AI model does | What it receives | With no provider set |
+|---|---|---|---|
+| `magic_scan` | reads size, brand and material off the photos (and writes the draft in automatic mode, if the seller turned that on) | up to 6 of the item's photos | that step is skipped |
+| `magic_synthesize` | writes the draft listing: title, description, category, item specifics | the matched listings' details, the main photo, the seller's note | the draft is a plain merge of the matched fields |
+| `listing_magic_fill` | chooses categories and attributes the fixed lookups cannot resolve | the listing's fields and the seller's note | only the fixed lookups run |
+| `inbox_ai_suggest` | writes the suggested reply (never sent to the buyer by this tool) | the conversation's messages and the linked item's title, price, brand, condition and description | the call fails |
+| `import_listing_by_url`, `start_import` | decides whether an imported listing duplicates one the seller has, only when Crossly's own checks cannot tell | both listings' title, brand, size, condition and main photo | the seller reviews the pair |
+| `crosspost_listing`, `update_listing` | for OfferUp only, picks the listing's attribute values; no title or description is written by AI | the item's details and the attribute options | the attributes stay blank |
+
+`magic_get_draft` and `list_recent_magic_scans` only read what an earlier scan stored: they call no model, but a draft they return may have been written by one.
+
+`magic_scan` also sends the main photo to an image search service Crossly uses to find matching listings on marketplaces. It is an image search, not a language model. Reading printed text off a photo and matching photos against each other run on Crossly's own servers.
+
+Each of these tools says the same in its description, and the server says it once in its instructions.
 
 ## Claude Desktop config
 

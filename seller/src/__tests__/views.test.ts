@@ -4,7 +4,8 @@
  *
  * The default (directory) tool list is under review at two directories: a tool's name, title, description, input
  * schema and annotations there must not move without a re-review. `fixtures/directory-tools.fingerprints.json` is that
- * list as it was before the views were added (origin/main edff2442e, 2026-12-28), one hash per tool. When you change
+ * list as it was last sent for review, one hash per tool (regenerated 2026-12-28 for the Connectors Directory's 120 KB
+ * limit and its AI disclosure rule: 93 tools, shorter texts, the AI sentences of ai-disclosure.ts). When you change
  * a default tool ON PURPOSE, regenerate the file with the `fingerprint` function below and say so in the PR.
  */
 import { createHash } from 'node:crypto';
@@ -81,12 +82,12 @@ const EXPECTED_VIEWS: Record<string, (typeof VIEW_NAMES)[number]> = {
 };
 
 describe('tools/list carries the view metadata and nothing else moved', () => {
-  it('the default list is byte-identical to the reviewed one for all 149 tools, apart from _meta', async () => {
+  it('the default list is byte-identical to the reviewed one for all 93 tools, apart from _meta', async () => {
     const reviewed = JSON.parse(
       readFileSync(join(HERE, 'fixtures', 'directory-tools.fingerprints.json'), 'utf8'),
     ) as Record<string, string>;
     const tools = await hostedTools();
-    expect(Object.keys(reviewed)).toHaveLength(149);
+    expect(Object.keys(reviewed)).toHaveLength(93);
     expect(tools.map((t) => t.name)).toEqual(Object.keys(reviewed));
     const moved = tools.filter((t) => fingerprint(t) !== reviewed[t.name]).map((t) => t.name);
     expect(moved, 'name / title / description / inputSchema / annotations changed for these default tools').toEqual([]);
@@ -134,8 +135,8 @@ describe('tools/list carries the view metadata and nothing else moved', () => {
   it('keeps the default list inside the directory limit: the metadata costs well under 1 KB', async () => {
     const tools = await hostedTools();
     const bytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
-    expect(bytes({ tools })).toBeLessThan(250_000); // the directory's limit, listing text included
-    expect(bytes({ tools })).toBeLessThan(200_000); // what directory-size.test.ts holds, for headroom
+    expect(bytes({ tools })).toBeLessThan(120_000); // the directory's limit for the whole list
+    expect(bytes({ tools })).toBeLessThan(118_000); // what directory-size.test.ts holds, for headroom
     const metaBytes = tools.reduce((sum, t) => sum + (t._meta ? bytes(t._meta) + '"_meta":,'.length : 0), 0);
     expect(metaBytes).toBeLessThan(1_000);
     expect(Math.max(...tools.map((t) => bytes(t)))).toBeLessThan(100_000);
