@@ -16,8 +16,8 @@ import { describe, expect, it } from 'vitest';
 
 import { listedTool } from '../annotations.js';
 import {
-  VIEW_DOCUMENT,
-  VIEW_NAME_PLACEHOLDER,
+  VIEW_DOCUMENTS,
+  VIEW_MAX_BYTES,
   VIEW_RESOURCE_MIME_TYPE,
   VIEW_RESOURCE_URI_META_KEY,
   VIEW_SDK_VERSION,
@@ -198,7 +198,7 @@ describe('the hosted endpoint serves the views as resources', () => {
       const html = item!.text;
       expect(html.startsWith('<!doctype html>')).toBe(true);
       expect(html).toContain(`<body data-view="${view}">`);
-      expect(html).not.toContain(VIEW_NAME_PLACEHOLDER);
+      expect(html).toBe(viewHtml(view));
       // Self-contained: nothing is loaded by URL, and the script never opens a connection of its own.
       expect(html).not.toMatch(/<script[^>]+src=|<link[^>]+href=|@import\s/i);
       expect(html).not.toMatch(/\bfetch\(|XMLHttpRequest|new WebSocket|EventSource\(/);
@@ -224,11 +224,27 @@ describe('the hosted endpoint serves the views as resources', () => {
   });
 });
 
-describe('the built view document', () => {
-  it('holds the view placeholder exactly once and is under 400 KB', () => {
-    expect(VIEW_DOCUMENT.split(VIEW_NAME_PLACEHOLDER)).toHaveLength(2);
-    expect(Buffer.byteLength(VIEW_DOCUMENT)).toBeLessThan(400_000);
-    expect(viewHtml('today')).toBe(VIEW_DOCUMENT.replace(VIEW_NAME_PLACEHOLDER, 'today'));
+describe('the built view documents', () => {
+  it('there is one small document per view: each under 20 KB (they were one 255 KB document with the SDK inside)', () => {
+    expect(Object.keys(VIEW_DOCUMENTS)).toEqual([...VIEW_NAMES]);
+    // Built sizes: orders 15.6 KB, listings 16.0 KB, sales 18.4 KB, today 14.8 KB. The cap is the largest + 10%; the
+    // build (scripts/build-views.mjs MAX_VIEW_BYTES) refuses to write a larger one. A directory reads every resource.
+    expect(VIEW_MAX_BYTES).toBeLessThanOrEqual(20_480);
+    for (const view of VIEW_NAMES) {
+      expect(Buffer.byteLength(viewHtml(view)), view).toBeLessThan(VIEW_MAX_BYTES);
+      expect(viewHtml(view), view).toBe(VIEW_DOCUMENTS[view]);
+    }
+  });
+
+  it('bundles nothing of the MCP Apps SDK: the views speak its protocol through their own client', () => {
+    for (const view of VIEW_NAMES) {
+      const html = viewHtml(view);
+      // Marks of the SDK's `App` and of the schema validator it brings.
+      expect(html, view).not.toMatch(/\[ext-apps\]|\[MCP Apps\]|safeParse|ZodError|sandbox-proxy-ready/);
+      // What the client sends, as the SDK does (views-conformance.test.ts drives it with the SDK's host side).
+      expect(html, view).toContain('"ui/initialize"');
+      expect(html, view).toContain(`protocolVersion:"${VIEW_SPEC_VERSION}"`);
+    }
   });
 
   it('was built with the SDK version the package pins, for the spec revision this code was written against', () => {
@@ -247,7 +263,7 @@ describe('the built view document', () => {
     const viewsDir = join(PACKAGE_DIR, 'views', 'src');
     if (!existsSync(viewsDir)) return; // a checkout without the view sources (the bundle is what ships)
     const banned = /cookie|extension|session|sign[ -]?in|log[ -]?in|password|credential|token|oauth/i;
-    for (const file of ['main.ts', 'shared.ts', 'orders.ts', 'listings.ts', 'sales.ts', 'today.ts']) {
+    for (const file of ['main.ts', 'client.ts', 'shared.ts', 'orders.ts', 'listings.ts', 'sales.ts', 'today.ts']) {
       const source = readFileSync(join(viewsDir, file), 'utf8');
       // String literals only: comments and identifiers (e.g. the SDK's import path) are not shown to anyone.
       const strings = source.match(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g) ?? [];

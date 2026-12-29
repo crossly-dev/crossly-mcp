@@ -1,9 +1,10 @@
 /**
  * The MCP Apps views as resources: what `resources/list` and `resources/read` answer (server.ts).
  *
- * Each view is one self-contained HTML document (script and styles inline, the MCP Apps SDK bundled in, no network
- * request of its own). All four share one built document, `VIEW_DOCUMENT` in generated/view-bundle.ts, and differ
- * only in the `data-view` attribute of its body, so the bundle is held once. Sources: packages/mcp/views/src.
+ * Each view is its own small self-contained HTML document (script and styles inline, no network request of its own):
+ * `VIEW_DOCUMENTS` in generated/view-bundle.ts, 14 to 18 KB each, holding only that view's code and styles. The MCP
+ * Apps SDK is not bundled: the views speak its wire protocol through a hand-written client (views/src/client.ts).
+ * Sources: packages/mcp/views/src.
  * Rebuild after changing them: `pnpm --filter @crossly/mcp build:views` (scripts/build-views.mjs), and commit
  * the generated file; `__tests__/views.test.ts` fails when it is stale.
  *
@@ -19,12 +20,7 @@
  *     any other value), and a view that makes no request needs no stable origin. ChatGPT reads its own alias,
  *     `openai/widgetDomain`, which its docs still require for a submitted app with UI; no other host reads that key.
  */
-import {
-  VIEW_DOCUMENT,
-  VIEW_NAME_PLACEHOLDER,
-  VIEW_RESOURCE_MIME_TYPE,
-  VIEW_RESOURCE_URI_META_KEY,
-} from './generated/view-bundle.js';
+import { VIEW_DOCUMENTS, VIEW_RESOURCE_MIME_TYPE, VIEW_RESOURCE_URI_META_KEY } from './generated/view-bundle.js';
 import { LEGACY_RESOURCE_URI_META_KEY, type ToolView, VIEW_NAMES, viewUri } from './view-meta.js';
 
 export { VIEW_RESOURCE_MIME_TYPE, VIEW_RESOURCE_URI_META_KEY, LEGACY_RESOURCE_URI_META_KEY };
@@ -84,17 +80,10 @@ export function listedViewResources(): ListedViewResource[] {
 }
 
 const BY_URI = new Map<string, ToolView>(VIEW_NAMES.map((view) => [viewUri(view), view]));
-const html = new Map<ToolView, string>();
 
-/** The HTML of one view: the shared document with its body told which view to draw. */
+/** The HTML document of one view. */
 export function viewHtml(view: ToolView): string {
-  let doc = html.get(view);
-  if (doc === undefined) {
-    // A function replacement: the document holds minified script, where `$&` and friends would be read as patterns.
-    doc = VIEW_DOCUMENT.replace(VIEW_NAME_PLACEHOLDER, () => view);
-    html.set(view, doc);
-  }
-  return doc;
+  return VIEW_DOCUMENTS[view];
 }
 
 export interface ViewResourceContent {
