@@ -261,6 +261,7 @@ export const MANUAL_ANNOTATIONS: Readonly<Record<string, Hints>> = {
   bulk_create_listings: DESTRUCTIVE, // publishes every listing to its marketplaces
   log_sourcing_receipt: DESTRUCTIVE, // the ledger holds 200 entries: adding one drops the oldest (OpenAI review 2026-12-27)
   create_return: DESTRUCTIVE, // opens a return on a buyer's order, which changes the order's state
+  scaffold_world_game: ADDITIVE, // its API call is a GET, but it writes the template's files into a new local folder
   create_experiment: DESTRUCTIVE, // a sequential experiment can change the live price at changeAt
   bulk_check_listing_status: DESTRUCTIVE, // rewrites each listing's status from the marketplace
   add_listings_to_platform_campaign: DESTRUCTIVE, // enrols live listings in a paid marketplace ad campaign

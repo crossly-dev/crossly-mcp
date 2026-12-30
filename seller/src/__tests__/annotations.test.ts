@@ -157,6 +157,13 @@ describe('the registry', () => {
     }
   });
 
+  it('a tool that writes files on the machine is never read-only, whatever its API call is', () => {
+    const writers = ALL_TOOLS.filter((t) => /\b(?:writeFile|appendFile|mkdir|rmdir|unlink|copyFile)\)?\(/.test(t.handler.toString())); // `\)?`: the runner rewrites an imported call to `(0, mod.writeFile)(…)`
+    expect(writers.map((t) => t.name)).toContain('scaffold_world_game');
+    for (const tool of writers) expect(toolAnnotations(tool).readOnlyHint, tool.name).toBe(false);
+    expect(toolAnnotations(ALL_TOOLS.find((t) => t.name === 'scaffold_world_game')!).destructiveHint).toBe(false);
+  });
+
   it('every tool the derivation cannot classify is decided by hand, and every manual entry is a real tool', () => {
     const undecided = ALL_TOOLS.filter((t) => annotationsForMethod(toolMethod(t)) === undefined)
       .map((t) => t.name)
