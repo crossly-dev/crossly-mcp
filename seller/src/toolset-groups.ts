@@ -77,6 +77,7 @@ import { fundingControlsTools } from './tools/funding-controls.js';
 import { fundingPayTools } from './tools/funding-pay.js';
 import { gamesTools } from './tools/games.js';
 import { geoTools } from './tools/geo.js';
+import { glanceTools } from './tools/glance.js';
 import { gradingTools } from './tools/grading.js';
 import { groupBuyTools } from './tools/group-buys.js';
 import { homesTools } from './tools/homes.js';
@@ -398,7 +399,15 @@ export const TOOLSET_GROUPS = {
     customDataTools,
   ],
   messaging: [conversationsTools, customersTools, inboxTools, crmTools, reputationTools, inboxTriageTools],
-  analytics: [actionLogTools, analyticsTools, priceHistoryTools, workAssignmentTools, sellerOpsTools, calendarTools],
+  analytics: [
+    actionLogTools,
+    analyticsTools,
+    glanceTools,
+    priceHistoryTools,
+    workAssignmentTools,
+    sellerOpsTools,
+    calendarTools,
+  ],
   automation: [
     aiTools,
     automationTools,

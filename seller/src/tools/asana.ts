@@ -1,7 +1,7 @@
 /**
  * The store's Asana integration over MCP (Settings › Integrations › Asana): status, the workspace / project /
- * section pickers, the settings, the tasks linked to the store, and disconnect. Same /v1 routes as the SDK's `asana`
- * resource. Connecting an account needs a person on Asana's consent screen, so there is no connect view (status
+ * section pickers, the settings, the tasks linked to the store, a test task, and disconnect. Same /v1 routes as the
+ * SDK's `asana` resource. Connecting an account needs a person on Asana's consent screen, so there is no connect view (status
  * returns `settingsUrl`). A token is never returned.
  */
 import { STOREFRONT_ID_PROP, storeGet, storeSend } from '../api.js';
@@ -38,18 +38,20 @@ export const asanaTools: ToolDef[] = [
       "view=workspaces: the account's workspaces. view=projects: a workspace's projects (workspaceId). " +
       "view=sections: a project's sections (projectId). view=tasks: Asana tasks linked to the store (filter " +
       'recordType + recordId, state, limit). view=update: save workspaceId, projectId, sectionId, events, ' +
-      'completeMarksShipped, tasksCreateDrafts. view=disconnect: remove the webhook, revoke access and disconnect.',
+      'completeMarksShipped, tasksCreateDrafts. view=test_task: create one sample task in the chosen project to ' +
+      'check the connection (at most one a minute; it changes nothing in Crossly). view=disconnect: remove the ' +
+      'webhook, revoke access and disconnect.',
     inputSchema: {
       type: 'object',
       properties: {
         view: {
           type: 'string',
-          enum: ['status', 'workspaces', 'projects', 'sections', 'tasks', 'update', 'disconnect'],
+          enum: ['status', 'workspaces', 'projects', 'sections', 'tasks', 'update', 'test_task', 'disconnect'],
           default: 'status',
           description:
             'status (default): the connection and its settings. workspaces / projects / sections: the pickers. ' +
-            'tasks: the tasks linked to the store. update: save the settings passed. disconnect: revoke access and ' +
-            'disconnect.',
+            'tasks: the tasks linked to the store. update: save the settings passed. test_task: create one sample ' +
+            'task and return its link. disconnect: revoke access and disconnect.',
         },
         workspaceId: {
           type: ['string', 'null'],
@@ -127,6 +129,8 @@ export const asanaTools: ToolDef[] = [
           const settings = Object.fromEntries(SETTING_KEYS.filter((k) => a[k] !== undefined).map((k) => [k, a[k]]));
           return storeSend('PATCH', '/v1/integrations/asana', { ...store, ...settings });
         }
+        case 'test_task':
+          return storeSend('POST', '/v1/integrations/asana/test-task', store);
         case 'disconnect':
           return storeSend('DELETE', '/v1/integrations/asana', store);
         default:

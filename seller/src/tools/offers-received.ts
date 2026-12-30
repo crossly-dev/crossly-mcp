@@ -12,9 +12,12 @@ export const offersReceivedTools: ToolDef[] = [
     description:
       "List the offers buyers made on the seller's listings, on every marketplace, newest recorded first. Each row: " +
       'id, platform (the marketplace id), listingId and title (the listing, when known), offerCents (what the buyer ' +
-      'offered), counterCents, status (open, accepted, declined, expired, countered), receivedAt, expiresAt and ' +
-      'createdAt (when Crossly recorded it). Pass createdSince to read only what is new since a time. Read the buyer ' +
-      'and the conversation with list_conversations; answer only when the seller asks. inbox:read.',
+      'offered), counterCents, status (open, accepted, declined, expired, countered), receivedAt, expiresAt, ' +
+      'createdAt (when Crossly recorded it) and how it is answered: answerVia "conversation" = respond_to_offer with ' +
+      "the row's conversationId; \"crossly_offer\" = respond_to_crossly_offer with the row's crosslyOfferId (not its id); " +
+      '"none" = it cannot be answered here, the seller answers it on the marketplace. Never pick a conversation by ' +
+      'listing or amount. Pass createdSince to read only what is new since a time. Answer only when the seller ' +
+      'asks. inbox:read.',
     inputSchema: {
       type: 'object',
       properties: {

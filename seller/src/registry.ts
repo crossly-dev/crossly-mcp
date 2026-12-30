@@ -93,6 +93,7 @@ import { fundingControlsTools } from './tools/funding-controls.js';
 import { fundingPayTools } from './tools/funding-pay.js';
 import { gamesTools } from './tools/games.js';
 import { geoTools } from './tools/geo.js';
+import { glanceTools } from './tools/glance.js';
 import { gradingTools } from './tools/grading.js';
 import { groupBuyTools } from './tools/group-buys.js';
 import { homesTools } from './tools/homes.js';
@@ -378,6 +379,7 @@ const TOOL_DOMAINS: ToolDef[][] = [
   detectedEventsTools,
   offersTools,
   offersReceivedTools,
+  glanceTools,
   tradeBlockTools,
   productionTools,
   gradingTools,

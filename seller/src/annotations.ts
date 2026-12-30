@@ -315,7 +315,7 @@ export const MANUAL_ANNOTATIONS: Readonly<Record<string, Hints>> = {
   copy_offer_rules: DESTRUCTIVE, // offer rules send real offers once on, like save_offer_rules
   own_marketplace_app: DESTRUCTIVE, // remove deletes the seller's app credentials
   linear_integration: DESTRUCTIVE, // disconnect
-  asana_integration: DESTRUCTIVE, // update, disconnect
+  asana_integration: DESTRUCTIVE, // update, test_task, disconnect
   sentry_integration: DESTRUCTIVE, // unlink, disconnect
   card_breaks_seller: DESTRUCTIVE, // draw is final
   manage_variation_group: DESTRUCTIVE, // publish to marketplaces, delete
