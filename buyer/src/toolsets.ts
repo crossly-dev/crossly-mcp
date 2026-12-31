@@ -23,6 +23,7 @@ import { friendsBoardsClubsTools } from './tools/friends-boards-clubs.js';
 import { giftCardTools } from './tools/gift-cards.js';
 import { groupBuyTools } from './tools/group-buys.js';
 import { homeTools } from './tools/home.js';
+import { phoneWidgetTools } from './tools/phone-widget.js';
 import { listTools } from './tools/lists.js';
 import { liveShopTools } from './tools/live-shop.js';
 import { liveShowTools } from './tools/live-shows.js';
@@ -66,6 +67,7 @@ export const TOOLSET_GROUPS = {
     wave3Tools,
     xmarketTools,
     xmarketExtraTools,
+    phoneWidgetTools,
   ],
   /** Vault Markets, read only: holdings, indexes, shares, options and prediction markets. */
   vault: [vaultTools],

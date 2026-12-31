@@ -18,6 +18,7 @@ import { buyerTools } from './tools/buyer.js';
 import { passportTools } from './tools/passports.js';
 import { vaultTools } from './tools/vault.js';
 import { homeTools } from './tools/home.js';
+import { phoneWidgetTools } from './tools/phone-widget.js';
 import { wholesaleTools } from './tools/wholesale.js';
 import { walletTools } from './tools/wallets.js';
 import { loyaltyTools } from './tools/loyalty.js';
@@ -73,6 +74,7 @@ export const ALL_TOOLS: ToolDef[] = [
   ...w7Tools,
   ...wave3Tools,
   ...xmarketExtraTools,
+  ...phoneWidgetTools,
   ...xmarketTools,
 ];
 
