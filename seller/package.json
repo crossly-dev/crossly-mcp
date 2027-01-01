@@ -1,7 +1,7 @@
 {
   "name": "@crossly/mcp",
   "mcpName": "net.crossly/crossly",
-  "version": "0.3.25",
+  "version": "0.3.26",
   "description": "Self-hostable Model Context Protocol server for Crossly: 3,350+ tools covering the whole seller API (44 marketplaces, listings, orders, inventory, Hub, World, TCG, wallets) so an AI agent (Claude Desktop, Cursor, Cline) can run a reseller's store end-to-end.",
   "type": "module",
   "main": "./dist/index.js",
@@ -13,7 +13,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc --incremental false",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit --tsBuildInfoFile ./node_modules/.cache/tsc-noemit.tsbuildinfo",
     "typecheck:tsc": "tsc --noEmit --tsBuildInfoFile ./node_modules/.cache/tsc-noemit.tsbuildinfo",
@@ -73,6 +73,6 @@
     "url": "https://github.com/crossly-dev/crossly-mcp/issues"
   },
   "crossly": {
-    "sourceHash": "27564a0a378bd35faf18344c7f7542a5fe7690e909e85e9dc07b8a70a6ffa5fa"
+    "sourceHash": "2218167bd97cc41255ccaae3ccb6d56ca7a7bef37049f5e6345bc37a68fff03b"
   }
 }

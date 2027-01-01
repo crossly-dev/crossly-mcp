@@ -1,7 +1,7 @@
 {
   "name": "@crossly/buyer-mcp",
   "mcpName": "net.crossly/crossly-buyer",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "description": "Model Context Protocol server for the Crossly Buyer API: 208 tools so an AI agent can manage a shopper's cart, orders, wishlists, offers and cashback.",
   "license": "MIT",
   "homepage": "https://crossly.net",
@@ -37,7 +37,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc --incremental false",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit --tsBuildInfoFile ./node_modules/.cache/tsc-noemit.tsbuildinfo",
     "typecheck:tsc": "tsc --noEmit --tsBuildInfoFile ./node_modules/.cache/tsc-noemit.tsbuildinfo",
@@ -71,6 +71,6 @@
     "access": "public"
   },
   "crossly": {
-    "sourceHash": "b3f66f5110b35725d3de68a7ae714f4b87fd1827d010d4b557478c578d0576cb"
+    "sourceHash": "84debabafe1955fff82912a144d6cb5443557471df58e5af4cbeeff7d6b6a450"
   }
 }
